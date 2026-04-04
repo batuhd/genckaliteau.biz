@@ -1,0 +1,551 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Card } from '@/components/ui/Card';
+import {
+  Plus,
+  Trash2,
+  Edit2,
+  Image as ImageIcon,
+  Globe,
+  X,
+  Save,
+  ExternalLink,
+  Grid3X3,
+} from 'lucide-react';
+import Link from 'next/link';
+
+interface Album {
+  id: string;
+  title_tr: string;
+  title_en: string;
+  slug: string;
+  description_tr: string;
+  description_en: string;
+  cover_image_url: string;
+  created_at: string;
+  photo_count?: number;
+}
+
+interface Photo {
+  id: string;
+  album_id: string;
+  url: string;
+  caption_tr: string;
+  caption_en: string;
+}
+
+export default function GaleriAdminPage() {
+  const [albums, setAlbums] = useState<Album[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editingAlbum, setEditingAlbum] = useState<Album | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedAlbum, setSelectedAlbum] = useState<Album | null>(null);
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [newPhotoUrl, setNewPhotoUrl] = useState('');
+  const [newPhotoCaption, setNewPhotoCaption] = useState('');
+  const router = useRouter();
+  const supabase = createClient();
+
+  useEffect(() => {
+    fetchAlbums();
+  }, []);
+
+  const fetchAlbums = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('albums')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      // Get photo counts
+      const albumsWithCount = await Promise.all(
+        (data || []).map(async (album) => {
+          const { count } = await supabase
+            .from('photos')
+            .select('*', { count: 'exact', head: true })
+            .eq('album_id', album.id);
+          return { ...album, photo_count: count || 0 };
+        })
+      );
+
+      setAlbums(albumsWithCount);
+    } catch (error: any) {
+      toast.error('Albümler yüklenirken hata: ' + error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchPhotos = async (albumId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('photos')
+        .select('*')
+        .eq('album_id', albumId)
+        .order('created_at', { ascending: true });
+
+      if (error) throw error;
+      setPhotos(data || []);
+    } catch (error: any) {
+      toast.error('Fotoğraflar yüklenirken hata: ' + error.message);
+    }
+  };
+
+  const handleSaveAlbum = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingAlbum) return;
+
+    try {
+      const albumData = {
+        title_tr: editingAlbum.title_tr,
+        title_en: editingAlbum.title_en,
+        slug: editingAlbum.slug,
+        description_tr: editingAlbum.description_tr,
+        description_en: editingAlbum.description_en,
+        cover_image_url: editingAlbum.cover_image_url,
+      };
+
+      if (editingAlbum.id) {
+        const { error } = await supabase
+          .from('albums')
+          .update(albumData)
+          .eq('id', editingAlbum.id);
+
+        if (error) throw error;
+        toast.success('Albüm güncellendi');
+      } else {
+        const { error } = await supabase.from('albums').insert(albumData);
+
+        if (error) throw error;
+        toast.success('Yeni albüm oluşturuldu');
+      }
+
+      setIsModalOpen(false);
+      setEditingAlbum(null);
+      fetchAlbums();
+    } catch (error: any) {
+      toast.error('Kaydetme hatası: ' + error.message);
+    }
+  };
+
+  const handleDeleteAlbum = async (id: string) => {
+    if (!confirm('Bu albümü ve içindeki tüm fotoğrafları silmek istediğinize emin misiniz?')) return;
+
+    try {
+      await supabase.from('photos').delete().eq('album_id', id);
+      const { error } = await supabase.from('albums').delete().eq('id', id);
+
+      if (error) throw error;
+      toast.success('Albüm silindi');
+      fetchAlbums();
+      if (selectedAlbum?.id === id) {
+        setSelectedAlbum(null);
+        setPhotos([]);
+      }
+    } catch (error: any) {
+      toast.error('Silme hatası: ' + error.message);
+    }
+  };
+
+  const handleAddPhoto = async () => {
+    if (!selectedAlbum || !newPhotoUrl) return;
+
+    try {
+      const { error } = await supabase.from('photos').insert({
+        album_id: selectedAlbum.id,
+        url: newPhotoUrl,
+        caption_tr: newPhotoCaption,
+        caption_en: '',
+      });
+
+      if (error) throw error;
+      toast.success('Fotoğraf eklendi');
+      setNewPhotoUrl('');
+      setNewPhotoCaption('');
+      fetchPhotos(selectedAlbum.id);
+      fetchAlbums();
+    } catch (error: any) {
+      toast.error('Fotoğraf ekleme hatası: ' + error.message);
+    }
+  };
+
+  const handleDeletePhoto = async (photoId: string) => {
+    if (!confirm('Bu fotoğrafı silmek istediğinize emin misiniz?')) return;
+
+    try {
+      const { error } = await supabase.from('photos').delete().eq('id', photoId);
+
+      if (error) throw error;
+      toast.success('Fotoğraf silindi');
+      if (selectedAlbum) fetchPhotos(selectedAlbum.id);
+      fetchAlbums();
+    } catch (error: any) {
+      toast.error('Silme hatası: ' + error.message);
+    }
+  };
+
+  const generateSlug = (title: string) => {
+    return title
+      .toLowerCase()
+      .replace(/ğ/g, 'g')
+      .replace(/ü/g, 'u')
+      .replace(/ş/g, 's')
+      .replace(/ı/g, 'i')
+      .replace(/ö/g, 'o')
+      .replace(/ç/g, 'c')
+      .replace(/[^a-z0-9]/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+  };
+
+  const openNewAlbumModal = () => {
+    setEditingAlbum({
+      id: '',
+      title_tr: '',
+      title_en: '',
+      slug: '',
+      description_tr: '',
+      description_en: '',
+      cover_image_url: '',
+      created_at: new Date().toISOString(),
+    });
+    setIsModalOpen(true);
+  };
+
+  const openEditAlbumModal = (album: Album) => {
+    setEditingAlbum({ ...album });
+    setIsModalOpen(true);
+  };
+
+  const selectAlbum = (album: Album) => {
+    setSelectedAlbum(album);
+    fetchPhotos(album.id);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#E31837]"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-[#1B2A4A]">Galeri Yönetimi</h1>
+          <p className="text-gray-500 mt-1">Fotoğraf albümlerini yönetin</p>
+        </div>
+        <Button onClick={openNewAlbumModal} className="bg-[#E31837] hover:bg-[#C41230] gap-2">
+          <Plus className="w-4 h-4" />
+          Yeni Albüm
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Albums List */}
+        <div className="lg:col-span-1">
+          <h2 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <Grid3X3 className="w-4 h-4" />
+            Albümler ({albums.length})
+          </h2>
+          <div className="space-y-3">
+            {albums.map((album) => (
+              <div
+                key={album.id}
+                onClick={() => selectAlbum(album)}
+                className={`p-4 rounded-xl cursor-pointer transition-all ${
+                  selectedAlbum?.id === album.id
+                    ? 'bg-[#E31837]/10 border-2 border-[#E31837]'
+                    : 'bg-gray-50 border-2 border-transparent hover:bg-gray-100'
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-16 h-16 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
+                    {album.cover_image_url ? (
+                      <img
+                        src={album.cover_image_url}
+                        alt={album.title_tr}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <ImageIcon className="w-6 h-6 text-gray-400" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-medium text-[#1B2A4A] truncate">{album.title_tr}</h3>
+                    <p className="text-xs text-gray-500">{album.photo_count} fotoğraf</p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditAlbumModal(album);
+                        }}
+                        className="p-1.5 rounded text-blue-600 hover:bg-blue-50"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteAlbum(album.id);
+                        }}
+                        className="p-1.5 rounded text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {albums.length === 0 && (
+            <Card className="p-8 text-center">
+              <ImageIcon className="w-10 h-10 text-gray-300 mx-auto mb-3" />
+              <p className="text-gray-500 text-sm">Henüz albüm yok</p>
+            </Card>
+          )}
+        </div>
+
+        {/* Photos */}
+        <div className="lg:col-span-2">
+          {selectedAlbum ? (
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="font-semibold text-gray-900">
+                  {selectedAlbum.title_tr} - Fotoğraflar ({photos.length})
+                </h2>
+                <Link
+                  href={`/galeri/${selectedAlbum.slug}`}
+                  target="_blank"
+                  className="text-sm text-[#E31837] hover:underline flex items-center gap-1"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Görüntüle
+                </Link>
+              </div>
+
+              {/* Add Photo */}
+              <Card className="p-4 mb-4">
+                <h3 className="font-medium text-gray-900 mb-3">Fotoğraf Ekle</h3>
+                <div className="space-y-3">
+                  <Input
+                    id="photo-url-input"
+                    type="url"
+                    value={newPhotoUrl}
+                    onChange={(e) => setNewPhotoUrl(e.target.value)}
+                    placeholder="https://i.ibb.co/xxxxx/image.jpg"
+                  />
+                  <Input
+                    type="text"
+                    value={newPhotoCaption}
+                    onChange={(e) => setNewPhotoCaption(e.target.value)}
+                    placeholder="Fotoğraf açıklaması (opsiyonel)"
+                  />
+                  <div className="p-2 bg-blue-50 rounded text-xs text-blue-700 flex items-center gap-1">
+                    <Globe className="w-3 h-3" />
+                    <strong>imgbb.co</strong>'ya yükleyip linki yapıştırabilirsiniz
+                  </div>
+                  <Button
+                    onClick={handleAddPhoto}
+                    disabled={!newPhotoUrl}
+                    className="w-full bg-[#E31837] hover:bg-[#C41230]"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Ekle
+                  </Button>
+                </div>
+              </Card>
+
+              {/* Photos Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {photos.map((photo) => (
+                  <div key={photo.id} className="relative group aspect-square">
+                    <img
+                      src={photo.url}
+                      alt={photo.caption_tr || ''}
+                      className="w-full h-full object-cover rounded-lg"
+                    />
+                    <button
+                      onClick={() => handleDeletePhoto(photo.id)}
+                      className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-lg shadow-lg hover:bg-red-600 transition-colors"
+                      title="Fotoğrafı sil"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                    {photo.caption_tr && (
+                      <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/70 to-transparent rounded-b-lg">
+                        <p className="text-white text-xs truncate">{photo.caption_tr}</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                
+                {/* Add Photo Button */}
+                <button
+                  onClick={() => document.getElementById('photo-url-input')?.focus()}
+                  className="aspect-square rounded-lg border-2 border-dashed border-gray-300 hover:border-[#E31837] hover:bg-[#E31837]/5 flex flex-col items-center justify-center gap-2 transition-colors"
+                >
+                  <Plus className="w-8 h-8 text-gray-400" />
+                  <span className="text-sm text-gray-500">Fotoğraf Ekle</span>
+                </button>
+              </div>
+
+              {photos.length === 0 && (
+                <div className="text-center py-12 bg-gray-50 rounded-xl">
+                  <ImageIcon className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                  <p className="text-gray-500">Bu albümde henüz fotoğraf yok</p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center h-96 bg-gray-50 rounded-xl">
+              <Grid3X3 className="w-16 h-16 text-gray-300 mb-4" />
+              <p className="text-gray-500">Bir albüm seçin</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Album Modal */}
+      {isModalOpen && editingAlbum && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-[#1B2A4A]">
+                {editingAlbum.id ? 'Albüm Düzenle' : 'Yeni Albüm'}
+              </h2>
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="p-2 rounded-lg hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveAlbum} className="p-6 space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Kapak Fotoğrafı
+                </label>
+                <Input
+                  type="url"
+                  value={editingAlbum.cover_image_url}
+                  onChange={(e) => setEditingAlbum({ ...editingAlbum, cover_image_url: e.target.value })}
+                  placeholder="https://i.ibb.co/xxxxx/image.jpg"
+                />
+                <div className="mt-2 p-2 bg-blue-50 rounded text-xs text-blue-700 flex items-center gap-1">
+                  <Globe className="w-3 h-3" />
+                  <strong>imgbb.co</strong>'ya yükleyip linki yapıştırabilirsiniz
+                </div>
+                {editingAlbum.cover_image_url && (
+                  <div className="mt-2 w-32 h-20 bg-gray-100 rounded-lg overflow-hidden">
+                    <img
+                      src={editingAlbum.cover_image_url}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Albüm Adı (TR) <span className="text-red-500">*</span>
+                </label>
+                <Input
+                  type="text"
+                  value={editingAlbum.title_tr}
+                  onChange={(e) => {
+                    const title = e.target.value;
+                    setEditingAlbum({
+                      ...editingAlbum,
+                      title_tr: title,
+                      slug: editingAlbum.slug || generateSlug(title),
+                    });
+                  }}
+                  placeholder="Etkinlik Fotoğrafları"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  URL Slug
+                </label>
+                <div className="flex items-center gap-2">
+                  <span className="text-gray-400 text-sm">/galeri/</span>
+                  <Input
+                    value={editingAlbum.slug}
+                    onChange={(e) => setEditingAlbum({ ...editingAlbum, slug: e.target.value })}
+                    placeholder="etkinlik-fotograflari"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Albüm Adı (EN)
+                </label>
+                <Input
+                  type="text"
+                  value={editingAlbum.title_en}
+                  onChange={(e) => setEditingAlbum({ ...editingAlbum, title_en: e.target.value })}
+                  placeholder="Event Photos"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Açıklama (TR)
+                </label>
+                <textarea
+                  value={editingAlbum.description_tr}
+                  onChange={(e) => setEditingAlbum({ ...editingAlbum, description_tr: e.target.value })}
+                  placeholder="Albüm açıklaması..."
+                  rows={3}
+                  className="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E31837]/20 focus:border-[#E31837] resize-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsModalOpen(false)}
+                >
+                  İptal
+                </Button>
+                <Button
+                  type="submit"
+                  className="bg-[#E31837] hover:bg-[#C41230] gap-2"
+                >
+                  <Save className="w-4 h-4" />
+                  {editingAlbum.id ? 'Güncelle' : 'Oluştur'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

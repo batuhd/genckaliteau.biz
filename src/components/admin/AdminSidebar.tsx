@@ -1,0 +1,279 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import Image from 'next/image';
+import {
+  LayoutDashboard,
+  Megaphone,
+  Calendar,
+  Image as ImageIcon,
+  Users,
+  Home,
+  FileText,
+  Settings,
+  Menu,
+  X,
+  ChevronDown,
+  LogOut,
+  ChevronLeft,
+  ChevronRight,
+  ArrowLeft,
+} from 'lucide-react';
+
+interface MenuItem {
+  label: string;
+  href: string;
+  icon: React.ElementType;
+  submenu?: { label: string; href: string }[];
+}
+
+const menuItems: MenuItem[] = [
+  { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+  {
+    label: 'Duyurular',
+    href: '/admin/duyurular',
+    icon: Megaphone,
+    submenu: [
+      { label: 'Tüm Duyurular', href: '/admin/duyurular' },
+      { label: 'Yeni Duyuru', href: '/admin/duyurular/yeni' },
+    ],
+  },
+  {
+    label: 'Etkinlikler',
+    href: '/admin/etkinlikler',
+    icon: Calendar,
+    submenu: [
+      { label: 'Tüm Etkinlikler', href: '/admin/etkinlikler' },
+      { label: 'Yeni Etkinlik', href: '/admin/etkinlikler/yeni' },
+    ],
+  },
+  {
+    label: 'Galeri',
+    href: '/admin/galeri',
+    icon: ImageIcon,
+  },
+  {
+    label: 'Ekip',
+    href: '/admin/ekip',
+    icon: Users,
+  },
+  {
+    label: 'Anasayfa',
+    href: '/admin/anasayfa',
+    icon: Home,
+    submenu: [
+      { label: 'Hero Slider', href: '/admin/anasayfa/slider' },
+      { label: 'Hızlı Erişim', href: '/admin/anasayfa/hizli-erisim' },
+    ],
+  },
+  {
+    label: 'Sayfalar',
+    href: '/admin/icerikler',
+    icon: FileText,
+    submenu: [
+      { label: 'Hakkımızda', href: '/admin/icerikler/hakkimizda' },
+      { label: 'İletişim Bilgileri', href: '/admin/icerikler/iletisim' },
+      { label: 'Footer Yönetimi', href: '/admin/icerikler/footer' },
+    ],
+  },
+  {
+    label: 'Ayarlar',
+    href: '/admin/ayarlar',
+    icon: Settings,
+  },
+];
+
+interface AdminSidebarProps {
+  onLogout: () => void;
+}
+
+export function AdminSidebar({ onLogout }: AdminSidebarProps) {
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [expandedMenus, setExpandedMenus] = useState<string[]>([]);
+
+  const toggleMenu = (href: string) => {
+    setExpandedMenus((prev) =>
+      prev.includes(href) ? prev.filter((h) => h !== href) : [...prev, href]
+    );
+  };
+
+  const isActive = (href: string) => {
+    if (href === '/admin') {
+      return pathname === '/admin';
+    }
+    return pathname.startsWith(href);
+  };
+
+  const isMenuExpanded = (href: string) => {
+    return expandedMenus.includes(href) || isActive(href);
+  };
+
+  return (
+    <>
+      {/* Mobile Menu Button */}
+      <button
+        onClick={() => setMobileOpen(true)}
+        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-[#1B2A4A] text-white rounded-lg shadow-lg"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
+
+      {/* Overlay for mobile */}
+      {mobileOpen && (
+        <div
+          className="lg:hidden fixed inset-0 bg-black/50 z-40"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside
+        className={`fixed left-0 top-0 h-full bg-[#1B2A4A] text-white z-50 transition-all duration-300 ${
+          collapsed ? 'w-20' : 'w-64'
+        } ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
+      >
+        {/* Header */}
+        <div className="h-16 flex items-center justify-between px-4 border-b border-white/10">
+          {!collapsed && (
+            <Link href="/admin" className="flex items-center gap-3">
+              <Image
+                src="/images/logo.png"
+                alt="Logo"
+                width={32}
+                height={32}
+                className="brightness-0 invert w-auto h-auto"
+              />
+              <div className="flex flex-col">
+                <span className="text-xs font-bold">ALTINBAŞ</span>
+                <span className="text-[10px] text-white/60">ADMIN</span>
+              </div>
+            </Link>
+          )}
+          {collapsed && (
+            <Image
+              src="/images/logo.png"
+              alt="Logo"
+              width={32}
+              height={32}
+              className="brightness-0 invert mx-auto w-auto h-auto"
+            />
+          )}
+
+          {/* Toggle Button (Desktop) */}
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className="hidden lg:flex p-1.5 rounded-lg hover:bg-white/10 transition-colors"
+          >
+            {collapsed ? (
+              <ChevronRight className="w-4 h-4" />
+            ) : (
+              <ChevronLeft className="w-4 h-4" />
+            )}
+          </button>
+
+          {/* Close Button (Mobile) */}
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="lg:hidden p-1.5 rounded-lg hover:bg-white/10 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Menu Items */}
+        <nav className="flex-1 overflow-y-auto py-4">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.href);
+            const expanded = isMenuExpanded(item.href);
+
+            return (
+              <div key={item.href}>
+                <Link
+                  href={item.submenu ? '#' : item.href}
+                  onClick={(e) => {
+                    if (item.submenu) {
+                      e.preventDefault();
+                      toggleMenu(item.href);
+                    }
+                  }}
+                  className={`flex items-center gap-3 px-4 py-3 mx-2 rounded-lg transition-colors ${
+                    active
+                      ? 'bg-[#E31837] text-white'
+                      : 'text-white/70 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-5 h-5 flex-shrink-0" />
+                  {!collapsed && (
+                    <>
+                      <span className="flex-1 text-sm font-medium">{item.label}</span>
+                      {item.submenu && (
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform ${
+                            expanded ? 'rotate-180' : ''
+                          }`}
+                        />
+                      )}
+                    </>
+                  )}
+                </Link>
+
+                {/* Submenu */}
+                {!collapsed && item.submenu && expanded && (
+                  <div className="ml-4 mt-1 space-y-1">
+                    {item.submenu.map((sub) => (
+                      <Link
+                        key={sub.href}
+                        href={sub.href}
+                        className={`flex items-center gap-3 px-4 py-2 mx-2 rounded-lg text-sm transition-colors ${
+                          pathname === sub.href
+                            ? 'text-white bg-white/10'
+                            : 'text-white/50 hover:text-white hover:bg-white/5'
+                        }`}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                        {sub.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+
+        {/* Footer */}
+        <div className="border-t border-white/10 p-4 space-y-2">
+          {/* Siteye Dön */}
+          <Link
+            href="/"
+            className={`flex items-center gap-3 text-white/70 hover:text-white transition-colors ${
+              collapsed ? 'justify-center' : ''
+            }`}
+          >
+            <ArrowLeft className="w-5 h-5" />
+            {!collapsed && <span className="text-sm">Siteye Dön</span>}
+          </Link>
+
+          {/* Çıkış Yap */}
+          <button
+            onClick={onLogout}
+            className={`w-full flex items-center gap-3 text-white/70 hover:text-white transition-colors ${
+              collapsed ? 'justify-center' : ''
+            }`}
+          >
+            <LogOut className="w-5 h-5" />
+            {!collapsed && <span className="text-sm">Çıkış Yap</span>}
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Spacer */}
+      <div className={`hidden lg:block transition-all duration-300 ${collapsed ? 'w-20' : 'w-64'}`} />
+    </>
+  );
+}

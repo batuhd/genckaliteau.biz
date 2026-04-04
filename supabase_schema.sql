@@ -1,0 +1,209 @@
+-- ═══════════════════════════════════════════════════════════════════════════
+-- Altınbaş Genç Kalite Kulübü — Supabase Database Schema
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- ═══════════════════════════════════════════
+-- YARDIMCI: auto-updated_at trigger fonksiyonu
+-- ═══════════════════════════════════════════
+CREATE OR REPLACE FUNCTION update_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- ═══════════════════════════════════════════
+-- 1. DUYURULAR (announcements)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS announcements (
+  id           UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  title_tr     TEXT        NOT NULL CHECK (char_length(title_tr) BETWEEN 1 AND 200),
+  title_en     TEXT                 CHECK (title_en IS NULL OR char_length(title_en) BETWEEN 1 AND 200),
+  slug         TEXT        UNIQUE NOT NULL CHECK (slug ~ '^[a-z0-9\-]+$'),
+  content_tr   TEXT        NOT NULL CHECK (char_length(content_tr) <= 50000),
+  content_en   TEXT                 CHECK (content_en IS NULL OR char_length(content_en) <= 50000),
+  excerpt_tr   TEXT                 CHECK (excerpt_tr IS NULL OR char_length(excerpt_tr) <= 500),
+  excerpt_en   TEXT                 CHECK (excerpt_en IS NULL OR char_length(excerpt_en) <= 500),
+  category     TEXT                 CHECK (category IS NULL OR char_length(category) <= 100),
+  image_url    TEXT                 CHECK (image_url IS NULL OR image_url ~ '^https?://'),
+  is_published BOOLEAN     NOT NULL DEFAULT false,
+  published_at TIMESTAMPTZ,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  author_id    UUID        REFERENCES auth.users(id)
+);
+
+CREATE TRIGGER trg_announcements_updated_at
+  BEFORE UPDATE ON announcements
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- ═══════════════════════════════════════════
+-- 2. ETKİNLİKLER (events)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS events (
+  id             UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  title_tr       TEXT        NOT NULL CHECK (char_length(title_tr) BETWEEN 1 AND 200),
+  title_en       TEXT                 CHECK (title_en IS NULL OR char_length(title_en) BETWEEN 1 AND 200),
+  slug           TEXT        UNIQUE NOT NULL CHECK (slug ~ '^[a-z0-9\-]+$'),
+  description_tr TEXT        NOT NULL CHECK (char_length(description_tr) <= 10000),
+  description_en TEXT                 CHECK (description_en IS NULL OR char_length(description_en) <= 10000),
+  location       TEXT                 CHECK (location IS NULL OR char_length(location) <= 300),
+  event_date     TIMESTAMPTZ NOT NULL,
+  event_end_date TIMESTAMPTZ          CHECK (event_end_date IS NULL OR event_end_date > event_date),
+  image_url      TEXT                 CHECK (image_url IS NULL OR image_url ~ '^https?://'),
+  is_published   BOOLEAN     NOT NULL DEFAULT false,
+  is_popup       BOOLEAN     NOT NULL DEFAULT false,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  author_id      UUID        REFERENCES auth.users(id)
+);
+
+CREATE TRIGGER trg_events_updated_at
+  BEFORE UPDATE ON events
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- Aynı anda sadece bir popup aktif olabilir
+CREATE UNIQUE INDEX IF NOT EXISTS idx_events_single_popup ON events (is_popup) WHERE is_popup = true;
+
+-- ═══════════════════════════════════════════
+-- 3. GALERİ ALBÜMLERİ (albums)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS albums (
+  id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  title_tr         TEXT        NOT NULL CHECK (char_length(title_tr) BETWEEN 1 AND 200),
+  title_en         TEXT                 CHECK (title_en IS NULL OR char_length(title_en) BETWEEN 1 AND 200),
+  slug             TEXT        UNIQUE NOT NULL CHECK (slug ~ '^[a-z0-9\-]+$'),
+  description_tr   TEXT                 CHECK (description_tr IS NULL OR char_length(description_tr) <= 1000),
+  description_en   TEXT                 CHECK (description_en IS NULL OR char_length(description_en) <= 1000),
+  cover_image_url  TEXT                 CHECK (cover_image_url IS NULL OR cover_image_url ~ '^https?://'),
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ═══════════════════════════════════════════
+-- 4. FOTOĞRAFLAR (photos)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS photos (
+  id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  album_id    UUID        REFERENCES albums(id) ON DELETE CASCADE,
+  url         TEXT        NOT NULL CHECK (url ~ '^https?://'),
+  caption_tr  TEXT                 CHECK (caption_tr IS NULL OR char_length(caption_tr) <= 300),
+  caption_en  TEXT                 CHECK (caption_en IS NULL OR char_length(caption_en) <= 300),
+  sort_order  INT         NOT NULL DEFAULT 0 CHECK (sort_order >= 0),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ═══════════════════════════════════════════
+-- 5. YÖNETİM KURULU (team_members)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS team_members (
+  id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  name             TEXT        NOT NULL CHECK (char_length(name) BETWEEN 1 AND 100),
+  role_tr          TEXT        NOT NULL CHECK (char_length(role_tr) BETWEEN 1 AND 100),
+  role_en          TEXT                 CHECK (role_en IS NULL OR char_length(role_en) BETWEEN 1 AND 100),
+  image_url        TEXT                 CHECK (image_url IS NULL OR image_url ~ '^https?://'),
+  social_linkedin  TEXT                 CHECK (social_linkedin IS NULL OR social_linkedin ~ '^https?://'),
+  social_instagram TEXT                 CHECK (social_instagram IS NULL OR social_instagram ~ '^https://www\.instagram\.com/'),
+  sort_order       INT         NOT NULL DEFAULT 0 CHECK (sort_order >= 0),
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ═══════════════════════════════════════════
+-- 6. SİTE AYARLARI (site_settings)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS site_settings (
+  key        TEXT    PRIMARY KEY CHECK (char_length(key) BETWEEN 1 AND 100),
+  value      JSONB   NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_site_settings_updated_at
+  BEFORE UPDATE ON site_settings
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- ═══════════════════════════════════════════
+-- RLS (Row Level Security) Politikaları
+-- ═══════════════════════════════════════════
+
+-- Duyurular
+ALTER TABLE announcements ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read published announcements"
+  ON announcements FOR SELECT
+  USING (is_published = true);
+
+CREATE POLICY "Admin: full access to announcements"
+  ON announcements FOR ALL
+  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
+  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+
+-- Etkinlikler
+ALTER TABLE events ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read published events"
+  ON events FOR SELECT
+  USING (is_published = true);
+
+CREATE POLICY "Admin: full access to events"
+  ON events FOR ALL
+  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
+  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+
+-- Albümler
+ALTER TABLE albums ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read albums"
+  ON albums FOR SELECT USING (true);
+
+CREATE POLICY "Admin: full access to albums"
+  ON albums FOR ALL
+  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
+  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+
+-- Fotoğraflar
+ALTER TABLE photos ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read photos"
+  ON photos FOR SELECT USING (true);
+
+CREATE POLICY "Admin: full access to photos"
+  ON photos FOR ALL
+  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
+  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+
+-- Ekip Üyeleri
+ALTER TABLE team_members ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read team members"
+  ON team_members FOR SELECT USING (true);
+
+CREATE POLICY "Admin: full access to team members"
+  ON team_members FOR ALL
+  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
+  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+
+-- Site Ayarları
+ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read site settings"
+  ON site_settings FOR SELECT USING (true);
+
+CREATE POLICY "Admin: full access to site settings"
+  ON site_settings FOR ALL
+  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
+  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+
+-- ═══════════════════════════════════════════
+-- Varsayılan Ayarlar
+-- ═══════════════════════════════════════════
+INSERT INTO site_settings (key, value) VALUES
+  ('social_links',    '{"instagram": "", "twitter": "", "linkedin": ""}'::jsonb),
+  ('contact_info',    '{"email": "", "address": "Altınbaş Üniversitesi, İstanbul"}'::jsonb),
+  ('stats',           '{"member_count": 0, "event_count": 0, "founded_year": 2020}'::jsonb),
+  ('about_tr',        '{"mission": "", "vision": "", "description": ""}'::jsonb),
+  ('about_en',        '{"mission": "", "vision": "", "description": ""}'::jsonb),
+  ('formspree_url',   '{"url": ""}'::jsonb),
+  ('google_form_url', '{"url": ""}'::jsonb),
+  ('popup_enabled',   '{"enabled": false}'::jsonb),
+  ('maintenance_mode','{"enabled": false}'::jsonb)
+ON CONFLICT (key) DO NOTHING;
