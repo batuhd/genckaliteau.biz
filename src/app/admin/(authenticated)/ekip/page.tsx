@@ -18,7 +18,11 @@ import {
   Image as ImageIcon,
   X,
   Save,
+  ChevronUp,
+  ChevronDown,
+  GripVertical,
 } from 'lucide-react';
+import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
 interface TeamMember {
   id: string;
@@ -54,8 +58,10 @@ export default function EkipAdminPage() {
 
       if (error) throw error;
       setMembers(data || []);
-    } catch (error: any) {
-      toast.error('Ekip üyeleri yüklenirken hata: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'load');
+      toast.error(message);
+      console.error('Ekip üyeleri yüklenirken hata:', error);
     } finally {
       setLoading(false);
     }
@@ -99,8 +105,10 @@ export default function EkipAdminPage() {
       setIsModalOpen(false);
       setEditingMember(null);
       fetchMembers();
-    } catch (error: any) {
-      toast.error('Kaydetme hatası: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Ekip üyesi kaydedilirken hata:', error);
     }
   };
 
@@ -116,8 +124,10 @@ export default function EkipAdminPage() {
       if (error) throw error;
       toast.success('Ekip üyesi silindi');
       fetchMembers();
-    } catch (error: any) {
-      toast.error('Silme hatası: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'delete');
+      toast.error(message);
+      console.error('Ekip üyesi silinirken hata:', error);
     }
   };
 
@@ -140,6 +150,68 @@ export default function EkipAdminPage() {
   const openEditModal = (member: TeamMember) => {
     setEditingMember({ ...member });
     setIsModalOpen(true);
+  };
+
+  const handleMoveUp = async (index: number) => {
+    if (index === 0) return; // İlk eleman yukarı gidemez
+    
+    try {
+      const currentMember = members[index];
+      const previousMember = members[index - 1];
+      
+      // Yer değiştir
+      const { error: error1 } = await supabase
+        .from('team_members')
+        .update({ sort_order: previousMember.sort_order })
+        .eq('id', currentMember.id);
+      
+      if (error1) throw error1;
+      
+      const { error: error2 } = await supabase
+        .from('team_members')
+        .update({ sort_order: currentMember.sort_order })
+        .eq('id', previousMember.id);
+      
+      if (error2) throw error2;
+      
+      toast.success('Sıralama güncellendi');
+      fetchMembers();
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'update');
+      toast.error(message);
+      console.error('Sıralama güncellenirken hata:', error);
+    }
+  };
+
+  const handleMoveDown = async (index: number) => {
+    if (index === members.length - 1) return; // Son eleman aşağı gidemez
+    
+    try {
+      const currentMember = members[index];
+      const nextMember = members[index + 1];
+      
+      // Yer değiştir
+      const { error: error1 } = await supabase
+        .from('team_members')
+        .update({ sort_order: nextMember.sort_order })
+        .eq('id', currentMember.id);
+      
+      if (error1) throw error1;
+      
+      const { error: error2 } = await supabase
+        .from('team_members')
+        .update({ sort_order: currentMember.sort_order })
+        .eq('id', nextMember.id);
+      
+      if (error2) throw error2;
+      
+      toast.success('Sıralama güncellendi');
+      fetchMembers();
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'update');
+      toast.error(message);
+      console.error('Sıralama güncellenirken hata:', error);
+    }
   };
 
   if (loading) {
@@ -166,7 +238,7 @@ export default function EkipAdminPage() {
 
       {/* Team Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {members.map((member) => (
+        {members.map((member, index) => (
           <Card key={member.id} className="p-6 group hover:shadow-lg transition-shadow">
             <div className="flex items-start gap-4">
               {/* Photo */}
@@ -238,7 +310,38 @@ export default function EkipAdminPage() {
               </div>
 
               {/* Actions */}
-              <div className="flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex flex-col gap-1">
+                {/* Sıralama Butonları */}
+                <button
+                  onClick={() => handleMoveUp(index)}
+                  disabled={index === 0}
+                  className={`p-2 rounded-lg transition-colors ${
+                    index === 0 
+                      ? 'text-gray-300 cursor-not-allowed' 
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                  title="Yukarı Taşı"
+                >
+                  <ChevronUp className="w-4 h-4" />
+                </button>
+                <div className="flex items-center justify-center py-1">
+                  <GripVertical className="w-4 h-4 text-gray-300" />
+                </div>
+                <button
+                  onClick={() => handleMoveDown(index)}
+                  disabled={index === members.length - 1}
+                  className={`p-2 rounded-lg transition-colors ${
+                    index === members.length - 1 
+                      ? 'text-gray-300 cursor-not-allowed' 
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                  title="Aşağı Taşı"
+                >
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+                
+                <div className="border-t my-1"></div>
+                
                 <button
                   onClick={() => openEditModal(member)}
                   className="p-2 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors"

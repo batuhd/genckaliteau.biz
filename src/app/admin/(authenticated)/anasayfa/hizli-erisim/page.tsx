@@ -27,9 +27,11 @@ import {
   Mail,
   Globe,
   Check,
+  HelpCircle,
 } from 'lucide-react';
+import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
-type IconType = 'announcements' | 'events' | 'gallery' | 'about' | 'contact' | 'team' | 'home';
+type IconType = 'announcements' | 'events' | 'gallery' | 'about' | 'contact' | 'team' | 'home' | 'faq';
 type LinkType = 'predefined' | 'custom';
 
 interface QuickLink {
@@ -55,6 +57,7 @@ const predefinedLinks: PredefinedLink[] = [
   { value: 'announcements', title_tr: 'Duyurular', title_en: 'Announcements', icon: 'announcements', link: '/duyurular' },
   { value: 'events', title_tr: 'Etkinlikler', title_en: 'Events', icon: 'events', link: '/etkinlikler' },
   { value: 'gallery', title_tr: 'Galeri', title_en: 'Gallery', icon: 'gallery', link: '/galeri' },
+  { value: 'faq', title_tr: 'SSS', title_en: 'FAQ', icon: 'faq', link: '/sss' },
   { value: 'team', title_tr: 'Ekip', title_en: 'Team', icon: 'team', link: '/hakkimizda#team' },
   { value: 'about', title_tr: 'Hakkımızda', title_en: 'About', icon: 'about', link: '/hakkimizda' },
   { value: 'contact', title_tr: 'İletişim', title_en: 'Contact', icon: 'contact', link: '/iletisim' },
@@ -65,6 +68,7 @@ const iconOptions: { value: IconType; label: string; icon: React.ElementType }[]
   { value: 'announcements', label: 'Duyurular', icon: Megaphone },
   { value: 'events', label: 'Etkinlikler', icon: Calendar },
   { value: 'gallery', label: 'Galeri', icon: ImageIcon },
+  { value: 'faq', label: 'SSS', icon: HelpCircle },
   { value: 'team', label: 'Ekip', icon: Users },
   { value: 'about', label: 'Hakkımızda', icon: FileText },
   { value: 'contact', label: 'İletişim', icon: Mail },
@@ -93,8 +97,9 @@ export default function QuickLinksAdminPage() {
       if (error) throw error;
       setLinks(data || []);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Bilinmeyen hata';
-      toast.error('Hızlı linkler yüklenirken hata: ' + message);
+      const message = getFriendlyErrorMessage(error, 'load');
+      toast.error(message);
+      console.error('Hızlı linkler yüklenirken hata:', error);
     } finally {
       setLoading(false);
     }
@@ -151,8 +156,9 @@ export default function QuickLinksAdminPage() {
       setSelectedPredefined('');
       fetchLinks();
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Bilinmeyen hata';
-      toast.error('Kaydetme hatası: ' + message);
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Hızlı link kaydedilirken hata:', error);
     }
   };
 
@@ -169,8 +175,9 @@ export default function QuickLinksAdminPage() {
       toast.success('Hızlı link silindi');
       fetchLinks();
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Bilinmeyen hata';
-      toast.error('Silme hatası: ' + message);
+      const message = getFriendlyErrorMessage(error, 'delete');
+      toast.error(message);
+      console.error('Hızlı link silinirken hata:', error);
     }
   };
 
@@ -185,8 +192,9 @@ export default function QuickLinksAdminPage() {
       toast.success(link.is_active ? 'Link gizlendi' : 'Link aktif edildi');
       fetchLinks();
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Bilinmeyen hata';
-      toast.error('Güncelleme hatası: ' + message);
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Hızlı link durumu güncellenirken hata:', error);
     }
   };
 
@@ -210,8 +218,9 @@ export default function QuickLinksAdminPage() {
 
       fetchLinks();
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Bilinmeyen hata';
-      toast.error('Sıralama hatası: ' + message);
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Hızlı link sıralaması güncellenirken hata:', error);
     }
   };
 

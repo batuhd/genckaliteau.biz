@@ -29,6 +29,7 @@ import {
   Link as LinkIcon,
 } from 'lucide-react';
 import type { FooterSettings, SocialLink, FooterLink } from '@/types';
+import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
 // TikTok icon component
 const TikTokIcon = ({ className }: { className?: string }) => (
@@ -58,6 +59,7 @@ export default function FooterAdminPage() {
   const [footerLinks, setFooterLinks] = useState<FooterLink[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'general' | 'social' | 'links'>('general');
+  const [lang, setLang] = useState<'tr' | 'en'>('tr');
   const [editingSocial, setEditingSocial] = useState<SocialLink | null>(null);
   const [editingLink, setEditingLink] = useState<FooterLink | null>(null);
   const [showSocialModal, setShowSocialModal] = useState(false);
@@ -95,8 +97,9 @@ export default function FooterAdminPage() {
         .order('order_index', { ascending: true });
       setFooterLinks(linksData || []);
     } catch (error) {
-      console.error('Error fetching footer data:', error);
-      toast.error('Veriler yüklenirken hata oluştu');
+      const message = getFriendlyErrorMessage(error, 'load');
+      toast.error(message);
+      console.error('Footer verileri yüklenirken hata:', error);
     } finally {
       setLoading(false);
     }
@@ -122,7 +125,9 @@ export default function FooterAdminPage() {
       if (error) throw error;
       toast.success('Footer ayarları kaydedildi');
     } catch (error) {
-      toast.error('Kaydetme hatası');
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Footer ayarları kaydedilirken hata:', error);
     }
   };
 
@@ -157,7 +162,9 @@ export default function FooterAdminPage() {
       setEditingSocial(null);
       fetchData();
     } catch (error) {
-      toast.error('Kaydetme hatası');
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Sosyal medya linki kaydedilirken hata:', error);
     }
   };
 
@@ -196,7 +203,9 @@ export default function FooterAdminPage() {
       setEditingLink(null);
       fetchData();
     } catch (error) {
-      toast.error('Kaydetme hatası');
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Footer linki kaydedilirken hata:', error);
     }
   };
 
@@ -208,7 +217,9 @@ export default function FooterAdminPage() {
       toast.success('Sosyal medya linki silindi');
       fetchData();
     } catch (error) {
-      toast.error('Silme hatası');
+      const message = getFriendlyErrorMessage(error, 'delete');
+      toast.error(message);
+      console.error('Sosyal medya linki silinirken hata:', error);
     }
   };
 
@@ -220,7 +231,9 @@ export default function FooterAdminPage() {
       toast.success('Link silindi');
       fetchData();
     } catch (error) {
-      toast.error('Silme hatası');
+      const message = getFriendlyErrorMessage(error, 'delete');
+      toast.error(message);
+      console.error('Footer linki silinirken hata:', error);
     }
   };
 
@@ -233,7 +246,9 @@ export default function FooterAdminPage() {
       toast.success(link.is_active ? 'Link gizlendi' : 'Link aktif edildi');
       fetchData();
     } catch (error) {
-      toast.error('Güncelleme hatası');
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Sosyal medya linki güncellenirken hata:', error);
     }
   };
 
@@ -246,7 +261,9 @@ export default function FooterAdminPage() {
       toast.success(link.is_active ? 'Link gizlendi' : 'Link aktif edildi');
       fetchData();
     } catch (error) {
-      toast.error('Güncelleme hatası');
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Footer linki güncellenirken hata:', error);
     }
   };
 
@@ -325,48 +342,58 @@ export default function FooterAdminPage() {
       {/* General Settings Tab */}
       {activeTab === 'general' && settings && (
         <Card className="p-6">
+          {/* Language Toggle */}
+          <div className="flex items-center gap-2 bg-gray-100 p-1 rounded-lg w-fit mb-6">
+            <button
+              type="button"
+              onClick={() => setLang('tr')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                lang === 'tr'
+                  ? 'bg-white text-[#E31837] shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              🇹🇷 Türkçe
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                lang === 'en'
+                  ? 'bg-white text-[#E31837] shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              🇬🇧 English
+            </button>
+          </div>
+
           <div className="space-y-6">
             <div>
-              <h3 className="font-semibold text-[#1B2A4A] mb-4">Footer Açıklaması</h3>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Türkçe</label>
-                  <textarea
-                    value={settings.description_tr || ''}
-                    onChange={(e) => setSettings({ ...settings, description_tr: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#E31837]/20 focus:border-[#E31837]"
-                    rows={3}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">English</label>
-                  <textarea
-                    value={settings.description_en || ''}
-                    onChange={(e) => setSettings({ ...settings, description_en: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#E31837]/20 focus:border-[#E31837]"
-                    rows={3}
-                  />
-                </div>
+              <h3 className="font-semibold text-[#1B2A4A] mb-4">
+                Footer Açıklaması {lang === 'en' && '(EN)'}
+              </h3>
+              <div>
+                <textarea
+                  value={lang === 'tr' ? settings.description_tr || '' : settings.description_en || ''}
+                  onChange={(e) => setSettings({ ...settings, [`description_${lang}`]: e.target.value })}
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#E31837]/20 focus:border-[#E31837]"
+                  rows={3}
+                  placeholder={lang === 'tr' ? 'Türkçe açıklama girin...' : 'Enter English description...'}
+                />
               </div>
             </div>
 
             <div className="border-t pt-6">
-              <h3 className="font-semibold text-[#1B2A4A] mb-4">Copyright Metni</h3>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Türkçe</label>
-                  <Input
-                    value={settings.copyright_text_tr}
-                    onChange={(e) => setSettings({ ...settings, copyright_text_tr: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">English</label>
-                  <Input
-                    value={settings.copyright_text_en}
-                    onChange={(e) => setSettings({ ...settings, copyright_text_en: e.target.value })}
-                  />
-                </div>
+              <h3 className="font-semibold text-[#1B2A4A] mb-4">
+                Copyright Metni {lang === 'en' && '(EN)'}
+              </h3>
+              <div>
+                <Input
+                  value={lang === 'tr' ? settings.copyright_text_tr : settings.copyright_text_en}
+                  onChange={(e) => setSettings({ ...settings, [`copyright_text_${lang}`]: e.target.value })}
+                  placeholder={lang === 'tr' ? 'Türkçe copyright metni...' : 'English copyright text...'}
+                />
               </div>
             </div>
 
@@ -604,6 +631,32 @@ export default function FooterAdminPage() {
               </button>
             </div>
             <form onSubmit={handleSaveLink} className="p-6 space-y-4">
+              {/* Language Toggle */}
+              <div className="flex items-center gap-2 bg-gray-100 p-1 rounded-lg w-fit">
+                <button
+                  type="button"
+                  onClick={() => setLang('tr')}
+                  className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                    lang === 'tr'
+                      ? 'bg-white text-[#E31837] shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  🇹🇷 Türkçe
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang('en')}
+                  className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                    lang === 'en'
+                      ? 'bg-white text-[#E31837] shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  🇬🇧 English
+                </button>
+              </div>
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Bölüm</label>
                 <select
@@ -617,18 +670,14 @@ export default function FooterAdminPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Başlık (TR)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Başlık {lang === 'en' && '(EN)'} <span className="text-red-500">*</span>
+                </label>
                 <Input
-                  value={editingLink.title_tr}
-                  onChange={(e) => setEditingLink({ ...editingLink, title_tr: e.target.value })}
+                  value={lang === 'tr' ? editingLink.title_tr : editingLink.title_en || ''}
+                  onChange={(e) => setEditingLink({ ...editingLink, [`title_${lang}`]: e.target.value })}
+                  placeholder={lang === 'tr' ? 'Türkçe başlık...' : 'English title...'}
                   required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Başlık (EN)</label>
-                <Input
-                  value={editingLink.title_en || ''}
-                  onChange={(e) => setEditingLink({ ...editingLink, title_en: e.target.value })}
                 />
               </div>
               <div>

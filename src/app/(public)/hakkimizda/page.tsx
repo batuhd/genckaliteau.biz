@@ -68,8 +68,8 @@ export default async function AboutPage({
   searchParams: Promise<{ lang?: string }>;
 }) {
   // Sayfa erişim kontrolü
-  const isAccessible = await isPageAccessible('/hakkimizda');
-  if (!isAccessible) {
+  const accessCheck = await isPageAccessible('/hakkimizda');
+  if (!accessCheck.accessible) {
     notFound();
   }
 

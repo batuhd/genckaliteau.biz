@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { Save, Users, Calendar, Trophy } from 'lucide-react';
+import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
 interface SiteSettings {
   stats: {
@@ -45,9 +46,10 @@ export default function SiteSettingsPage() {
       if (data) {
         setSettings({ stats: data.value as SiteSettings['stats'] });
       }
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Bilinmeyen hata';
-      toast.error('Ayarlar yüklenirken hata: ' + errorMessage);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'load');
+      toast.error(message);
+      console.error('Ayarlar yüklenirken hata:', error);
     } finally {
       setLoading(false);
     }
@@ -63,9 +65,10 @@ export default function SiteSettingsPage() {
       if (error) throw error;
 
       toast.success('Ayarlar kaydedildi');
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Bilinmeyen hata';
-      toast.error('Kaydetme hatası: ' + errorMessage);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Ayarlar kaydedilirken hata:', error);
     } finally {
       setSaving(false);
     }

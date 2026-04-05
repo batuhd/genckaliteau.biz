@@ -25,6 +25,7 @@ import {
   MapPinIcon,
 } from 'lucide-react';
 import type { ContactInfo, PageContent } from '@/types';
+import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
 const typeOptions = [
   { value: 'email', label: 'E-posta', icon: Mail },
@@ -42,6 +43,7 @@ export default function ContactInfoAdminPage() {
   const [editingContact, setEditingContact] = useState<ContactInfo | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'content' | 'details'>('content');
+  const [lang, setLang] = useState<'tr' | 'en'>('tr');
   const supabase = createClient();
 
   useEffect(() => {
@@ -86,9 +88,10 @@ export default function ContactInfoAdminPage() {
           updated_at: '',
         });
       }
-    } catch (error: any) {
-      console.error('Error fetching data:', error);
-      toast.error('Veriler yüklenirken hata: ' + (error?.message || 'Bilinmeyen hata'));
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'load');
+      toast.error(message);
+      console.error('İletişim verileri yüklenirken hata:', error);
     } finally {
       setLoading(false);
     }
@@ -128,9 +131,10 @@ export default function ContactInfoAdminPage() {
       }
 
       fetchData();
-    } catch (error: any) {
-      console.error('Save page error:', error);
-      toast.error('Kaydetme hatası: ' + (error?.message || 'Bilinmeyen hata'));
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Sayfa içeriği kaydedilirken hata:', error);
     } finally {
       setSavingPage(false);
     }
@@ -178,9 +182,10 @@ export default function ContactInfoAdminPage() {
       setShowModal(false);
       setEditingContact(null);
       fetchData();
-    } catch (error: any) {
-      console.error('Save error:', error);
-      toast.error('Kaydetme hatası: ' + (error?.message || 'Bilinmeyen hata'));
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('İletişim bilgisi kaydedilirken hata:', error);
     }
   };
 
@@ -192,7 +197,9 @@ export default function ContactInfoAdminPage() {
       toast.success('İletişim bilgisi silindi');
       fetchData();
     } catch (error) {
-      toast.error('Silme hatası');
+      const message = getFriendlyErrorMessage(error, 'delete');
+      toast.error(message);
+      console.error('İletişim bilgisi silinirken hata:', error);
     }
   };
 
@@ -205,7 +212,9 @@ export default function ContactInfoAdminPage() {
       toast.success(contact.is_active ? 'Bilgi gizlendi' : 'Bilgi aktif edildi');
       fetchData();
     } catch (error) {
-      toast.error('Güncelleme hatası');
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('İletişim bilgisi güncellenirken hata:', error);
     }
   };
 
@@ -227,7 +236,9 @@ export default function ContactInfoAdminPage() {
       toast.success(contact.is_primary ? 'Birincil işaret kaldırıldı' : 'Birincil olarak işaretlendi');
       fetchData();
     } catch (error) {
-      toast.error('Güncelleme hatası');
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Birincil iletişim bilgisi güncellenirken hata:', error);
     }
   };
 
@@ -294,85 +305,76 @@ export default function ContactInfoAdminPage() {
       {/* Content Tab */}
       {activeTab === 'content' && pageContent && (
         <Card className="p-6">
+          {/* Language Toggle */}
+          <div className="flex items-center gap-2 bg-gray-100 p-1 rounded-lg w-fit mb-6">
+            <button
+              type="button"
+              onClick={() => setLang('tr')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                lang === 'tr'
+                  ? 'bg-white text-[#E31837] shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              🇹🇷 Türkçe
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                lang === 'en'
+                  ? 'bg-white text-[#E31837] shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              🇬🇧 English
+            </button>
+          </div>
+
           <div className="space-y-6">
             <div>
-              <h2 className="font-semibold text-[#1B2A4A] mb-4">Sayfa Başlığı ve İçerik</h2>
+              <h2 className="font-semibold text-[#1B2A4A] mb-4">
+                Sayfa Başlığı ve İçerik {lang === 'en' && '(EN)'}
+              </h2>
               <p className="text-sm text-gray-500 mb-4">
                 Bu içerik iletişim sayfasının üst kısmında gösterilir (Bize Ulaşın bölümü)
               </p>
             </div>
 
-            {/* Title TR */}
+            {/* Title */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Sayfa Başlığı (TR)
+                Sayfa Başlığı {lang === 'en' && '(EN)'}
               </label>
               <Input
-                value={pageContent.title_tr}
-                onChange={(e) => setPageContent({ ...pageContent, title_tr: e.target.value })}
-                placeholder="İletişim"
+                value={lang === 'tr' ? pageContent.title_tr : pageContent.title_en || ''}
+                onChange={(e) => setPageContent({ ...pageContent, [`title_${lang}`]: e.target.value })}
+                placeholder={lang === 'tr' ? 'İletişim' : 'Contact'}
               />
             </div>
 
-            {/* Title EN */}
+            {/* Content */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Sayfa Başlığı (EN)
-              </label>
-              <Input
-                value={pageContent.title_en || ''}
-                onChange={(e) => setPageContent({ ...pageContent, title_en: e.target.value })}
-                placeholder="Contact"
-              />
-            </div>
-
-            {/* Content TR */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                İçerik (TR) - Markdown desteklidir
+                İçerik {lang === 'en' && '(EN)'} - Markdown desteklidir
               </label>
               <MarkdownEditor
-                value={pageContent.content_tr}
-                onChange={(value) => setPageContent({ ...pageContent, content_tr: value })}
-                placeholder="**Bize Ulaşın**&#10;&#10;Adres: ...&#10;E-posta: ..."
+                value={lang === 'tr' ? pageContent.content_tr : pageContent.content_en || ''}
+                onChange={(value) => setPageContent({ ...pageContent, [`content_${lang}`]: value })}
+                placeholder={lang === 'tr' ? '**Bize Ulaşın**...' : '**Get in Touch**...'}
                 height="200px"
               />
             </div>
 
-            {/* Content EN */}
+            {/* Meta Description */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                İçerik (EN) - Markdown desteklidir
-              </label>
-              <MarkdownEditor
-                value={pageContent.content_en || ''}
-                onChange={(value) => setPageContent({ ...pageContent, content_en: value })}
-                placeholder="**Get in Touch**&#10;&#10;Address: ...&#10;Email: ..."
-                height="200px"
-              />
-            </div>
-
-            {/* Meta Description TR */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Meta Açıklama (TR) - SEO için
+                Meta Açıklama {lang === 'en' && '(EN)'} - SEO için
               </label>
               <Input
-                value={pageContent.meta_description_tr || ''}
-                onChange={(e) => setPageContent({ ...pageContent, meta_description_tr: e.target.value })}
-                placeholder="Sayfa açıklaması..."
-              />
-            </div>
-
-            {/* Meta Description EN */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Meta Açıklama (EN) - SEO için
-              </label>
-              <Input
-                value={pageContent.meta_description_en || ''}
-                onChange={(e) => setPageContent({ ...pageContent, meta_description_en: e.target.value })}
-                placeholder="Page description..."
+                value={lang === 'tr' ? pageContent.meta_description_tr || '' : pageContent.meta_description_en || ''}
+                onChange={(e) => setPageContent({ ...pageContent, [`meta_description_${lang}`]: e.target.value })}
+                placeholder={lang === 'tr' ? 'Sayfa açıklaması...' : 'Page description...'}
               />
             </div>
 
@@ -512,6 +514,32 @@ export default function ContactInfoAdminPage() {
               </button>
             </div>
             <form onSubmit={handleSaveContact} className="p-6 space-y-4">
+              {/* Language Toggle */}
+              <div className="flex items-center gap-2 bg-gray-100 p-1 rounded-lg w-fit">
+                <button
+                  type="button"
+                  onClick={() => setLang('tr')}
+                  className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                    lang === 'tr'
+                      ? 'bg-white text-[#E31837] shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  🇹🇷 Türkçe
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang('en')}
+                  className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                    lang === 'en'
+                      ? 'bg-white text-[#E31837] shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  🇬🇧 English
+                </button>
+              </div>
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Tip</label>
                 <div className="grid grid-cols-3 gap-2">
@@ -538,22 +566,13 @@ export default function ContactInfoAdminPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Değer (TR) <span className="text-red-500">*</span>
+                  Değer {lang === 'en' && '(EN)'} <span className="text-red-500">*</span>
                 </label>
                 <Input
-                  value={editingContact.value_tr}
-                  onChange={(e) => setEditingContact({ ...editingContact, value_tr: e.target.value })}
-                  placeholder={editingContact.type === 'email' ? 'ornek@email.com' : editingContact.type === 'phone' ? '+90 5XX XXX XX XX' : 'Değer girin...'}
+                  value={lang === 'tr' ? editingContact.value_tr : editingContact.value_en || ''}
+                  onChange={(e) => setEditingContact({ ...editingContact, [`value_${lang}`]: e.target.value })}
+                  placeholder={editingContact.type === 'email' ? 'ornek@email.com' : editingContact.type === 'phone' ? '+90 5XX XXX XX XX' : lang === 'tr' ? 'Değer girin...' : 'Enter value...'}
                   required
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Değer (EN)</label>
-                <Input
-                  value={editingContact.value_en || ''}
-                  onChange={(e) => setEditingContact({ ...editingContact, value_en: e.target.value })}
-                  placeholder="English value (optional)"
                 />
               </div>
 

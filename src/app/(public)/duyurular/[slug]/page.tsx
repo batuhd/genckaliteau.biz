@@ -70,8 +70,8 @@ export default async function AnnouncementDetailPage({
   searchParams: Promise<{ lang?: string }>;
 }) {
   // Sayfa erişim kontrolü - duyurular kapatıldıysa slug sayfaları da erişilemez
-  const isAccessible = await isPageAccessible('/duyurular');
-  if (!isAccessible) {
+  const accessCheck = await isPageAccessible('/duyurular');
+  if (!accessCheck.accessible) {
     notFound();
   }
 

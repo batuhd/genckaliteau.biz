@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { ArrowLeft, Save, Trash2, Image as ImageIcon, Globe, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { MarkdownEditor } from '@/components/admin/MarkdownEditor';
+import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
 interface EditAnnouncementPageProps {
   params: Promise<{ id: string }>;
@@ -68,8 +69,10 @@ export default function EditAnnouncementPage({ params }: EditAnnouncementPagePro
           is_published: data.is_published || false,
         });
       }
-    } catch (error: any) {
-      toast.error(error.message || 'Duyuru yüklenirken hata oluştu');
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'load');
+      toast.error(message);
+      console.error('Duyuru yüklenirken hata:', error);
     } finally {
       setIsFetching(false);
     }
@@ -96,8 +99,10 @@ export default function EditAnnouncementPage({ params }: EditAnnouncementPagePro
       toast.success('Duyuru başarıyla güncellendi');
       router.push('/admin/duyurular');
       router.refresh();
-    } catch (error: any) {
-      toast.error(error.message || 'Bir hata oluştu');
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Duyuru güncellenirken hata:', error);
     } finally {
       setIsLoading(false);
     }
@@ -120,8 +125,10 @@ export default function EditAnnouncementPage({ params }: EditAnnouncementPagePro
       toast.success('Duyuru silindi');
       router.push('/admin/duyurular');
       router.refresh();
-    } catch (error: any) {
-      toast.error(error.message || 'Silme işlemi başarısız');
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'delete');
+      toast.error(message);
+      console.error('Duyuru silinirken hata:', error);
     } finally {
       setIsLoading(false);
     }

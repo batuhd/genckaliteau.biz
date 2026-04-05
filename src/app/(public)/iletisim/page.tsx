@@ -74,8 +74,8 @@ export default async function ContactPage({
   searchParams: Promise<{ lang?: string }>;
 }) {
   // Sayfa erişim kontrolü
-  const isAccessible = await isPageAccessible('/iletisim');
-  if (!isAccessible) {
+  const accessCheck = await isPageAccessible('/iletisim');
+  if (!accessCheck.accessible) {
     notFound();
   }
 

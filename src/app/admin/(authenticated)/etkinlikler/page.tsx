@@ -101,21 +101,21 @@ export default function AdminEventsPage() {
   return (
     <div className="space-y-8">
       {/* Header Section */}
-      <div className="bg-gradient-to-r from-[#1B2A4A] to-[#003366] rounded-2xl p-8 text-white">
-        <div className="flex items-start justify-between">
+      <div className="bg-gradient-to-r from-[#1B2A4A] to-[#003366] rounded-2xl p-4 md:p-8 text-white">
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div>
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2 bg-white/10 rounded-lg">
                 <CalendarDays className="w-6 h-6 text-[#C9A227]" />
               </div>
-              <h1 className="font-heading font-bold text-3xl">Etkinlikler</h1>
+              <h1 className="font-heading font-bold text-2xl md:text-3xl">Etkinlikler</h1>
             </div>
-            <p className="text-white/70 mt-2 max-w-xl">
+            <p className="text-white/70 mt-2 max-w-xl text-sm md:text-base">
               Kulüp etkinliklerini oluşturun ve yönetin. Yaklaşan etkinlikler otomatik olarak öne çıkarılır.
             </p>
           </div>
           <Link href="/admin/etkinlikler/yeni">
-            <Button className="bg-[#E31837] hover:bg-[#C41230] text-white gap-2 shadow-lg">
+            <Button className="bg-[#E31837] hover:bg-[#C41230] text-white gap-2 shadow-lg w-full md:w-auto">
               <Plus className="w-4 h-4" />
               Yeni Etkinlik
             </Button>
@@ -123,22 +123,22 @@ export default function AdminEventsPage() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-4 gap-4 mt-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mt-6 md:mt-8">
           <div className="bg-white/10 backdrop-blur rounded-xl p-4">
-            <p className="text-white/60 text-sm">Toplam</p>
-            <p className="text-2xl font-bold">{stats.total}</p>
+            <p className="text-white/60 text-xs md:text-sm">Toplam</p>
+            <p className="text-xl md:text-2xl font-bold">{stats.total}</p>
           </div>
           <div className="bg-white/10 backdrop-blur rounded-xl p-4">
-            <p className="text-white/60 text-sm">Yayında</p>
-            <p className="text-2xl font-bold text-emerald-400">{stats.published}</p>
+            <p className="text-white/60 text-xs md:text-sm">Yayında</p>
+            <p className="text-xl md:text-2xl font-bold text-emerald-400">{stats.published}</p>
           </div>
           <div className="bg-white/10 backdrop-blur rounded-xl p-4">
-            <p className="text-white/60 text-sm">Yaklaşan</p>
-            <p className="text-2xl font-bold text-[#C9A227]">{stats.upcoming}</p>
+            <p className="text-white/60 text-xs md:text-sm">Yaklaşan</p>
+            <p className="text-xl md:text-2xl font-bold text-[#C9A227]">{stats.upcoming}</p>
           </div>
           <div className="bg-white/10 backdrop-blur rounded-xl p-4">
-            <p className="text-white/60 text-sm">Popup</p>
-            <p className="text-2xl font-bold text-blue-400">{stats.popup}</p>
+            <p className="text-white/60 text-xs md:text-sm">Popup</p>
+            <p className="text-xl md:text-2xl font-bold text-blue-400">{stats.popup}</p>
           </div>
         </div>
       </div>
@@ -184,34 +184,34 @@ export default function AdminEventsPage() {
             
             return (
               <Card key={item.id} className="p-0 overflow-hidden hover:shadow-lg transition-shadow">
-                <div className="flex items-center gap-6 p-6">
+                <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-6">
                   {/* Date Badge */}
-                  <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-[#1B2A4A] to-[#003366] flex flex-col items-center justify-center text-white flex-shrink-0">
-                    <span className="text-2xl font-bold">{date.day}</span>
-                    <span className="text-xs uppercase">{date.month}</span>
+                  <div className="w-full md:w-20 h-16 md:h-20 rounded-xl bg-gradient-to-br from-[#1B2A4A] to-[#003366] flex flex-row md:flex-col items-center justify-center gap-2 md:gap-0 text-white flex-shrink-0">
+                    <span className="text-xl md:text-2xl font-bold">{date.day}</span>
+                    <span className="text-sm md:text-xs uppercase">{date.month}</span>
                   </div>
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-2 md:gap-4">
                       <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-semibold text-lg text-gray-900 truncate">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <h3 className="font-semibold text-lg text-gray-900">
                             {item.title_tr}
                           </h3>
                           {item.is_popup && (
-                            <Badge className="bg-blue-100 text-blue-700 border-blue-200">
+                            <Badge className="bg-blue-100 text-blue-700 border-blue-200 text-xs">
                               <Sparkles className="w-3 h-3 mr-1" />
                               Popup
                             </Badge>
                           )}
                           {isUpcoming && item.is_published && (
-                            <Badge className="bg-[#C9A227]/20 text-[#C9A227] border-[#C9A227]/30">
+                            <Badge className="bg-[#C9A227]/20 text-[#C9A227] border-[#C9A227]/30 text-xs">
                               Yaklaşan
                             </Badge>
                           )}
                         </div>
-                        <div className="flex items-center gap-3 text-sm text-gray-500">
+                        <div className="flex flex-wrap items-center gap-2 md:gap-3 text-sm text-gray-500">
                           <span className="flex items-center gap-1">
                             <CalendarDays className="w-4 h-4" />
                             {date.full}
@@ -224,9 +224,9 @@ export default function AdminEventsPage() {
                           )}
                         </div>
                       </div>
-                      <Badge 
+                       <Badge 
                         variant={item.is_published ? 'success' : 'secondary'}
-                        className={`flex-shrink-0 ${
+                        className={`hidden md:flex flex-shrink-0 ${
                           item.is_published 
                             ? 'bg-emerald-100 text-emerald-700 border-emerald-200' 
                             : 'bg-amber-100 text-amber-700 border-amber-200'
@@ -242,17 +242,17 @@ export default function AdminEventsPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <Link href={`/etkinlikler/${item.slug}`} target="_blank">
-                      <Button variant="outline" size="sm" className="gap-2">
+                  <div className="flex items-center gap-2 flex-shrink-0 pt-2 md:pt-0 border-t md:border-t-0">
+                    <Link href={`/etkinlikler/${item.slug}`} target="_blank" className="flex-1 md:flex-none">
+                      <Button variant="outline" size="sm" className="gap-2 w-full md:w-auto">
                         <Eye className="w-4 h-4" />
-                        Görüntüle
+                        <span className="hidden md:inline">Görüntüle</span>
                       </Button>
                     </Link>
-                    <Link href={`/admin/etkinlikler/${item.id}`}>
-                      <Button variant="outline" size="sm" className="gap-2">
+                    <Link href={`/admin/etkinlikler/${item.id}`} className="flex-1 md:flex-none">
+                      <Button variant="outline" size="sm" className="gap-2 w-full md:w-auto">
                         <Pencil className="w-4 h-4" />
-                        Düzenle
+                        <span className="hidden md:inline">Düzenle</span>
                       </Button>
                     </Link>
                     <Button 

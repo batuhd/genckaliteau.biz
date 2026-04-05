@@ -88,21 +88,21 @@ export default function AdminAnnouncementsPage() {
   return (
     <div className="space-y-8">
       {/* Header Section */}
-      <div className="bg-gradient-to-r from-[#1B2A4A] to-[#003366] rounded-2xl p-8 text-white">
-        <div className="flex items-start justify-between">
+      <div className="bg-gradient-to-r from-[#1B2A4A] to-[#003366] rounded-2xl p-4 md:p-8 text-white">
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div>
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2 bg-white/10 rounded-lg">
                 <Megaphone className="w-6 h-6 text-[#E31837]" />
               </div>
-              <h1 className="font-heading font-bold text-3xl">Duyurular</h1>
+              <h1 className="font-heading font-bold text-2xl md:text-3xl">Duyurular</h1>
             </div>
-            <p className="text-white/70 mt-2 max-w-xl">
+            <p className="text-white/70 mt-2 max-w-xl text-sm md:text-base">
               Site duyurularını oluşturun, düzenleyin ve yönetin. Yayınlanan duyurular anında sitede görünür.
             </p>
           </div>
           <Link href="/admin/duyurular/yeni">
-            <Button className="bg-[#E31837] hover:bg-[#C41230] text-white gap-2 shadow-lg">
+            <Button className="bg-[#E31837] hover:bg-[#C41230] text-white gap-2 shadow-lg w-full md:w-auto">
               <Plus className="w-4 h-4" />
               Yeni Duyuru
             </Button>
@@ -110,7 +110,7 @@ export default function AdminAnnouncementsPage() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-4 mt-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 md:mt-8">
           <div className="bg-white/10 backdrop-blur rounded-xl p-4">
             <p className="text-white/60 text-sm">Toplam Duyuru</p>
             <p className="text-2xl font-bold">{stats.total}</p>
@@ -162,9 +162,9 @@ export default function AdminAnnouncementsPage() {
         <div className="grid gap-4">
           {filteredAnnouncements.map((item) => (
             <Card key={item.id} className="p-0 overflow-hidden hover:shadow-lg transition-shadow">
-              <div className="flex items-center gap-6 p-6">
+              <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-6">
                 {/* Image */}
-                <div className="w-24 h-24 rounded-xl bg-gray-100 flex-shrink-0 overflow-hidden">
+                <div className="w-full md:w-24 h-48 md:h-24 rounded-xl bg-gray-100 flex-shrink-0 overflow-hidden">
                   {item.image_url ? (
                     <img
                       src={item.image_url}
@@ -180,12 +180,12 @@ export default function AdminAnnouncementsPage() {
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-2 md:gap-4">
                     <div>
-                      <h3 className="font-semibold text-lg text-gray-900 truncate">
+                      <h3 className="font-semibold text-lg text-gray-900">
                         {item.title_tr}
                       </h3>
-                      <div className="flex items-center gap-3 mt-2 text-sm text-gray-500">
+                      <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-gray-500">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-4 h-4" />
                           {new Date(item.created_at).toLocaleDateString('tr-TR')}
@@ -195,11 +195,21 @@ export default function AdminAnnouncementsPage() {
                             {item.category}
                           </span>
                         )}
+                        <Badge 
+                          variant={item.is_published ? 'success' : 'secondary'}
+                          className={`md:hidden ${
+                            item.is_published 
+                              ? 'bg-emerald-100 text-emerald-700 border-emerald-200' 
+                              : 'bg-amber-100 text-amber-700 border-amber-200'
+                          }`}
+                        >
+                          {item.is_published ? 'Yayında' : 'Taslak'}
+                        </Badge>
                       </div>
                     </div>
                     <Badge 
                       variant={item.is_published ? 'success' : 'secondary'}
-                      className={`flex-shrink-0 ${
+                      className={`hidden md:flex flex-shrink-0 ${
                         item.is_published 
                           ? 'bg-emerald-100 text-emerald-700 border-emerald-200' 
                           : 'bg-amber-100 text-amber-700 border-amber-200'
@@ -215,17 +225,17 @@ export default function AdminAnnouncementsPage() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <Link href={`/duyurular/${item.slug}`} target="_blank">
-                    <Button variant="outline" size="sm" className="gap-2">
+                <div className="flex items-center gap-2 flex-shrink-0 pt-2 md:pt-0 border-t md:border-t-0">
+                  <Link href={`/duyurular/${item.slug}`} target="_blank" className="flex-1 md:flex-none">
+                    <Button variant="outline" size="sm" className="gap-2 w-full md:w-auto">
                       <Eye className="w-4 h-4" />
-                      Görüntüle
+                      <span className="hidden md:inline">Görüntüle</span>
                     </Button>
                   </Link>
-                  <Link href={`/admin/duyurular/${item.id}`}>
-                    <Button variant="outline" size="sm" className="gap-2">
+                  <Link href={`/admin/duyurular/${item.id}`} className="flex-1 md:flex-none">
+                    <Button variant="outline" size="sm" className="gap-2 w-full md:w-auto">
                       <Pencil className="w-4 h-4" />
-                      Düzenle
+                      <span className="hidden md:inline">Düzenle</span>
                     </Button>
                   </Link>
                   <Button 

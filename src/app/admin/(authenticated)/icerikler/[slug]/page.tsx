@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { MarkdownEditor } from '@/components/admin/MarkdownEditor';
 import { ArrowLeft, Save } from 'lucide-react';
 import Link from 'next/link';
+import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
 interface PageContent {
   id: string;
@@ -93,8 +94,10 @@ export default function PageContentEdit({ params }: { params: Promise<{ slug: st
       } else {
         setPage(data);
       }
-    } catch (error: any) {
-      toast.error('Sayfa yüklenirken hata: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'load');
+      toast.error(message);
+      console.error('Sayfa içeriği yüklenirken hata:', error);
     } finally {
       setLoading(false);
     }
@@ -120,8 +123,10 @@ export default function PageContentEdit({ params }: { params: Promise<{ slug: st
 
       if (error) throw error;
       toast.success('Sayfa kaydedildi');
-    } catch (error: any) {
-      toast.error('Kaydetme hatası: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Sayfa içeriği kaydedilirken hata:', error);
     } finally {
       setSaving(false);
     }

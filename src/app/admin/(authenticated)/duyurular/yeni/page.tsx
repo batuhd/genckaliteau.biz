@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { ArrowLeft, Save, Image as ImageIcon, Globe, Calendar, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { MarkdownEditor } from '@/components/admin/MarkdownEditor';
+import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
 export default function NewAnnouncementPage() {
   const router = useRouter();
@@ -67,7 +68,9 @@ export default function NewAnnouncementPage() {
       router.push('/admin/duyurular');
       router.refresh();
     } catch (error: any) {
-      toast.error(error.message || 'Bir hata oluştu');
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Duyuru kaydetme hatası:', error);
     } finally {
       setIsLoading(false);
     }

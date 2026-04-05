@@ -20,6 +20,7 @@ import {
   Image as ImageIcon,
   X,
 } from 'lucide-react';
+import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
 interface HeroSlide {
   id: string;
@@ -57,8 +58,10 @@ export default function HeroSliderAdminPage() {
 
       if (error) throw error;
       setSlides(data || []);
-    } catch (error: any) {
-      toast.error('Slaytlar yüklenirken hata: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'load');
+      toast.error(message);
+      console.error('Slaytlar yüklenirken hata:', error);
     } finally {
       setLoading(false);
     }
@@ -104,8 +107,10 @@ export default function HeroSliderAdminPage() {
       setIsModalOpen(false);
       setEditingSlide(null);
       fetchSlides();
-    } catch (error: any) {
-      toast.error('Kaydetme hatası: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Slayt kaydedilirken hata:', error);
     }
   };
 
@@ -121,8 +126,10 @@ export default function HeroSliderAdminPage() {
       if (error) throw error;
       toast.success('Slayt silindi');
       fetchSlides();
-    } catch (error: any) {
-      toast.error('Silme hatası: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'delete');
+      toast.error(message);
+      console.error('Slayt silinirken hata:', error);
     }
   };
 
@@ -136,8 +143,10 @@ export default function HeroSliderAdminPage() {
       if (error) throw error;
       toast.success(slide.is_active ? 'Slayt gizlendi' : 'Slayt aktif edildi');
       fetchSlides();
-    } catch (error: any) {
-      toast.error('Güncelleme hatası: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Slayt durumu güncellenirken hata:', error);
     }
   };
 
@@ -161,8 +170,10 @@ export default function HeroSliderAdminPage() {
       ]);
 
       fetchSlides();
-    } catch (error: any) {
-      toast.error('Sıralama hatası: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Slayt sıralaması güncellenirken hata:', error);
     }
   };
 

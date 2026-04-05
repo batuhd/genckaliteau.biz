@@ -6,6 +6,7 @@ import {
   useState,
   useEffect,
   useCallback,
+  Suspense,
   type ReactNode,
 } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
@@ -40,7 +41,7 @@ function getNestedValue(obj: Record<string, unknown>, path: string): string {
   return typeof current === 'string' ? current : path;
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
+function LanguageProviderInner({ children }: { children: ReactNode }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -121,6 +122,15 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     <LanguageContext.Provider value={{ lang, setLang, t, getLocalized }}>
       {children}
     </LanguageContext.Provider>
+  );
+}
+
+// Ana Provider - Suspense ile sarmalanmış
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-bg" />}>
+      <LanguageProviderInner>{children}</LanguageProviderInner>
+    </Suspense>
   );
 }
 

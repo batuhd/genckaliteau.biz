@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Megaphone, Calendar, Image as ImageIcon, Users, Home, FileText, Mail } from 'lucide-react';
+import { Menu, X, Megaphone, Calendar, Image as ImageIcon, Users, Home, FileText, Mail, HelpCircle } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
 import { createClient } from '@/lib/supabase/client';
@@ -16,6 +16,7 @@ const iconMap: Record<string, React.ElementType> = {
   announcements: Megaphone,
   events: Calendar,
   gallery: ImageIcon,
+  faq: HelpCircle,
   team: Users,
   about: FileText,
   contact: Mail,
@@ -135,7 +136,7 @@ export function Header() {
                 alt="Genç Kalite Kulübü Logo"
                 width={48}
                 height={48}
-                className="transition-transform duration-300 group-hover:scale-105 w-auto h-auto"
+                className="brightness-0 invert transition-transform duration-300 group-hover:scale-105 w-auto h-auto"
                 priority
               />
             </Link>

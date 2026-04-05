@@ -42,21 +42,22 @@ CREATE TRIGGER trg_announcements_updated_at
 -- 2. ETKİNLİKLER (events)
 -- ═══════════════════════════════════════════
 CREATE TABLE IF NOT EXISTS events (
-  id             UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-  title_tr       TEXT        NOT NULL CHECK (char_length(title_tr) BETWEEN 1 AND 200),
-  title_en       TEXT                 CHECK (title_en IS NULL OR char_length(title_en) BETWEEN 1 AND 200),
-  slug           TEXT        UNIQUE NOT NULL CHECK (slug ~ '^[a-z0-9\-]+$'),
-  description_tr TEXT        NOT NULL CHECK (char_length(description_tr) <= 10000),
-  description_en TEXT                 CHECK (description_en IS NULL OR char_length(description_en) <= 10000),
-  location       TEXT                 CHECK (location IS NULL OR char_length(location) <= 300),
-  event_date     TIMESTAMPTZ NOT NULL,
-  event_end_date TIMESTAMPTZ          CHECK (event_end_date IS NULL OR event_end_date > event_date),
-  image_url      TEXT                 CHECK (image_url IS NULL OR image_url ~ '^https?://'),
-  is_published   BOOLEAN     NOT NULL DEFAULT false,
-  is_popup       BOOLEAN     NOT NULL DEFAULT false,
-  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
-  author_id      UUID        REFERENCES auth.users(id)
+  id                UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  title_tr          TEXT        NOT NULL CHECK (char_length(title_tr) BETWEEN 1 AND 200),
+  title_en          TEXT                 CHECK (title_en IS NULL OR char_length(title_en) BETWEEN 1 AND 200),
+  slug              TEXT        UNIQUE NOT NULL CHECK (slug ~ '^[a-z0-9\-]+$'),
+  description_tr    TEXT        NOT NULL CHECK (char_length(description_tr) <= 10000),
+  description_en    TEXT                 CHECK (description_en IS NULL OR char_length(description_en) <= 10000),
+  location          TEXT                 CHECK (location IS NULL OR char_length(location) <= 300),
+  event_date        TIMESTAMPTZ NOT NULL,
+  event_end_date    TIMESTAMPTZ          CHECK (event_end_date IS NULL OR event_end_date > event_date),
+  image_url         TEXT                 CHECK (image_url IS NULL OR image_url ~ '^https?://'),
+  registration_link TEXT,
+  is_published      BOOLEAN     NOT NULL DEFAULT false,
+  is_popup          BOOLEAN     NOT NULL DEFAULT false,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  author_id         UUID        REFERENCES auth.users(id)
 );
 
 CREATE TRIGGER trg_events_updated_at

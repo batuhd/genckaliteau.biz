@@ -50,8 +50,8 @@ export default async function AnnouncementsPage({
   searchParams: Promise<{ lang?: string }>;
 }) {
   // Sayfa erişim kontrolü
-  const isAccessible = await isPageAccessible('/duyurular');
-  if (!isAccessible) {
+  const accessCheck = await isPageAccessible('/duyurular');
+  if (!accessCheck.accessible) {
     notFound();
   }
 

@@ -79,8 +79,8 @@ export default async function EventDetailPage({
   searchParams: Promise<{ lang?: string }>;
 }) {
   // Sayfa erişim kontrolü - etkinlikler kapatıldıysa slug sayfaları da erişilemez
-  const isAccessible = await isPageAccessible('/etkinlikler');
-  if (!isAccessible) {
+  const accessCheck = await isPageAccessible('/etkinlikler');
+  if (!accessCheck.accessible) {
     notFound();
   }
 

@@ -19,8 +19,8 @@ interface AlbumWithPhotoCount {
 
 export default async function GaleriPage() {
   // Sayfa erişim kontrolü
-  const isAccessible = await isPageAccessible('/galeri');
-  if (!isAccessible) {
+  const accessCheck = await isPageAccessible('/galeri');
+  if (!accessCheck.accessible) {
     notFound();
   }
 

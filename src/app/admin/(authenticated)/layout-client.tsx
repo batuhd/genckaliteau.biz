@@ -25,8 +25,8 @@ export default function AdminLayoutClient({
       <AdminSidebar onLogout={handleLogout} />
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-64">
-        <div className="p-6 lg:p-8 min-h-screen">
+      <main className="flex-1 lg:ml-64 pt-16 lg:pt-0">
+        <div className="p-4 lg:p-8 min-h-screen">
           {children}
         </div>
       </main>

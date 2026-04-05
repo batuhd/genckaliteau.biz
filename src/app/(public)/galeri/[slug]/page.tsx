@@ -30,8 +30,8 @@ export default async function AlbumDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   // Sayfa erişim kontrolü - galeri kapatıldıysa albüm sayfaları da erişilemez
-  const isAccessible = await isPageAccessible('/galeri');
-  if (!isAccessible) {
+  const accessCheck = await isPageAccessible('/galeri');
+  if (!accessCheck.accessible) {
     notFound();
   }
 

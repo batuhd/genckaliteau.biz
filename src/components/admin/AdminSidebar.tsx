@@ -76,12 +76,17 @@ const menuItems: MenuItem[] = [
       { label: 'Hakkımızda', href: '/admin/icerikler/hakkimizda' },
       { label: 'İletişim Bilgileri', href: '/admin/icerikler/iletisim' },
       { label: 'Footer Yönetimi', href: '/admin/icerikler/footer' },
+      { label: 'SSS Yönetimi', href: '/admin/sss' },
     ],
   },
   {
     label: 'Ayarlar',
     href: '/admin/ayarlar',
     icon: Settings,
+    submenu: [
+      { label: 'Site Ayarları', href: '/admin/ayarlar' },
+      { label: 'Sayfa Erişimleri', href: '/admin/ayarlar/erisim' },
+    ],
   },
 ];
 
@@ -101,15 +106,20 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
     );
   };
 
-  const isActive = (href: string) => {
+  const isActive = (href: string, submenu?: { label: string; href: string }[]) => {
     if (href === '/admin') {
       return pathname === '/admin';
+    }
+    // Eğer alt menü varsa ve pathname alt menülerden biriyle eşleşiyorsa aktif say
+    if (submenu) {
+      const isSubmenuActive = submenu.some(sub => pathname === sub.href || pathname.startsWith(sub.href));
+      if (isSubmenuActive) return true;
     }
     return pathname.startsWith(href);
   };
 
-  const isMenuExpanded = (href: string) => {
-    return expandedMenus.includes(href) || isActive(href);
+  const isMenuExpanded = (href: string, submenu?: { label: string; href: string }[]) => {
+    return expandedMenus.includes(href) || isActive(href, submenu);
   };
 
   return (
@@ -188,8 +198,8 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
         <nav className="flex-1 overflow-y-auto py-4">
           {menuItems.map((item) => {
             const Icon = item.icon;
-            const active = isActive(item.href);
-            const expanded = isMenuExpanded(item.href);
+            const active = isActive(item.href, item.submenu);
+            const expanded = isMenuExpanded(item.href, item.submenu);
 
             return (
               <div key={item.href}>

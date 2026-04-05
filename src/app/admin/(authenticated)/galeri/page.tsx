@@ -19,6 +19,7 @@ import {
   Grid3X3,
 } from 'lucide-react';
 import Link from 'next/link';
+import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
 interface Album {
   id: string;
@@ -77,8 +78,10 @@ export default function GaleriAdminPage() {
       );
 
       setAlbums(albumsWithCount);
-    } catch (error: any) {
-      toast.error('Albümler yüklenirken hata: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'load');
+      toast.error(message);
+      console.error('Albümler yüklenirken hata:', error);
     } finally {
       setLoading(false);
     }
@@ -94,8 +97,10 @@ export default function GaleriAdminPage() {
 
       if (error) throw error;
       setPhotos(data || []);
-    } catch (error: any) {
-      toast.error('Fotoğraflar yüklenirken hata: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'load');
+      toast.error(message);
+      console.error('Fotoğraflar yüklenirken hata:', error);
     }
   };
 
@@ -131,8 +136,10 @@ export default function GaleriAdminPage() {
       setIsModalOpen(false);
       setEditingAlbum(null);
       fetchAlbums();
-    } catch (error: any) {
-      toast.error('Kaydetme hatası: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Albüm kaydedilirken hata:', error);
     }
   };
 
@@ -172,8 +179,11 @@ export default function GaleriAdminPage() {
       setNewPhotoCaption('');
       fetchPhotos(selectedAlbum.id);
       fetchAlbums();
-    } catch (error: any) {
-      toast.error('Fotoğraf ekleme hatası: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Fotoğraf eklenirken hata:', error);
+      console.error('Albüm silinirken hata:', error);
     }
   };
 
@@ -187,8 +197,10 @@ export default function GaleriAdminPage() {
       toast.success('Fotoğraf silindi');
       if (selectedAlbum) fetchPhotos(selectedAlbum.id);
       fetchAlbums();
-    } catch (error: any) {
-      toast.error('Silme hatası: ' + error.message);
+    } catch (error) {
+      const message = getFriendlyErrorMessage(error, 'delete');
+      toast.error(message);
+      console.error('Fotoğraf silinirken hata:', error);
     }
   };
 

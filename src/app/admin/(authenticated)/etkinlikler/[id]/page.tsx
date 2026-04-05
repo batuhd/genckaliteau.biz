@@ -7,9 +7,10 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
-import { ArrowLeft, Save, Trash2, Image as ImageIcon, Globe, MapPin, Calendar, Clock, Eye, Sparkles, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Save, Trash2, Image as ImageIcon, Globe, MapPin, Calendar, Clock, Eye, Sparkles, ExternalLink, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { MarkdownEditor } from '@/components/admin/MarkdownEditor';
+import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
 interface EditEventPageProps {
   params: Promise<{ id: string }>;
@@ -22,6 +23,8 @@ export default function EditEventPage({ params }: EditEventPageProps) {
   const [isFetching, setIsFetching] = useState(true);
   const [eventId, setEventId] = useState<string>('');
   const [lang, setLang] = useState<'tr' | 'en'>('tr');
+  const [showPopupConfirm, setShowPopupConfirm] = useState(false);
+  const [existingPopup, setExistingPopup] = useState<{ id: string; title_tr: string } | null>(null);
   const [formData, setFormData] = useState({
     title_tr: '',
     title_en: '',
@@ -79,9 +82,29 @@ export default function EditEventPage({ params }: EditEventPageProps) {
         });
       }
     } catch (error: any) {
-      toast.error(error.message || 'Etkinlik yüklenirken hata oluştu');
+      const message = getFriendlyErrorMessage(error, 'load');
+      toast.error(message);
+      console.error('Etkinlik yükleme hatası:', error);
     } finally {
       setIsFetching(false);
+    }
+  };
+
+  const checkExistingPopup = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('events')
+        .select('id, title_tr')
+        .eq('is_popup', true)
+        .neq('id', eventId) // Mevcut etkinliği hariç tut
+        .single();
+      
+      if (error && error.code !== 'PGRST116') throw error;
+      
+      return data;
+    } catch (error) {
+      console.error('Popup kontrol hatası:', error);
+      return null;
     }
   };
 
@@ -89,9 +112,33 @@ export default function EditEventPage({ params }: EditEventPageProps) {
     e.preventDefault();
     if (!eventId) return;
     
+    // Eğer popup olarak işaretlendiyse ve bu etkinlik şu an popup değilse, mevcut popup'ı kontrol et
+    if (formData.is_popup) {
+      const existing = await checkExistingPopup();
+      if (existing) {
+        setExistingPopup(existing);
+        setShowPopupConfirm(true);
+        return;
+      }
+    }
+    
+    await updateEvent();
+  };
+
+  const updateEvent = async (replacePopup: boolean = false) => {
     setIsLoading(true);
 
     try {
+      // Eğer popup değiştirilecekse önce eskisini kaldır
+      if (replacePopup && existingPopup) {
+        const { error: updateError } = await supabase
+          .from('events')
+          .update({ is_popup: false })
+          .eq('id', existingPopup.id);
+        
+        if (updateError) throw updateError;
+      }
+
       let eventDateTime = formData.event_date;
       if (formData.event_date && formData.event_time) {
         eventDateTime = new Date(`${formData.event_date}T${formData.event_time}`).toISOString();
@@ -111,6 +158,7 @@ export default function EditEventPage({ params }: EditEventPageProps) {
           event_date: eventDateTime,
           event_end_date: formData.event_end_date ? new Date(formData.event_end_date).toISOString() : null,
           image_url: formData.image_url,
+          registration_link: formData.registration_link || null,
           is_published: formData.is_published,
           is_popup: formData.is_popup,
           updated_at: new Date().toISOString(),
@@ -123,9 +171,13 @@ export default function EditEventPage({ params }: EditEventPageProps) {
       router.push('/admin/etkinlikler');
       router.refresh();
     } catch (error: any) {
-      toast.error(error.message || 'Bir hata oluştu');
+      const message = getFriendlyErrorMessage(error, 'save');
+      toast.error(message);
+      console.error('Etkinlik güncelleme hatası:', error);
     } finally {
       setIsLoading(false);
+      setShowPopupConfirm(false);
+      setExistingPopup(null);
     }
   };
 
@@ -147,7 +199,9 @@ export default function EditEventPage({ params }: EditEventPageProps) {
       router.push('/admin/etkinlikler');
       router.refresh();
     } catch (error: any) {
-      toast.error(error.message || 'Silme işlemi başarısız');
+      const message = getFriendlyErrorMessage(error, 'delete');
+      toast.error(message);
+      console.error('Etkinlik silme hatası:', error);
     } finally {
       setIsLoading(false);
     }
@@ -477,6 +531,53 @@ export default function EditEventPage({ params }: EditEventPageProps) {
           </div>
         </div>
       </form>
+
+      {/* Popup Değiştirme Onay Dialogu */}
+      {showPopupConfirm && existingPopup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center">
+                  <AlertTriangle className="w-5 h-5 text-yellow-600" />
+                </div>
+                <h2 className="text-xl font-bold text-[#1B2A4A]">Popup Değişikliği</h2>
+              </div>
+            </div>
+            <div className="p-6">
+              <p className="text-gray-600 mb-4">
+                Şu anda <strong>"{existingPopup.title_tr}"</strong> etkinliği popup olarak gösteriliyor.
+              </p>
+              <p className="text-gray-600">
+                Bu etkinliği popup olarak ayarlarsanız, mevcut popup kaldırılacak ve bu etkinlik popup olarak gösterilecek.
+              </p>
+              <p className="text-sm text-gray-500 mt-4">
+                Devam etmek istiyor musunuz?
+              </p>
+            </div>
+            <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => {
+                  setShowPopupConfirm(false);
+                  setExistingPopup(null);
+                }}
+              >
+                İptal
+              </Button>
+              <Button 
+                type="button"
+                className="bg-[#E31837] hover:bg-[#C41230]"
+                onClick={() => updateEvent(true)}
+                isLoading={isLoading}
+              >
+                Evet, Değiştir
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

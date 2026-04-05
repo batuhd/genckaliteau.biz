@@ -130,7 +130,7 @@ export interface QuickLink {
   id: string;
   title_tr: string;
   title_en: string | null;
-  icon: 'announcements' | 'events' | 'gallery' | 'about' | 'contact' | 'team' | 'home';
+  icon: 'announcements' | 'events' | 'gallery' | 'about' | 'contact' | 'team' | 'home' | 'faq';
   link: string;
   order_index: number;
   is_active: boolean;
@@ -204,5 +204,37 @@ export interface FooterLink {
   order_index: number;
   is_active: boolean;
   created_at: string;
+  updated_at: string;
+}
+
+// ── SSS (Sıkça Sorulan Sorular) ──
+export interface FAQ {
+  id: string;
+  question_tr: string;
+  question_en: string | null;
+  answer_tr: string;
+  answer_en: string | null;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+// ── Sayfa Erişim Kontrolü ──
+export interface PageAccessControl {
+  id: string;
+  page_path: string;
+  page_name_tr: string;
+  page_name_en: string | null;
+  is_accessible: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+// ── Global Ayarlar (Bakım/Panic Modu) ──
+export interface GlobalSettings {
+  id: string;
+  setting_key: string;
+  setting_value: boolean;
   updated_at: string;
 }

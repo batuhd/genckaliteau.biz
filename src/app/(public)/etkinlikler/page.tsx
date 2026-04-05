@@ -52,8 +52,8 @@ export default async function EventsPage({
   searchParams: Promise<{ lang?: string }>;
 }) {
   // Sayfa erişim kontrolü
-  const isAccessible = await isPageAccessible('/etkinlikler');
-  if (!isAccessible) {
+  const accessCheck = await isPageAccessible('/etkinlikler');
+  if (!accessCheck.accessible) {
     notFound();
   }
 
