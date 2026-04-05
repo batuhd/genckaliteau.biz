@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { isPageAccessible } from '@/lib/page-access';
 import { FadeIn } from '@/components/motion/FadeIn';
 import { Button } from '@/components/ui/Button';
+import type { Metadata } from 'next';
 
 interface Photo {
   id: string;
@@ -22,6 +23,56 @@ interface Album {
   description_tr: string | null;
   description_en: string | null;
   cover_image_url: string | null;
+}
+
+// Dinamik metadata oluştur
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  try {
+    const { slug } = await params;
+    const supabase = await createClient();
+    const { data: album } = await supabase
+      .from('albums')
+      .select('title_tr, title_en, description_tr, description_en, cover_image_url')
+      .eq('slug', slug)
+      .single();
+    
+    if (!album) {
+      return {
+        title: 'Albüm Bulunamadı | Altınbaş GKÜ',
+      };
+    }
+    
+    return {
+      title: `${album.title_tr} | Galeri | Altınbaş GKÜ`,
+      description: album.description_tr || '',
+      openGraph: {
+        title: album.title_tr,
+        description: album.description_tr || '',
+        images: album.cover_image_url ? [album.cover_image_url] : undefined,
+      },
+    };
+  } catch {
+    return {
+      title: 'Albüm | Altınbaş GKÜ',
+    };
+  }
+}
+
+// Build-time static generation için tüm albüm slug'larını üret
+export async function generateStaticParams() {
+  try {
+    const supabase = await createClient();
+    const { data: albums } = await supabase
+      .from('albums')
+      .select('slug');
+    
+    return (albums || []).map((album) => ({
+      slug: album.slug,
+    }));
+  } catch (error) {
+    console.error('Error generating static params for albums:', error);
+    return [];
+  }
 }
 
 export default async function AlbumDetailPage({
@@ -41,7 +92,7 @@ export default async function AlbumDetailPage({
   // Albümü çek
   const { data: album, error: albumError } = await supabase
     .from('albums')
-    .select('*')
+    .select('id, title_tr, title_en, description_tr, description_en, cover_image_url')
     .eq('slug', slug)
     .single();
 
@@ -52,7 +103,7 @@ export default async function AlbumDetailPage({
   // Fotoğrafları çek
   const { data: photos, error: photosError } = await supabase
     .from('photos')
-    .select('*')
+    .select('id, url, caption_tr, caption_en, sort_order')
     .eq('album_id', album.id)
     .order('sort_order', { ascending: true });
 

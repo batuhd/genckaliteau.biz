@@ -7,8 +7,61 @@ import { ArrowLeft, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
 import type { Announcement } from '@/types';
+import type { Metadata } from 'next';
 
 export const revalidate = 60;
+
+// Dinamik metadata oluştur
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  try {
+    const { slug } = await params;
+    const supabase = await createClient();
+    const { data: announcement } = await supabase
+      .from('announcements')
+      .select('title_tr, title_en, excerpt_tr, excerpt_en, image_url')
+      .eq('slug', slug)
+      .eq('is_published', true)
+      .single();
+    
+    if (!announcement) {
+      return {
+        title: 'Duyuru Bulunamadı | Altınbaş GKÜ',
+      };
+    }
+    
+    return {
+      title: `${announcement.title_tr} | Altınbaş GKÜ`,
+      description: announcement.excerpt_tr || '',
+      openGraph: {
+        title: announcement.title_tr,
+        description: announcement.excerpt_tr || '',
+        images: announcement.image_url ? [announcement.image_url] : undefined,
+      },
+    };
+  } catch {
+    return {
+      title: 'Duyuru | Altınbaş GKÜ',
+    };
+  }
+}
+
+// Build-time static generation için tüm duyuru slug'larını üret
+export async function generateStaticParams() {
+  try {
+    const supabase = await createClient();
+    const { data: announcements } = await supabase
+      .from('announcements')
+      .select('slug')
+      .eq('is_published', true);
+    
+    return (announcements || []).map((announcement) => ({
+      slug: announcement.slug,
+    }));
+  } catch (error) {
+    console.error('Error generating static params for announcements:', error);
+    return [];
+  }
+}
 
 const translations = {
   tr: {
@@ -30,7 +83,7 @@ async function getAnnouncement(slug: string) {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from('announcements')
-      .select('*')
+      .select('id, title_tr, title_en, slug, content_tr, content_en, excerpt_tr, excerpt_en, image_url, published_at, category, created_at')
       .eq('slug', slug)
       .eq('is_published', true)
       .single();
@@ -48,7 +101,7 @@ async function getRecentAnnouncements(currentSlug: string, limit: number = 3) {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from('announcements')
-      .select('*')
+      .select('id, title_tr, title_en, slug, excerpt_tr, excerpt_en, image_url, published_at, category')
       .eq('is_published', true)
       .neq('slug', currentSlug)
       .order('published_at', { ascending: false })

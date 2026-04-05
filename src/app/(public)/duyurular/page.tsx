@@ -52,7 +52,7 @@ async function getAnnouncements() {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from('announcements')
-      .select('*')
+      .select('id, title_tr, title_en, slug, excerpt_tr, excerpt_en, content_tr, content_en, image_url, published_at, category, created_at')
       .eq('is_published', true)
       .order('published_at', { ascending: false });
 

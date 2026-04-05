@@ -45,7 +45,7 @@ export function Header() {
       try {
         const { data, error } = await supabase
           .from('quick_links')
-          .select('*')
+          .select('id, title_tr, title_en, icon, link, order_index')
           .eq('is_active', true)
           .order('order_index', { ascending: true });
 

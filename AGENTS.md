@@ -11,42 +11,43 @@ Guidelines for AI agents working in this Next.js 16 + React 19 codebase.
 ## Build Commands
 
 ```bash
-npm run dev       # Start dev server (with webpack)
+npm run dev       # Start dev server with webpack
 npm run build     # Production build
 npm run start     # Start production server
 npm run lint      # Run ESLint
 ```
 
-**No test runner configured.** Consider installing Vitest or Jest:
+**No test runner configured.** To run a single test (after installing Vitest):
 ```bash
 npm install -D vitest @vitejs/plugin-react
-# Add to package.json scripts:
-# "test": "vitest",
-# "test:ui": "vitest --ui"
+# Add to package.json: "test": "vitest", "test:ui": "vitest --ui"
+npx vitest run src/path/to/test.ts    # Run single test file
+npx vitest run --reporter=verbose     # Run all tests with details
 ```
 
 ## Project Structure
 
 ```
 src/
-├── app/                 # Next.js App Router
+├── app/                 # Next.js App Router (Server Components default)
 │   ├── api/            # API routes
 │   ├── admin/          # Admin panel routes
-│   └── (public)/       # Public pages (grouping)
+│   ├── (public)/       # Public pages (grouping - no URL segment)
+│   └── globals.css     # Tailwind v4 config with @theme
 ├── components/         # React components
-│   ├── ui/             # Reusable UI components
-│   ├── layout/         # Layout components
-│   ├── home/           # Page-specific components
-│   ├── admin/          # Admin components
+│   ├── ui/             # Reusable UI (Button, Card, Input)
+│   ├── layout/         # Header, Footer, MobileMenu
+│   ├── home/           # Homepage sections
+│   ├── admin/          # Admin-specific components
 │   ├── motion/         # Animation components
-│   └── shared/         # Shared components
+│   └── shared/         # Shared utilities
 ├── lib/                # Utility functions
-│   ├── supabase/       # Supabase clients
-│   ├── utils.ts        # Helper functions
+│   ├── supabase/       # Supabase clients (client.ts, server.ts)
+│   ├── utils.ts        # cn(), formatDate, slugify
 │   └── error-messages.ts
-├── context/            # React context providers
+├── context/            # React contexts
 ├── types/              # TypeScript types
-└── config/             # Configuration (translations)
+└── config/             # Configuration
 ```
 
 ## Code Style
@@ -55,42 +56,32 @@ src/
 
 - **Strict mode enabled** — no implicit any
 - Use explicit return types for exported functions
-- Use `interface` for object types, `type` for unions/complex types
-- Path alias: `@/` maps to `src/`
+- Use `interface` for object types, `type` for unions
+- Path alias `@/` maps to `src/`
 
 ### Naming Conventions
 
-- **Components:** PascalCase (e.g., `Button.tsx`, `Header.tsx`)
-- **Hooks:** camelCase with `use` prefix (e.g., `useAuth.ts`)
-- **Utils:** camelCase (e.g., `formatDate`, `slugify`)
-- **Files:** kebab-case (e.g., `language-context.tsx`, `error-messages.ts`)
-- **Types/Interfaces:** PascalCase (e.g., `Announcement`, `Language`)
+- **Components:** PascalCase (`Button.tsx`, `Header.tsx`)
+- **Hooks:** camelCase with `use` prefix (`useAuth.ts`)
+- **Utils:** camelCase (`formatDate`, `slugify`)
+- **Files:** kebab-case (`language-context.tsx`, `error-messages.ts`)
+- **Types/Interfaces:** PascalCase (`Announcement`, `Language`)
 - **Constants:** UPPER_SNAKE_CASE
 
-### Imports (Priority Order)
-
-1. React/Next.js imports
-2. Third-party libraries
-3. Internal aliases (`@/components`, `@/lib`, etc.)
-4. Relative imports (avoid when possible)
-5. Types
+### Import Order
 
 ```typescript
-import { useState } from 'react';
+import { useState } from 'react';              // 1. React/Next
 import { useRouter } from 'next/navigation';
-import { createClient } from '@supabase/ssr';
-
-import { Button } from '@/components/ui/button';
+import { createClient } from '@supabase/ssr'; // 2. Third-party
+import { Button } from '@/components/ui/Button'; // 3. Internal (@/)
 import { cn } from '@/lib/utils';
-import type { Announcement } from '@/types';
+import type { Announcement } from '@/types';   // 4. Types
 ```
 
-### Components
+### Component Pattern
 
-- Use `forwardRef` for interactive elements
-- Always set `displayName`
-- Use interface for props
-- Destructure props in function parameters
+Use `forwardRef` for interactive elements, always set `displayName`:
 
 ```typescript
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -100,7 +91,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = 'primary', isLoading, children, ...props }, ref) => {
-    // ...
+    return <button ref={ref} {...props}>{children}</button>;
   }
 );
 
@@ -109,30 +100,22 @@ Button.displayName = 'Button';
 
 ### Styling (Tailwind CSS v4)
 
-- Use CSS-based configuration in `globals.css` with `@theme`
-- Custom colors: `--color-primary`, `--color-accent`, etc.
+- Custom colors defined in `globals.css` with `@theme`
 - Use `cn()` utility for conditional classes
 - Prefer Tailwind utilities over custom CSS
+- Colors: `--color-primary` (#1B2A4A), `--color-accent` (#E31837)
 
-### Formatting (Prettier - Recommended)
+```typescript
+// Good
+className={cn('px-4 py-2', variant === 'primary' && 'bg-primary-dark')}
 
-Consider adding Prettier:
-```bash
-npm install -D prettier prettier-plugin-tailwindcss
+// Avoid
+className={`px-4 py-2 ${variant === 'primary' ? 'bg-primary-dark' : ''}`}
 ```
-
-- Use 2 spaces for indentation
-- Single quotes for strings
-- Trailing commas: es5
-- Semicolons: always
-- Print width: 100
 
 ### Error Handling
 
-- Use try/catch with specific error types
-- Return `null` for failed operations (URLs, parsing)
-- Don't throw for expected failures
-- Use `getFriendlyErrorMessage()` for user-facing errors
+Return `null` for expected failures, use `getFriendlyErrorMessage()` for user errors:
 
 ```typescript
 export function sanitizeUrl(url: string): string | null {
@@ -147,7 +130,6 @@ export function sanitizeUrl(url: string): string | null {
   }
 }
 
-// User-friendly error handling
 try {
   await saveData();
 } catch (error) {
@@ -155,20 +137,6 @@ try {
   toast.error(message);
 }
 ```
-
-### Dead Code Elimination
-
-**Remove immediately:**
-- Unused imports
-- Functions never called
-- Variables never read
-- Commented-out code blocks (3+ lines)
-- Console.log/debugger statements
-
-**Before removing:**
-- Check for dynamic imports (`import(\`./${name}\")`)
-- Verify not used in tests
-- Confirm no side-effect imports
 
 ### Documentation
 
@@ -181,31 +149,66 @@ try {
 - Support Turkish (`tr`) and English (`en`)
 - Database fields use suffixes: `_tr`, `_en`
 - Use `LanguageProvider` and `useLanguage()` hook
-- Utility: `getLocalized(obj, field)` for accessing translated fields
+
+```typescript
+const translations = {
+  tr: { title: 'Hakkımızda' },
+  en: { title: 'About Us' }
+};
+const lang = searchParams.lang === 'en' ? 'en' : 'tr';
+const t = translations[lang];
+```
 
 ### Supabase
 
-- Client-side: `createClient()` from `@/lib/supabase/client`
-- Server-side: `createClient()` from `@/lib/supabase/server`
-- Always use typed queries with database types
+```typescript
+// Server Component
+import { createClient } from '@/lib/supabase/server';
+const supabase = await createClient();
 
-### Environment Variables
+// Client Component
+import { createClient } from '@/lib/supabase/client';
+const supabase = createClient();
+```
+
+### Dead Code Elimination
+
+**Remove immediately:**
+- Unused imports
+- Functions never called
+- Variables never read
+- Commented-out code (3+ lines)
+- console.log/debugger statements
+
+**Before removing:** Check for dynamic imports and side effects.
+
+## Environment Variables
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY=
 CLOUDFLARE_TURNSTILE_SECRET_KEY=
+NEXT_PUBLIC_SITE_URL=
 ```
 
 ## Security
 
 - CSP headers configured in `next.config.ts`
-- URL sanitization required for external links
-- Supabase RLS policies in place
+- URL sanitization required for external links (use `sanitizeUrl()`)
+- Supabase RLS policies enforce access control
 - Turnstile CAPTCHA on auth forms
 
 ## Git
 
 - Never commit `.env.local` or secrets
-- Don't run `git push` unless explicitly asked
+- Never run `git push` unless explicitly asked
+- Before committing: `npm run lint` to check for errors
+
+## Key Utilities
+
+- `cn(...)` — Merge Tailwind classes with conditional logic
+- `sanitizeUrl(url)` — Validate URLs (returns null if invalid)
+- `slugify(text)` — Create URL-friendly slugs
+- `formatDate(date, locale)` — Format dates (tr/en)
+- `getFriendlyErrorMessage(error, context)` — User-friendly errors

@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { ArrowLeft, Save, Trash2, Image as ImageIcon, Globe, Eye } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { MarkdownEditor } from '@/components/admin/MarkdownEditor';
 import { getFriendlyErrorMessage } from '@/lib/error-messages';
 
@@ -327,13 +328,15 @@ export default function EditAnnouncementPage({ params }: EditAnnouncementPagePro
                 </div>
 
                 {formData.image_url && (
-                  <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden border">
-                    <img
+                  <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden border relative">
+                    <Image
                       src={formData.image_url}
                       alt="Preview"
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = 'none';
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 600px"
+                      onError={() => {
+                        // Image failed to load - hide it via CSS
                       }}
                     />
                   </div>

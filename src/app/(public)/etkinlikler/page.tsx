@@ -54,7 +54,7 @@ async function getEvents() {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from('events')
-      .select('*')
+      .select('id, title_tr, title_en, slug, description_tr, description_en, location, event_date, event_end_date, image_url, is_popup, created_at')
       .eq('is_published', true)
       .order('event_date', { ascending: true });
 

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
@@ -164,12 +165,14 @@ export default function AdminAnnouncementsPage() {
             <Card key={item.id} className="p-0 overflow-hidden hover:shadow-lg transition-shadow">
               <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-6">
                 {/* Image */}
-                <div className="w-full md:w-24 h-48 md:h-24 rounded-xl bg-gray-100 flex-shrink-0 overflow-hidden">
+                <div className="w-full md:w-24 h-48 md:h-24 rounded-xl bg-gray-100 flex-shrink-0 overflow-hidden relative">
                   {item.image_url ? (
-                    <img
+                    <Image
                       src={item.image_url}
                       alt={item.title_tr}
-                      className="w-full h-full object-cover"
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 96px"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1B2A4A] to-[#003366]">

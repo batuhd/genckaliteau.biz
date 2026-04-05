@@ -48,7 +48,7 @@ export function Footer() {
         // Fetch footer settings
         const { data: footerData, error: footerError } = await supabase
           .from('footer_settings')
-          .select('*')
+          .select('id, logo_url, description_tr, description_en, copyright_text_tr, copyright_text_en, show_social_links, show_contact_info, show_recent_news')
           .eq('is_active', true)
           .order('created_at', { ascending: true })
           .limit(1)
@@ -60,7 +60,7 @@ export function Footer() {
         // Fetch social links
         const { data: socialData, error: socialError } = await supabase
           .from('social_links')
-          .select('*')
+          .select('id, platform, url, icon, order_index')
           .eq('is_active', true)
           .order('order_index', { ascending: true });
         
@@ -70,7 +70,7 @@ export function Footer() {
         // Fetch footer links
         const { data: linksData, error: linksError } = await supabase
           .from('footer_links')
-          .select('*')
+          .select('id, section, title_tr, title_en, url, order_index')
           .eq('is_active', true)
           .order('order_index', { ascending: true });
         
@@ -80,7 +80,7 @@ export function Footer() {
         // Fetch contact info
         const { data: contactData, error: contactError } = await supabase
           .from('contact_info')
-          .select('*')
+          .select('id, type, value_tr, value_en, icon, is_primary')
           .eq('is_active', true)
           .order('order_index', { ascending: true });
         

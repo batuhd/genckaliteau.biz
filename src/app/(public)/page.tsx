@@ -109,14 +109,14 @@ async function getHomePageData() {
       // Hero slides
       supabase
         .from('hero_slides')
-        .select('*')
+        .select('id, title_tr, title_en, subtitle_tr, subtitle_en, image_url, cta_text_tr, cta_text_en, cta_link, order_index')
         .eq('is_active', true)
         .order('order_index', { ascending: true }),
       
       // Announcements
       supabase
         .from('announcements')
-        .select('*')
+        .select('id, title_tr, title_en, slug, excerpt_tr, excerpt_en, image_url, published_at, category')
         .eq('is_published', true)
         .order('published_at', { ascending: false })
         .limit(3),
@@ -124,7 +124,7 @@ async function getHomePageData() {
       // Events
       supabase
         .from('events')
-        .select('*')
+        .select('id, title_tr, title_en, slug, description_tr, description_en, location, event_date, event_end_date, image_url')
         .eq('is_published', true)
         .gte('event_date', new Date().toISOString())
         .order('event_date', { ascending: true })
@@ -133,20 +133,20 @@ async function getHomePageData() {
       // Albums
       supabase
         .from('albums')
-        .select('*')
+        .select('id, title_tr, title_en, slug, cover_image_url')
         .order('created_at', { ascending: false })
         .limit(6),
       
       // Stats
-      supabase.from('site_settings').select('*').in('key', ['stats']),
+      supabase.from('site_settings').select('key, value').in('key', ['stats']),
       
       // Footer description
-      supabase.from('site_settings').select('*').in('key', ['footer']),
+      supabase.from('site_settings').select('key, value').in('key', ['footer']),
       
       // Sponsors
       supabase
         .from('sponsors')
-        .select('*')
+        .select('id, name, logo_url, website_url, order_index')
         .eq('is_active', true)
         .order('order_index', { ascending: true })
     ]);

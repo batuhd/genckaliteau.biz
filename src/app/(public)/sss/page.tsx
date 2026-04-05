@@ -22,7 +22,7 @@ export default function SSSPage() {
     try {
       const { data, error } = await supabase
         .from('faqs')
-        .select('*')
+        .select('id, question_tr, question_en, answer_tr, answer_en, sort_order')
         .eq('is_active', true)
         .order('sort_order', { ascending: true });
 

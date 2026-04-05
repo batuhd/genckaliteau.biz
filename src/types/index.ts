@@ -55,17 +55,6 @@ export interface Album {
   created_at: string;
 }
 
-// ── Fotoğraflar ──
-export interface Photo {
-  id: string;
-  album_id: string;
-  url: string;
-  caption_tr: string | null;
-  caption_en: string | null;
-  sort_order: number;
-  created_at: string;
-}
-
 // ── Yönetim Kurulu ──
 export interface TeamMember {
   id: string;
@@ -81,31 +70,11 @@ export interface TeamMember {
   created_at: string;
 }
 
-// ── Site Ayarları ──
-export interface SiteSettings {
-  key: string;
-  value: Record<string, unknown>;
-  updated_at: string;
-}
-
-// ── Eski Interface'ler (deprecated - kullanımdan kaldırıldı) ──
-export interface SocialLinks {
-  instagram: string;
-  twitter: string;
-  linkedin: string;
-}
-
 // ── İstatistikler ──
 export interface SiteStats {
   member_count: number;
   event_count: number;
   founded_year: number;
-}
-
-// ── Navigasyon ──
-export interface NavItem {
-  label_key: string;
-  href: string;
 }
 
 // ── Hero Slider ──
@@ -228,14 +197,6 @@ export interface PageAccessControl {
   page_name_en: string | null;
   is_accessible: boolean;
   created_at: string;
-  updated_at: string;
-}
-
-// ── Global Ayarlar (Bakım/Panic Modu) ──
-export interface GlobalSettings {
-  id: string;
-  setting_key: string;
-  setting_value: boolean;
   updated_at: string;
 }
 

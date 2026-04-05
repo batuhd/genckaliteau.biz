@@ -66,7 +66,7 @@ async function getContactPage() {
     // Fetch page content
     const { data: pageData } = await supabase
       .from('page_contents')
-      .select('*')
+      .select('id, title_tr, title_en, content_tr, content_en')
       .eq('page_slug', 'iletisim')
       .eq('is_published', true)
       .single();
@@ -74,7 +74,7 @@ async function getContactPage() {
     // Fetch contact info from new table
     const { data: contactData } = await supabase
       .from('contact_info')
-      .select('*')
+      .select('id, type, value_tr, value_en, icon, is_primary')
       .eq('is_active', true)
       .order('order_index', { ascending: true });
 

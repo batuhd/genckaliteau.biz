@@ -50,7 +50,7 @@ export default async function GaleriPage() {
   // Albümleri çek
   const { data: albums, error } = await supabase
     .from('albums')
-    .select('*')
+    .select('id, title_tr, title_en, slug, description_tr, description_en, cover_image_url, created_at')
     .order('created_at', { ascending: false });
 
   // Her albüm için fotoğraf sayısını al

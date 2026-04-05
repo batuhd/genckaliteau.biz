@@ -59,7 +59,7 @@ async function getAboutPage() {
     const supabase = await createClient();
     const { data: pageData, error: pageError } = await supabase
       .from('page_contents')
-      .select('*')
+      .select('id, title_tr, title_en, content_tr, content_en')
       .eq('page_slug', 'hakkimizda')
       .eq('is_published', true)
       .single();
@@ -69,7 +69,7 @@ async function getAboutPage() {
     // Fetch team members
     const { data: teamData } = await supabase
       .from('team_members')
-      .select('*')
+      .select('id, name, role_tr, role_en, image_url, social_linkedin, social_instagram, social_github, social_website')
       .order('sort_order', { ascending: true });
 
     return {

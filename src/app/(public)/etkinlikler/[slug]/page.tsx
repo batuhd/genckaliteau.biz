@@ -7,8 +7,61 @@ import { ArrowLeft, Calendar, Clock, MapPin, CalendarDays, Sparkles, ExternalLin
 import { Button } from '@/components/ui/Button';
 import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
 import type { Event } from '@/types';
+import type { Metadata } from 'next';
 
 export const revalidate = 60;
+
+// Dinamik metadata oluştur
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  try {
+    const { slug } = await params;
+    const supabase = await createClient();
+    const { data: event } = await supabase
+      .from('events')
+      .select('title_tr, title_en, description_tr, description_en, image_url, location')
+      .eq('slug', slug)
+      .eq('is_published', true)
+      .single();
+    
+    if (!event) {
+      return {
+        title: 'Etkinlik Bulunamadı | Altınbaş GKÜ',
+      };
+    }
+    
+    return {
+      title: `${event.title_tr} | Altınbaş GKÜ`,
+      description: event.description_tr?.substring(0, 160) || '',
+      openGraph: {
+        title: event.title_tr,
+        description: event.description_tr?.substring(0, 160) || '',
+        images: event.image_url ? [event.image_url] : undefined,
+      },
+    };
+  } catch {
+    return {
+      title: 'Etkinlik | Altınbaş GKÜ',
+    };
+  }
+}
+
+// Build-time static generation için tüm etkinlik slug'larını üret
+export async function generateStaticParams() {
+  try {
+    const supabase = await createClient();
+    const { data: events } = await supabase
+      .from('events')
+      .select('slug')
+      .eq('is_published', true);
+    
+    return (events || []).map((event) => ({
+      slug: event.slug,
+    }));
+  } catch (error) {
+    console.error('Error generating static params for events:', error);
+    return [];
+  }
+}
 
 const translations = {
   tr: {
@@ -38,7 +91,7 @@ async function getEvent(slug: string) {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from('events')
-      .select('*')
+      .select('id, title_tr, title_en, slug, description_tr, description_en, location, event_date, event_end_date, image_url, registration_link, is_popup, created_at')
       .eq('slug', slug)
       .eq('is_published', true)
       .single();
@@ -56,7 +109,7 @@ async function getUpcomingEvents(currentSlug: string, limit: number = 3) {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from('events')
-      .select('*')
+      .select('id, title_tr, title_en, slug, description_tr, description_en, location, event_date, event_end_date, image_url')
       .eq('is_published', true)
       .neq('slug', currentSlug)
       .gte('event_date', new Date().toISOString())
