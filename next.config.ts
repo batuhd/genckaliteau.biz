@@ -16,7 +16,7 @@ const securityHeaders = [
         : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
-      "img-src 'self' data: https://*.supabase.co https://i.ibb.co https://*.ibb.co blob:",
+      "img-src 'self' data: https://*.supabase.co https://i.ibb.co https://*.ibb.co https://altinbas.edu.tr blob:",
       "connect-src 'self' https://*.supabase.co https://formspree.io",
       "frame-src https://challenges.cloudflare.com",
     ].join('; '),
@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: '*.supabase.co' },
       { protocol: 'https', hostname: 'i.ibb.co' },
       { protocol: 'https', hostname: '*.ibb.co' },
+      { protocol: 'https', hostname: 'altinbas.edu.tr' },
+      { protocol: 'https', hostname: '*.altinbas.edu.tr' },
     ],
   },
   async headers() {

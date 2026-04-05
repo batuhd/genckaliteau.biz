@@ -208,3 +208,33 @@ INSERT INTO site_settings (key, value) VALUES
   ('popup_enabled',   '{"enabled": false}'::jsonb),
   ('maintenance_mode','{"enabled": false}'::jsonb)
 ON CONFLICT (key) DO NOTHING;
+
+-- ═══════════════════════════════════════════
+-- 7. SPONSORLAR & İŞ BİRLİKLERİ (sponsors)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS sponsors (
+  id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  name        TEXT        NOT NULL CHECK (char_length(name) BETWEEN 1 AND 200),
+  logo_url    TEXT        NOT NULL CHECK (logo_url ~ '^https?://'),
+  website_url TEXT                 CHECK (website_url IS NULL OR website_url ~ '^https?://'),
+  order_index INT         NOT NULL DEFAULT 0 CHECK (order_index >= 0),
+  is_active   BOOLEAN     NOT NULL DEFAULT true,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_sponsors_updated_at
+  BEFORE UPDATE ON sponsors
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- RLS Politikaları - Sponsors
+ALTER TABLE sponsors ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read active sponsors"
+  ON sponsors FOR SELECT
+  USING (is_active = true);
+
+CREATE POLICY "Admin: full access to sponsors"
+  ON sponsors FOR ALL
+  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
+  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);

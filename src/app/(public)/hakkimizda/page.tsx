@@ -6,6 +6,26 @@ import { isPageAccessible } from '@/lib/page-access';
 import { ArrowLeft, Users, Target, Eye, BookOpen, Linkedin, Instagram, Github, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { PageContent, TeamMember } from '@/types';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Hakkımızda',
+  description: 'Altınbaş Genç Kalite Kulübü hakkında bilgi edinin. Misyonumuz, vizyonumuz ve ekibimizle tanışın. Kalite bilinci ve liderlik gelişimine katkı sağlıyoruz.',
+  keywords: ['hakkımızda', 'misyon', 'vizyon', 'ekip', 'Altınbaş', 'Genç Kalite Kulübü', 'yönetim kurulu'],
+  alternates: {
+    canonical: '/hakkimizda',
+    languages: {
+      'tr': '/hakkimizda',
+      'en': '/hakkimizda?lang=en',
+    },
+  },
+  openGraph: {
+    title: 'Hakkımızda | Altınbaş Genç Kalite Kulübü',
+    description: 'Misyonumuz, vizyonumuz ve ekibimizle tanışın.',
+    url: '/hakkimizda',
+    type: 'website',
+  },
+};
 
 export const revalidate = 60;
 

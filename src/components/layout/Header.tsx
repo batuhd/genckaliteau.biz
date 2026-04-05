@@ -131,14 +131,15 @@ export function Header() {
               href={getHref('/')}
               className="flex items-center gap-3 group"
             >
-              <Image
-                src="/images/logo.png"
-                alt="Genç Kalite Kulübü Logo"
-                width={48}
-                height={48}
-                className="brightness-0 invert transition-transform duration-300 group-hover:scale-105 w-auto h-auto"
-                priority
-              />
+              <div className="relative w-12 h-12">
+                <Image
+                  src="/images/logo.png"
+                  alt="Genç Kalite Kulübü Logo"
+                  fill
+                  className="brightness-0 invert transition-transform duration-300 group-hover:scale-105 object-contain"
+                  priority
+                />
+              </div>
             </Link>
 
             {/* Desktop Navigation */}

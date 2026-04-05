@@ -6,6 +6,27 @@ import { createClient } from '@/lib/supabase/server';
 import { isPageAccessible } from '@/lib/page-access';
 import { FadeIn } from '@/components/motion/FadeIn';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Galeri',
+  description: 'Altınbaş Genç Kalite Kulübü galerisi. Etkinliklerimizden, projelerimizden ve çalışmalarımızdan kareler.',
+  keywords: ['galeri', 'fotoğraflar', 'etkinlik görselleri', 'Altınbaş', 'Genç Kalite Kulübü'],
+  alternates: {
+    canonical: '/galeri',
+    languages: {
+      'tr': '/galeri',
+      'en': '/galeri?lang=en',
+    },
+  },
+  openGraph: {
+    title: 'Galeri | Altınbaş Genç Kalite Kulübü',
+    description: 'Etkinliklerimizden ve çalışmalarımızdan kareler.',
+    url: '/galeri',
+    type: 'website',
+  },
+};
+
 interface AlbumWithPhotoCount {
   id: string;
   title_tr: string;

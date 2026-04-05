@@ -1,2 +1,5 @@
-import { PageSkeleton } from '@/components/ui/Skeleton';
-export default function Loading() { return <PageSkeleton />; }
+import { GalleryPageSkeleton } from '@/components/ui/Skeleton';
+
+export default function Loading() {
+  return <GalleryPageSkeleton />;
+}

@@ -238,3 +238,15 @@ export interface GlobalSettings {
   setting_value: boolean;
   updated_at: string;
 }
+
+// ── Sponsorlar & İş Birlikleri ──
+export interface Sponsor {
+  id: string;
+  name: string;
+  logo_url: string;
+  website_url: string | null;
+  order_index: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}

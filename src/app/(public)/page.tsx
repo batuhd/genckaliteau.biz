@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { FadeIn, StaggerContainer, StaggerItem } from '@/components/motion/FadeIn';
 import { createClient } from '@/lib/supabase/server';
 import { HeroSlider } from '@/components/home/HeroSlider';
+import { SponsorsCarousel } from '@/components/home/SponsorsCarousel';
 import dynamic from 'next/dynamic';
 
 // Lazy load EventPopup - not critical for initial render
@@ -13,7 +14,29 @@ const EventPopupWrapper = dynamic(() => import('@/components/home/EventPopupWrap
   loading: () => null,
 });
 
-import type { Announcement, Event, Album, SiteStats } from '@/types';
+import type { Announcement, Event, Album, SiteStats, Sponsor } from '@/types';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Altınbaş Genç Kalite Kulübü',
+  description: 'Altınbaş Üniversitesi Genç Kalite Kulübü — Kalite bilinci ve liderlik gelişimine katkı sağlıyoruz. Etkinlikler, duyurular ve daha fazlası.',
+  keywords: ['Altınbaş', 'Genç Kalite Kulübü', 'Üniversite', 'Kalite Yönetimi', 'Etkinlikler', 'Liderlik'],
+  alternates: {
+    canonical: '/',
+    languages: {
+      'tr': '/',
+      'en': '/?lang=en',
+    },
+  },
+  openGraph: {
+    title: 'Altınbaş Genç Kalite Kulübü',
+    description: 'Kalite bilinci ve liderlik gelişimine katkı sağlıyoruz.',
+    url: '/',
+    siteName: 'Altınbaş Genç Kalite Kulübü',
+    locale: 'tr_TR',
+    type: 'website',
+  },
+};
 
 // ISR: Re-generate page every 5 minutes (300 seconds)
 // This balances freshness with performance
@@ -80,7 +103,8 @@ async function getHomePageData() {
       { data: events },
       { data: albums },
       { data: settings },
-      { data: siteInfo }
+      { data: siteInfo },
+      { data: sponsors }
     ] = await Promise.all([
       // Hero slides
       supabase
@@ -117,7 +141,14 @@ async function getHomePageData() {
       supabase.from('site_settings').select('*').in('key', ['stats']),
       
       // Footer description
-      supabase.from('site_settings').select('*').in('key', ['footer'])
+      supabase.from('site_settings').select('*').in('key', ['footer']),
+      
+      // Sponsors
+      supabase
+        .from('sponsors')
+        .select('*')
+        .eq('is_active', true)
+        .order('order_index', { ascending: true })
     ]);
 
     const stats: SiteStats = settings?.find((s: { key: string; value: SiteStats }) => s.key === 'stats')?.value || {
@@ -138,6 +169,7 @@ async function getHomePageData() {
       albums: (albums || []) as Album[],
       stats,
       footerData,
+      sponsors: (sponsors || []) as Sponsor[],
       hasError: false,
     };
   } catch (error) {
@@ -152,6 +184,7 @@ async function getHomePageData() {
         description_tr: translations.tr.footer.description,
         description_en: translations.en.footer.description,
       },
+      sponsors: [] as Sponsor[],
       hasError: true,
     };
   }
@@ -164,7 +197,7 @@ export default async function HomePage({
 }) {
   const params = await searchParams;
   const lang = params.lang === 'en' ? 'en' : 'tr';
-  const { heroSlides, announcements, events, albums, stats, footerData, hasError } = await getHomePageData();
+  const { heroSlides, announcements, events, albums, stats, footerData, sponsors, hasError } = await getHomePageData();
   const t = translations[lang];
 
   const langParam = lang === 'en' ? '?lang=en' : '';
@@ -193,11 +226,11 @@ export default async function HomePage({
       {/* ═══ HERO SLIDER ═══ */}
       <HeroSlider slides={displayHeroSlides} autoPlayInterval={5000} />
 
-      {/* ═══ HAKKIMIZDA ÖZET ═══ */}
+      {/* ═══ HAKKIMIZDA ÖZET + İSTATİSTİKLER ═══ */}
       <section className="py-16 lg:py-20 bg-[#F7F9FC]" id="about-summary">
         <div className="container-altinbas">
           <FadeIn>
-            <div className="max-w-3xl mx-auto text-center">
+            <div className="max-w-3xl mx-auto text-center mb-12">
               <h2 className="font-heading font-bold text-3xl sm:text-4xl text-[#1B2A4A] mb-6">
                 {t.home.about_summary_title}
               </h2>
@@ -210,6 +243,25 @@ export default async function HomePage({
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
+            </div>
+          </FadeIn>
+
+          {/* ═══ İSTATİSTİKLER (Sade arka plan) ═══ */}
+          <FadeIn delay={0.2}>
+            <div className="max-w-4xl mx-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
+                {[
+                  { value: `${stats.member_count}+`, label: t.home.stats_members, icon: Users },
+                  { value: `${stats.event_count}+`, label: t.home.stats_events, icon: Award },
+                  { value: String(stats.founded_year), label: t.home.stats_founded, icon: BookOpen },
+                ].map((stat, i) => (
+                  <div key={i} className="flex flex-col items-center py-6">
+                    <stat.icon className="w-8 h-8 text-[#E31837] mb-3" />
+                    <span className="font-heading font-extrabold text-4xl sm:text-5xl text-[#1B2A4A] mb-1">{stat.value}</span>
+                    <span className="text-sm text-gray-500 uppercase tracking-wider">{stat.label}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </FadeIn>
         </div>
@@ -443,26 +495,11 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* ═══ İSTATİSTİKLER ═══ */}
-      <section className="py-16 lg:py-20 bg-[#1B2A4A]" id="stats">
-        <div className="container-altinbas">
-          <FadeIn>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
-              {[
-                { value: `${stats.member_count}+`, label: t.home.stats_members, icon: Users },
-                { value: `${stats.event_count}+`, label: t.home.stats_events, icon: Award },
-                { value: String(stats.founded_year), label: t.home.stats_founded, icon: BookOpen },
-              ].map((stat, i) => (
-                <div key={i} className="flex flex-col items-center">
-                  <stat.icon className="w-8 h-8 text-[#E31837] mb-3" />
-                  <span className="font-heading font-extrabold text-4xl sm:text-5xl text-white mb-1">{stat.value}</span>
-                  <span className="text-sm text-white/60 uppercase tracking-wider">{stat.label}</span>
-                </div>
-              ))}
-            </div>
-          </FadeIn>
-        </div>
-      </section>
+      {/* ═══ SPONSORLAR & İŞ BİRLİKLERİ ═══ */}
+      <SponsorsCarousel 
+        sponsors={sponsors} 
+        title={lang === 'tr' ? 'İş Birliklerimiz' : 'Our Partners'}
+      />
     </>
   );
 }

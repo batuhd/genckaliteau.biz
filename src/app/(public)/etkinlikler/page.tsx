@@ -5,6 +5,26 @@ import { createClient } from '@/lib/supabase/server';
 import { isPageAccessible } from '@/lib/page-access';
 import { Calendar, ChevronRight, Clock, MapPin, CalendarDays, Sparkles, ArrowRight } from 'lucide-react';
 import type { Event } from '@/types';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Etkinlikler',
+  description: 'Altınbaş Genç Kalite Kulübü etkinlikleri ve etkinlik takvimi. Yaklaşan etkinliklerimiz, seminerler ve workshoplarımız hakkında bilgi alın.',
+  keywords: ['etkinlikler', 'etkinlik takvimi', 'seminerler', 'workshop', 'Altınbaş', 'Genç Kalite Kulübü'],
+  alternates: {
+    canonical: '/etkinlikler',
+    languages: {
+      'tr': '/etkinlikler',
+      'en': '/etkinlikler?lang=en',
+    },
+  },
+  openGraph: {
+    title: 'Etkinlikler | Altınbaş Genç Kalite Kulübü',
+    description: 'Yaklaşan etkinliklerimiz ve etkinlik takvimi.',
+    url: '/etkinlikler',
+    type: 'website',
+  },
+};
 
 export const revalidate = 60;
 

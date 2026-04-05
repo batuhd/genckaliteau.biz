@@ -5,6 +5,26 @@ import { createClient } from '@/lib/supabase/server';
 import { isPageAccessible } from '@/lib/page-access';
 import { Megaphone, Calendar, ChevronRight, ArrowRight } from 'lucide-react';
 import type { Announcement } from '@/types';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Duyurular',
+  description: 'Altınbaş Genç Kalite Kulübü\'nden son haberler, duyurular ve güncellemeler. Kulüp etkinliklerimiz ve projelerimiz hakkında bilgi alın.',
+  keywords: ['duyurular', 'haberler', 'Altınbaş', 'Genç Kalite Kulübü', 'güncellemeler'],
+  alternates: {
+    canonical: '/duyurular',
+    languages: {
+      'tr': '/duyurular',
+      'en': '/duyurular?lang=en',
+    },
+  },
+  openGraph: {
+    title: 'Duyurular | Altınbaş Genç Kalite Kulübü',
+    description: 'Kulübümüzden son haberler ve duyurular.',
+    url: '/duyurular',
+    type: 'website',
+  },
+};
 
 export const revalidate = 60;
 

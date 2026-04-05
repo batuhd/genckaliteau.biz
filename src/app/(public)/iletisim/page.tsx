@@ -7,6 +7,26 @@ import { Button } from '@/components/ui/Button';
 import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
 import { ContactForm } from '@/components/contact/ContactForm';
 import type { PageContent, ContactInfo } from '@/types';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'İletişim',
+  description: 'Altınbaş Genç Kalite Kulübü ile iletişime geçin. Sorularınız, önerileriniz ve iş birliği talepleriniz için bize ulaşabilirsiniz.',
+  keywords: ['iletişim', 'bize ulaşın', 'soru', 'öneri', 'iş birliği', 'Altınbaş', 'Genç Kalite Kulübü'],
+  alternates: {
+    canonical: '/iletisim',
+    languages: {
+      'tr': '/iletisim',
+      'en': '/iletisim?lang=en',
+    },
+  },
+  openGraph: {
+    title: 'İletişim | Altınbaş Genç Kalite Kulübü',
+    description: 'Sorularınız ve iş birliği talepleriniz için bize ulaşın.',
+    url: '/iletisim',
+    type: 'website',
+  },
+};
 
 export const revalidate = 60;
 

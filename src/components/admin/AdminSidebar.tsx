@@ -66,6 +66,7 @@ const menuItems: MenuItem[] = [
     submenu: [
       { label: 'Hero Slider', href: '/admin/anasayfa/slider' },
       { label: 'Hızlı Erişim', href: '/admin/anasayfa/hizli-erisim' },
+      { label: 'Sponsorlar', href: '/admin/sponsorlar' },
     ],
   },
   {
@@ -150,13 +151,14 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
         <div className="h-16 flex items-center justify-between px-4 border-b border-white/10">
           {!collapsed && (
             <Link href="/admin" className="flex items-center gap-3">
-              <Image
-                src="/images/logo.png"
-                alt="Logo"
-                width={32}
-                height={32}
-                className="brightness-0 invert w-auto h-auto"
-              />
+              <div className="relative w-8 h-8">
+                <Image
+                  src="/images/logo.png"
+                  alt="Logo"
+                  fill
+                  className="brightness-0 invert object-contain"
+                />
+              </div>
               <div className="flex flex-col">
                 <span className="text-xs font-bold">ALTINBAŞ</span>
                 <span className="text-[10px] text-white/60">ADMIN</span>
@@ -164,13 +166,14 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
             </Link>
           )}
           {collapsed && (
-            <Image
-              src="/images/logo.png"
-              alt="Logo"
-              width={32}
-              height={32}
-              className="brightness-0 invert mx-auto w-auto h-auto"
-            />
+            <div className="relative w-8 h-8 mx-auto">
+              <Image
+                src="/images/logo.png"
+                alt="Logo"
+                fill
+                className="brightness-0 invert object-contain"
+              />
+            </div>
           )}
 
           {/* Toggle Button (Desktop) */}
