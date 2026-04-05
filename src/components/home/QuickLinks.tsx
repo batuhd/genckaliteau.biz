@@ -7,8 +7,8 @@ import { useLanguage } from '@/context/language-context';
 interface QuickLink {
   id: string;
   title_tr: string;
-  title_en: string;
-  icon: 'announcements' | 'events' | 'gallery' | 'about' | 'contact' | 'team' | 'home';
+  title_en: string | null;
+  icon: 'announcements' | 'events' | 'gallery' | 'about' | 'contact' | 'team' | 'home' | string;
   link: string;
   order_index: number;
 }
@@ -65,8 +65,9 @@ export function QuickLinks({ links }: QuickLinksProps) {
         {/* Quick Link Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
           {sortedLinks.map((link) => {
-            const Icon = iconMap[link.icon] || Home;
-            const colorClass = colorMap[link.icon] || colorMap.home;
+            const iconKey = link.icon as keyof typeof iconMap;
+            const Icon = iconMap[iconKey] || Home;
+            const colorClass = colorMap[iconKey] || colorMap.home;
             
             return (
               <Link

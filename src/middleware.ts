@@ -1,0 +1,70 @@
+import { createServerClient } from '@supabase/ssr';
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+export async function middleware(request: NextRequest) {
+  // Admin route'ları kontrol et (giris hariç)
+  if (
+    request.nextUrl.pathname.startsWith('/admin/') &&
+    !request.nextUrl.pathname.startsWith('/admin/giris')
+  ) {
+    // Supabase server client oluştur
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          get(name: string) {
+            return request.cookies.get(name)?.value;
+          },
+        },
+      }
+    );
+
+    // Kullanıcı oturumunu kontrol et
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    // Kullanıcı yoksa login sayfasına yönlendir
+    if (error || !user) {
+      const loginUrl = new URL('/admin/giris', request.url);
+      // Orijinal URL'i redirect parametresi olarak ekle
+      loginUrl.searchParams.set('redirect', request.nextUrl.pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
+  // Login sayfasına giriş yapmış kullanıcıyı admin'e yönlendir
+  if (request.nextUrl.pathname === '/admin/giris') {
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          get(name: string) {
+            return request.cookies.get(name)?.value;
+          },
+        },
+      }
+    );
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    // Kullanıcı giriş yapmışsa admin'e yönlendir
+    if (user) {
+      const redirectTo = request.nextUrl.searchParams.get('redirect') || '/admin';
+      return NextResponse.redirect(new URL(redirectTo, request.url));
+    }
+  }
+
+  return NextResponse.next();
+}
+
+// Middleware'in çalışacağı route'lar
+export const config = {
+  matcher: ['/admin/:path*'],
+};

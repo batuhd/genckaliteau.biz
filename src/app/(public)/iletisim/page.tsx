@@ -27,7 +27,8 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 60;
+// Statik içerik için uzun cache (1 saat)
+export const revalidate = 3600;
 
 const translations = {
   tr: {
