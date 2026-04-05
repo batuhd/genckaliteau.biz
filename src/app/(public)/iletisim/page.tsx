@@ -1,8 +1,7 @@
 import Link from 'next/link';
+import { ArrowLeft, Mail, Phone, MapPin, MessageCircle, Globe, Send } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { isPageAccessible } from '@/lib/page-access';
-import { ArrowLeft, Mail, MapPin, Phone, Send, MessageCircle, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
 import { ContactForm } from '@/components/contact/ContactForm';
@@ -93,12 +92,7 @@ export default async function ContactPage({
 }: {
   searchParams: Promise<{ lang?: string }>;
 }) {
-  // Sayfa erişim kontrolü
-  const accessCheck = await isPageAccessible('/iletisim');
-  if (!accessCheck.accessible) {
-    notFound();
-  }
-
+  // TODO: Middleware ile sayfa erişim kontrolü eklenecek
   const searchParamsData = await searchParams;
   const lang = searchParamsData.lang === 'en' ? 'en' : 'tr';
   const t = translations[lang];

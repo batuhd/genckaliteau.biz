@@ -3,7 +3,6 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Camera } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
-import { isPageAccessible } from '@/lib/page-access';
 import { FadeIn } from '@/components/motion/FadeIn';
 
 import type { Metadata } from 'next';
@@ -39,12 +38,7 @@ interface AlbumWithPhotoCount {
 }
 
 export default async function GaleriPage() {
-  // Sayfa erişim kontrolü
-  const accessCheck = await isPageAccessible('/galeri');
-  if (!accessCheck.accessible) {
-    notFound();
-  }
-
+  // TODO: Middleware ile sayfa erişim kontrolü eklenecek
   const supabase = await createClient();
   
   // Albümleri çek

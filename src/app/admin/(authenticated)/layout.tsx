@@ -2,6 +2,9 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import AdminLayoutClient from './layout-client';
 
+// Admin sayfaları her zaman dinamik render edilmeli (auth kontrolü)
+export const dynamic = 'force-dynamic';
+
 export default async function AdminAuthenticatedLayout({
   children,
 }: {

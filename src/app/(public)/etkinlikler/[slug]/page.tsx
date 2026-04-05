@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { isPageAccessible } from '@/lib/page-access';
 import { ArrowLeft, Calendar, Clock, MapPin, CalendarDays, Sparkles, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
@@ -113,12 +112,7 @@ export default async function EventDetailPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ lang?: string }>;
 }) {
-  // Sayfa erişim kontrolü - etkinlikler kapatıldıysa slug sayfaları da erişilemez
-  const accessCheck = await isPageAccessible('/etkinlikler');
-  if (!accessCheck.accessible) {
-    notFound();
-  }
-
+  // TODO: Middleware ile sayfa erişim kontrolü eklenecek
   const { slug } = await params;
   const searchParamsData = await searchParams;
   const lang = searchParamsData.lang === 'en' ? 'en' : 'tr';

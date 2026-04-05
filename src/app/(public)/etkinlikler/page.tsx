@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { isPageAccessible } from '@/lib/page-access';
 import { Calendar, ChevronRight, Clock, MapPin, CalendarDays, Sparkles, ArrowRight } from 'lucide-react';
 import type { Event } from '@/types';
 import type { Metadata } from 'next';
@@ -71,12 +70,7 @@ export default async function EventsPage({
 }: {
   searchParams: Promise<{ lang?: string }>;
 }) {
-  // Sayfa erişim kontrolü
-  const accessCheck = await isPageAccessible('/etkinlikler');
-  if (!accessCheck.accessible) {
-    notFound();
-  }
-
+  // TODO: Middleware ile sayfa erişim kontrolü eklenecek
   const params = await searchParams;
   const lang = params.lang === 'en' ? 'en' : 'tr';
   const events = await getEvents();

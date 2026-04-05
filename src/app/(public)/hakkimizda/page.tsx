@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { isPageAccessible } from '@/lib/page-access';
 import { ArrowLeft, Users, Target, Eye, BookOpen, Linkedin, Instagram, Github, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { PageContent, TeamMember } from '@/types';
@@ -87,12 +86,7 @@ export default async function AboutPage({
 }: {
   searchParams: Promise<{ lang?: string }>;
 }) {
-  // Sayfa erişim kontrolü
-  const accessCheck = await isPageAccessible('/hakkimizda');
-  if (!accessCheck.accessible) {
-    notFound();
-  }
-
+  // TODO: Middleware ile sayfa erişim kontrolü eklenecek
   const searchParamsData = await searchParams;
   const lang = searchParamsData.lang === 'en' ? 'en' : 'tr';
   const t = translations[lang];

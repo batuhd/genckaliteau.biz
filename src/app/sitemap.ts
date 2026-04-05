@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { createClient } from '@/lib/supabase/server';
 
-// Revalidate every hour
-export const revalidate = 3600;
+// Sitemap dinamik oluşturuluyor (Supabase bağlantısı nedeniyle)
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gkau.com';

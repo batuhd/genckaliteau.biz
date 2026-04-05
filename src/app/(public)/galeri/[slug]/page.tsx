@@ -3,7 +3,6 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Camera } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
-import { isPageAccessible } from '@/lib/page-access';
 import { FadeIn } from '@/components/motion/FadeIn';
 import { Button } from '@/components/ui/Button';
 import type { Metadata } from 'next';
@@ -63,12 +62,7 @@ export default async function AlbumDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  // Sayfa erişim kontrolü - galeri kapatıldıysa albüm sayfaları da erişilemez
-  const accessCheck = await isPageAccessible('/galeri');
-  if (!accessCheck.accessible) {
-    notFound();
-  }
-
+  // TODO: Middleware ile sayfa erişim kontrolü eklenecek
   const { slug } = await params;
   const supabase = await createClient();
   
