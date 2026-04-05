@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const secretKey = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY;
+    const secretKey = process.env.TURNSTILE_SECRET_KEY || process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY;
 
     if (!secretKey) {
       // Development mode - skip verification
