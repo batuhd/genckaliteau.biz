@@ -45,24 +45,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-// Build-time static generation için tüm duyuru slug'larını üret
-export async function generateStaticParams() {
-  try {
-    const supabase = await createClient();
-    const { data: announcements } = await supabase
-      .from('announcements')
-      .select('slug')
-      .eq('is_published', true);
-    
-    return (announcements || []).map((announcement) => ({
-      slug: announcement.slug,
-    }));
-  } catch (error) {
-    console.error('Error generating static params for announcements:', error);
-    return [];
-  }
-}
-
 const translations = {
   tr: {
     back: 'Tüm Duyurular',

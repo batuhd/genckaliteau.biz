@@ -45,24 +45,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-// Build-time static generation için tüm etkinlik slug'larını üret
-export async function generateStaticParams() {
-  try {
-    const supabase = await createClient();
-    const { data: events } = await supabase
-      .from('events')
-      .select('slug')
-      .eq('is_published', true);
-    
-    return (events || []).map((event) => ({
-      slug: event.slug,
-    }));
-  } catch (error) {
-    console.error('Error generating static params for events:', error);
-    return [];
-  }
-}
-
 const translations = {
   tr: {
     back: 'Tüm Etkinlikler',

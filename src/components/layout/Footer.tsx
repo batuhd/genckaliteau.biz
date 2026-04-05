@@ -15,7 +15,7 @@ import { useLanguage } from '@/context/language-context';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import type { FooterSettings, SocialLink, FooterLink, ContactInfo } from '@/types';
+import type { FooterSettingsQuery, SocialLinkQuery, FooterLinkQuery, ContactInfoQuery } from '@/types';
 
 interface AnnouncementItem {
   id: string;
@@ -32,10 +32,10 @@ export function Footer() {
   const [isLoading, setIsLoading] = useState(true);
   
   // Data states
-  const [footerSettings, setFooterSettings] = useState<FooterSettings | null>(null);
-  const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
-  const [footerLinks, setFooterLinks] = useState<FooterLink[]>([]);
-  const [contactInfo, setContactInfo] = useState<ContactInfo[]>([]);
+  const [footerSettings, setFooterSettings] = useState<FooterSettingsQuery | null>(null);
+  const [socialLinks, setSocialLinks] = useState<SocialLinkQuery[]>([]);
+  const [footerLinks, setFooterLinks] = useState<FooterLinkQuery[]>([]);
+  const [contactInfo, setContactInfo] = useState<ContactInfoQuery[]>([]);
   const [recentAnnouncements, setRecentAnnouncements] = useState<AnnouncementItem[]>([]);
 
   // Fetch all footer data
@@ -127,7 +127,7 @@ export function Footer() {
   const legalLinks = footerLinks.filter(link => link.section === 'legal');
 
   // Get contact info by type
-  const getContactByType = (type: ContactInfo['type']) => {
+  const getContactByType = (type: ContactInfoQuery['type']) => {
     return contactInfo.find(c => c.type === type && c.is_primary) || 
            contactInfo.find(c => c.type === type);
   };
@@ -146,7 +146,7 @@ export function Footer() {
     : `© ${new Date().getFullYear()} Altinbas Young Quality Club. All rights reserved.`;
 
   // Get platform icon
-  const getSocialIcon = (platform: SocialLink['platform']) => {
+  const getSocialIcon = (platform: SocialLinkQuery['platform']) => {
     switch (platform) {
       case 'instagram': return <Instagram className="w-4 h-4" />;
       case 'linkedin': return <Linkedin className="w-4 h-4" />;

@@ -8,7 +8,7 @@ import { Menu, X, Megaphone, Calendar, Image as ImageIcon, Users, Home, FileText
 import { useLanguage } from '@/context/language-context';
 import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
 import { createClient } from '@/lib/supabase/client';
-import type { QuickLink } from '@/types';
+import type { QuickLinkQuery } from '@/types';
 
 // İkon mapping
 const iconMap: Record<string, React.ElementType> = {
@@ -53,7 +53,7 @@ export function Header() {
 
         if (data && data.length > 0) {
           // Quick links'ten nav items oluştur
-          const items: NavItem[] = data.map((link: QuickLink) => ({
+          const items: NavItem[] = data.map((link: QuickLinkQuery) => ({
             key: `nav.${link.icon}`,
             href: link.link,
             label_tr: link.title_tr,

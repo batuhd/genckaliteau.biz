@@ -5,12 +5,12 @@ import { createClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/context/language-context';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { FAQ } from '@/types';
+import type { FAQListItem } from '@/types';
 
 export default function SSSPage() {
   const { lang } = useLanguage();
   const supabase = createClient();
-  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [faqs, setFaqs] = useState<FAQListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 

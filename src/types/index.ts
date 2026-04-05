@@ -211,3 +211,25 @@ export interface Sponsor {
   created_at: string;
   updated_at: string;
 }
+
+// ═══════════════════════════════════════
+// Query Tipleri (Sorgularda kullanılan)
+// ═══════════════════════════════════════
+
+/** FAQ liste görünümü için */
+export type FAQListItem = Pick<FAQ, 'id' | 'question_tr' | 'question_en' | 'answer_tr' | 'answer_en' | 'sort_order'>;
+
+/** Footer ayarları sorgusu için */
+export type FooterSettingsQuery = Pick<FooterSettings, 'id' | 'logo_url' | 'description_tr' | 'description_en' | 'copyright_text_tr' | 'copyright_text_en' | 'show_social_links' | 'show_contact_info' | 'show_recent_news'>;
+
+/** Sosyal link sorgusu için */
+export type SocialLinkQuery = Pick<SocialLink, 'id' | 'platform' | 'url' | 'icon' | 'order_index'>;
+
+/** Footer link sorgusu için */
+export type FooterLinkQuery = Pick<FooterLink, 'id' | 'section' | 'title_tr' | 'title_en' | 'url' | 'order_index'>;
+
+/** İletişim bilgisi sorgusu için */
+export type ContactInfoQuery = Pick<ContactInfo, 'id' | 'type' | 'value_tr' | 'value_en' | 'icon' | 'is_primary'>;
+
+/** Hızlı link sorgusu için */
+export type QuickLinkQuery = Pick<QuickLink, 'id' | 'title_tr' | 'title_en' | 'icon' | 'link' | 'order_index'>;

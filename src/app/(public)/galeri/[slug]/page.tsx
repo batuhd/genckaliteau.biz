@@ -58,23 +58,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-// Build-time static generation için tüm albüm slug'larını üret
-export async function generateStaticParams() {
-  try {
-    const supabase = await createClient();
-    const { data: albums } = await supabase
-      .from('albums')
-      .select('slug');
-    
-    return (albums || []).map((album) => ({
-      slug: album.slug,
-    }));
-  } catch (error) {
-    console.error('Error generating static params for albums:', error);
-    return [];
-  }
-}
-
 export default async function AlbumDetailPage({
   params,
 }: {
