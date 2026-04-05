@@ -57,7 +57,11 @@ export async function middleware(request: NextRequest) {
     // Kullanıcı giriş yapmışsa admin'e yönlendir
     if (user) {
       const redirectTo = request.nextUrl.searchParams.get('redirect') || '/admin';
-      return NextResponse.redirect(new URL(redirectTo, request.url));
+      // Open redirect koruması: sadece relative path kabul et
+      const safeRedirect = redirectTo.startsWith('/') && !redirectTo.startsWith('//')
+        ? redirectTo 
+        : '/admin';
+      return NextResponse.redirect(new URL(safeRedirect, request.url));
     }
   }
 

@@ -44,11 +44,10 @@ export default function AdminLoginPage() {
       script.async = true;
       script.defer = true;
       script.onload = () => {
-        console.log('Turnstile script loaded successfully');
         setTurnstileReady(true);
       };
       script.onerror = () => {
-        console.error('Turnstile script failed to load');
+        setTurnstileError(true);
         toast.error('Doğrulama sistemi yüklenemedi. İnternet bağlantınızı kontrol edin.');
       };
       document.body.appendChild(script);
@@ -63,7 +62,7 @@ export default function AdminLoginPage() {
       const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
       
       if (!sitekey) {
-        console.error('Turnstile site key not configured!');
+        toast.error('Doğrulama yapılandırması eksik. Lütfen yönetici ile iletişime geçin.');
         return;
       }
 
@@ -72,31 +71,23 @@ export default function AdminLoginPage() {
       if (turnstileContainer && window.turnstile) {
         // Önceki widget'ı temizle
         turnstileContainer.innerHTML = '';
-        console.log('Rendering Turnstile widget with sitekey:', sitekey.substring(0, 10) + '...');
         try {
           window.turnstile.render(turnstileContainer, {
             sitekey: sitekey,
             callback: (token: string) => {
-              console.log('Turnstile verified successfully');
               window.turnstileToken = token;
               setTurnstileError(false);
             },
             'error-callback': () => {
-              console.error('Turnstile widget error');
               setTurnstileError(true);
               toast.error('Doğrulama widget hatası. Adblocker kapatıp sayfayı yenileyin.');
             },
             theme: 'light',
           });
         } catch (renderError) {
-          console.error('Turnstile render error:', renderError);
           setTurnstileError(true);
         }
       } else {
-        console.error('Turnstile container or turnstile object not found', {
-          container: !!turnstileContainer,
-          turnstile: !!window.turnstile
-        });
         setTurnstileError(true);
       }
     }
@@ -112,8 +103,6 @@ export default function AdminLoginPage() {
 
     const token = window.turnstileToken;
     
-    console.log('Token check:', token ? 'Token exists' : 'No token');
-    
     // Development mode bypass - widget hatası durumunda
     const isDev = process.env.NODE_ENV === 'development';
     
@@ -121,16 +110,10 @@ export default function AdminLoginPage() {
       toast.error('Lütfen robot doğrulamasını tamamlayın (checkbox\'ı işaretleyin)');
       return;
     }
-    
-    if (!token && isDev) {
-      console.log('Development mode: bypassing Turnstile');
-    }
 
     setIsLoading(true);
 
     try {
-      console.log('Verifying Turnstile...');
-      
       // Verify Turnstile token
       const verifyRes = await fetch('/api/turnstile', {
         method: 'POST',
@@ -139,15 +122,21 @@ export default function AdminLoginPage() {
       });
 
       const verifyData = await verifyRes.json();
-      console.log('Turnstile verify result:', verifyData);
 
       if (!verifyData.success) {
-        toast.error('Robot doğrulaması başarısız oldu: ' + (verifyData.error || 'Bilinmeyen hata'));
+        // Rate limit hatası kontrolü
+        if (verifyRes.status === 429) {
+          toast.error('Çok fazla deneme yaptınız. Lütfen 5 dakika bekleyin.');
+        } else {
+          toast.error('Robot doğrulaması başarısız oldu: ' + (verifyData.error || 'Bilinmeyen hata'));
+        }
+        // Turnstile widget'ını resetle
+        window.turnstileToken = undefined;
+        setTurnstileReady(false);
+        setTimeout(() => setTurnstileReady(true), 100);
         setIsLoading(false);
         return;
       }
-
-      console.log('Signing in with Supabase...');
       
       const supabase = createClient();
       
@@ -158,15 +147,16 @@ export default function AdminLoginPage() {
       });
 
       if (error) {
-        console.error('Login error:', error);
         toast.error(error.message);
+        // Login başarısız olduğunda Turnstile'ı resetle
+        window.turnstileToken = undefined;
+        setTurnstileReady(false);
+        setTimeout(() => setTurnstileReady(true), 100);
+        setIsLoading(false);
         return;
       }
 
       if (data.user) {
-        console.log('Login successful:', data.user.email);
-        console.log('Session:', data.session ? 'Valid' : 'Invalid');
-        
         toast.success('Giriş başarılı! Yönlendiriliyorsunuz...');
         
         // Hard redirect - daha güvenli
@@ -175,7 +165,6 @@ export default function AdminLoginPage() {
         }, 500);
       }
     } catch (error: any) {
-      console.error('Submit error:', error);
       toast.error('Bir hata oluştu: ' + (error.message || 'Bilinmeyen hata'));
     } finally {
       setIsLoading(false);

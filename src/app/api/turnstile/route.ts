@@ -8,11 +8,15 @@ export async function POST(request: Request) {
     const headersList = await headers();
     const ip = headersList.get('x-forwarded-for') || 'unknown';
     
-    if (!checkRateLimit(ip, 5, 15 * 60 * 1000)) {
-      return NextResponse.json(
-        { success: false, error: 'Çok fazla deneme. 15 dakika sonra tekrar deneyin.' },
-        { status: 429 }
-      );
+    // Rate limiting - 10 deneme / 5 dakika (production only)
+    if (process.env.NODE_ENV !== 'development') {
+      const rateLimitResult = await checkRateLimit(ip, 10, 5 * 60 * 1000);
+      if (!rateLimitResult.allowed) {
+        return NextResponse.json(
+          { success: false, error: 'Çok fazla deneme. 5 dakika sonra tekrar deneyin.' },
+          { status: 429 }
+        );
+      }
     }
 
     const { token } = await request.json();

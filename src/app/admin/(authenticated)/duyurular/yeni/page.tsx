@@ -11,6 +11,25 @@ import { ArrowLeft, Save, Image as ImageIcon, Globe, Calendar, Eye } from 'lucid
 import Link from 'next/link';
 import { MarkdownEditor } from '@/components/admin/MarkdownEditor';
 import { getFriendlyErrorMessage } from '@/lib/error-messages';
+import { z } from 'zod';
+import { sanitizeUrl } from '@/lib/utils';
+
+// Zod validasyon şeması
+const announcementSchema = z.object({
+  title_tr: z.string().min(1, 'Başlık gereklidir').max(200, 'Başlık 200 karakterden uzun olamaz'),
+  title_en: z.string().max(200, 'Başlık 200 karakterden uzun olamaz').optional().or(z.literal('')),
+  slug: z.string().min(1, 'Slug gereklidir').regex(/^[a-z0-9-]+$/, 'Slug sadece küçük harf, rakam ve tire içerebilir'),
+  content_tr: z.string().max(50000, 'İçerik 50000 karakterden uzun olamaz'),
+  content_en: z.string().max(50000, 'İçerik 50000 karakterden uzun olamaz').optional().or(z.literal('')),
+  excerpt_tr: z.string().max(500, 'Özet 500 karakterden uzun olamaz').optional().or(z.literal('')),
+  excerpt_en: z.string().max(500, 'Özet 500 karakterden uzun olamaz').optional().or(z.literal('')),
+  image_url: z.string().url('Geçerli bir URL giriniz').optional().or(z.literal(''))
+    .refine((url) => !url || url.startsWith('http'), {
+      message: 'Sadece HTTP/HTTPS URL kabul edilir',
+    }),
+  category: z.string().max(100, 'Kategori 100 karakterden uzun olamaz').optional().or(z.literal('')),
+  is_published: z.boolean(),
+});
 
 export default function NewAnnouncementPage() {
   const router = useRouter();
@@ -57,8 +76,23 @@ export default function NewAnnouncementPage() {
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.from('announcements').insert({
+      // Zod validasyonu
+      const result = announcementSchema.safeParse(formData);
+      if (!result.success) {
+        const errors = result.error.issues.map(err => err.message).join(', ');
+        toast.error(`Validasyon hatası: ${errors}`);
+        setIsLoading(false);
+        return;
+      }
+
+      // URL sanitizasyonu
+      const sanitizedData = {
         ...formData,
+        image_url: formData.image_url ? sanitizeUrl(formData.image_url) || '' : '',
+      };
+
+      const { error } = await supabase.from('announcements').insert({
+        ...sanitizedData,
         published_at: formData.is_published ? new Date().toISOString() : null,
       });
 
@@ -70,7 +104,6 @@ export default function NewAnnouncementPage() {
     } catch (error: any) {
       const message = getFriendlyErrorMessage(error, 'save');
       toast.error(message);
-      console.error('Duyuru kaydetme hatası:', error);
     } finally {
       setIsLoading(false);
     }

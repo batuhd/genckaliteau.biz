@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Bold, Italic, Link, List, Heading, Quote, Code, Eye } from 'lucide-react';
+import DOMPurify from 'isomorphic-dompurify';
 
 interface MarkdownEditorProps {
   value: string;
@@ -93,7 +94,7 @@ export function MarkdownEditor({ value, onChange, placeholder, height = '300px' 
             className="p-4 prose prose-sm max-w-none bg-white"
             style={{ minHeight: height, maxHeight: height, overflowY: 'auto' }}
             dangerouslySetInnerHTML={{
-              __html: renderMarkdown(value) || '<p class="text-gray-400 italic">İçerik yok...</p>'
+              __html: DOMPurify.sanitize(renderMarkdown(value) || '<p class="text-gray-400 italic">İçerik yok...</p>')
             }}
           />
         ) : (

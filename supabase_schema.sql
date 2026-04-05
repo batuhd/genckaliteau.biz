@@ -123,6 +123,24 @@ CREATE TRIGGER trg_site_settings_updated_at
   FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
 -- ═══════════════════════════════════════════
+-- 8. YÖNETİCİLER (admin_users)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS admin_users (
+  user_id UUID REFERENCES auth.users(id) PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Admin kontrol fonksiyonu
+CREATE OR REPLACE FUNCTION is_admin(user_uuid UUID)
+RETURNS BOOLEAN AS $$
+BEGIN
+  RETURN EXISTS (
+    SELECT 1 FROM admin_users WHERE user_id = user_uuid
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- ═══════════════════════════════════════════
 -- RLS (Row Level Security) Politikaları
 -- ═══════════════════════════════════════════
 
@@ -135,8 +153,8 @@ CREATE POLICY "Public: read published announcements"
 
 CREATE POLICY "Admin: full access to announcements"
   ON announcements FOR ALL
-  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
-  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
 
 -- Etkinlikler
 ALTER TABLE events ENABLE ROW LEVEL SECURITY;
@@ -147,8 +165,8 @@ CREATE POLICY "Public: read published events"
 
 CREATE POLICY "Admin: full access to events"
   ON events FOR ALL
-  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
-  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
 
 -- Albümler
 ALTER TABLE albums ENABLE ROW LEVEL SECURITY;
@@ -158,8 +176,8 @@ CREATE POLICY "Public: read albums"
 
 CREATE POLICY "Admin: full access to albums"
   ON albums FOR ALL
-  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
-  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
 
 -- Fotoğraflar
 ALTER TABLE photos ENABLE ROW LEVEL SECURITY;
@@ -169,8 +187,8 @@ CREATE POLICY "Public: read photos"
 
 CREATE POLICY "Admin: full access to photos"
   ON photos FOR ALL
-  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
-  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
 
 -- Ekip Üyeleri
 ALTER TABLE team_members ENABLE ROW LEVEL SECURITY;
@@ -180,8 +198,8 @@ CREATE POLICY "Public: read team members"
 
 CREATE POLICY "Admin: full access to team members"
   ON team_members FOR ALL
-  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
-  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
 
 -- Site Ayarları
 ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;
@@ -191,8 +209,8 @@ CREATE POLICY "Public: read site settings"
 
 CREATE POLICY "Admin: full access to site settings"
   ON site_settings FOR ALL
-  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
-  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
 
 -- ═══════════════════════════════════════════
 -- Varsayılan Ayarlar
@@ -236,5 +254,24 @@ CREATE POLICY "Public: read active sponsors"
 
 CREATE POLICY "Admin: full access to sponsors"
   ON sponsors FOR ALL
-  USING (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid)
-  WITH CHECK (auth.uid() = '72596843-9bb6-47de-a8b8-aa181d046eff'::uuid);
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
+
+-- Admin Users tablosu RLS
+ALTER TABLE admin_users ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Admin: manage admin users"
+  ON admin_users FOR ALL
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
+
+-- ═══════════════════════════════════════════
+-- Admin Kullanıcısı Ekleme Talimatı
+-- ═══════════════════════════════════════════
+-- İlk admin kullanıcısını eklemek için:
+-- 1. Supabase Dashboard > SQL Editor'a gidin
+-- 2. Aşağıdaki sorguyu çalıştırın (AUTH_USER_ID yerine gerçek UUID yazın):
+--
+-- INSERT INTO admin_users (user_id) VALUES ('AUTH_USER_ID');
+--
+-- Not: Önce Supabase Auth ile bir kullanıcı oluşturun, ardından UUID'sini alın.
