@@ -1,32 +1,35 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { createClient } from '@/lib/supabase/client';
-import { toast } from 'sonner';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Lock, Mail, Eye, EyeOff } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Lock, Mail, Eye, EyeOff } from "lucide-react";
 
 // Turnstile tip tanımlamaları
 declare global {
   interface Window {
     turnstile?: {
-      render: (container: HTMLElement, options: {
-        sitekey?: string;
-        callback?: (token: string) => void;
-        theme?: string;
-        'error-callback'?: () => void;
-      }) => void;
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey?: string;
+          callback?: (token: string) => void;
+          theme?: string;
+          "error-callback"?: () => void;
+        },
+      ) => void;
     };
     turnstileToken?: string;
   }
 }
 
 export default function AdminLoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [turnstileReady, setTurnstileReady] = useState(false);
@@ -36,11 +39,12 @@ export default function AdminLoginPage() {
   // Load Turnstile script
   useEffect(() => {
     // Turnstile script'i yükle
-    const existingScript = document.getElementById('turnstile-script');
+    const existingScript = document.getElementById("turnstile-script");
     if (!existingScript) {
-      const script = document.createElement('script');
-      script.id = 'turnstile-script';
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      const script = document.createElement("script");
+      script.id = "turnstile-script";
+      script.src =
+        "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       script.async = true;
       script.defer = true;
       script.onload = () => {
@@ -48,7 +52,9 @@ export default function AdminLoginPage() {
       };
       script.onerror = () => {
         setTurnstileError(true);
-        toast.error('Doğrulama sistemi yüklenemedi. İnternet bağlantınızı kontrol edin.');
+        toast.error(
+          "Doğrulama sistemi yüklenemedi. İnternet bağlantınızı kontrol edin.",
+        );
       };
       document.body.appendChild(script);
     } else {
@@ -58,19 +64,21 @@ export default function AdminLoginPage() {
 
   // Turnstile callback ve render
   useEffect(() => {
-    if (turnstileReady && typeof window !== 'undefined') {
+    if (turnstileReady && typeof window !== "undefined") {
       const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-      
+
       if (!sitekey) {
-        toast.error('Doğrulama yapılandırması eksik. Lütfen yönetici ile iletişime geçin.');
+        toast.error(
+          "Doğrulama yapılandırması eksik. Lütfen yönetici ile iletişime geçin.",
+        );
         return;
       }
 
       // Widget'ı manuel olarak render et
-      const turnstileContainer = document.getElementById('turnstile-widget');
+      const turnstileContainer = document.getElementById("turnstile-widget");
       if (turnstileContainer && window.turnstile) {
         // Önceki widget'ı temizle
-        turnstileContainer.innerHTML = '';
+        turnstileContainer.innerHTML = "";
         try {
           window.turnstile.render(turnstileContainer, {
             sitekey: sitekey,
@@ -78,11 +86,13 @@ export default function AdminLoginPage() {
               window.turnstileToken = token;
               setTurnstileError(false);
             },
-            'error-callback': () => {
+            "error-callback": () => {
               setTurnstileError(true);
-              toast.error('Doğrulama widget hatası. Adblocker kapatıp sayfayı yenileyin.');
+              toast.error(
+                "Doğrulama widget hatası. Adblocker kapatıp sayfayı yenileyin.",
+              );
             },
-            theme: 'light',
+            theme: "light",
           });
         } catch (renderError) {
           setTurnstileError(true);
@@ -97,17 +107,19 @@ export default function AdminLoginPage() {
     e.preventDefault();
 
     if (!email || !password) {
-      toast.error('E-posta ve şifre gereklidir');
+      toast.error("E-posta ve şifre gereklidir");
       return;
     }
 
     const token = window.turnstileToken;
-    
+
     // Development mode bypass - widget hatası durumunda
-    const isDev = process.env.NODE_ENV === 'development';
-    
+    const isDev = process.env.NODE_ENV === "development";
+
     if (!token && !isDev) {
-      toast.error('Lütfen robot doğrulamasını tamamlayın (checkbox\'ı işaretleyin)');
+      toast.error(
+        "Lütfen robot doğrulamasını tamamlayın (checkbox'ı işaretleyin)",
+      );
       return;
     }
 
@@ -115,9 +127,9 @@ export default function AdminLoginPage() {
 
     try {
       // Verify Turnstile token
-      const verifyRes = await fetch('/api/turnstile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const verifyRes = await fetch("/api/turnstile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
 
@@ -126,9 +138,12 @@ export default function AdminLoginPage() {
       if (!verifyData.success) {
         // Rate limit hatası kontrolü
         if (verifyRes.status === 429) {
-          toast.error('Çok fazla deneme yaptınız. Lütfen 5 dakika bekleyin.');
+          toast.error("Çok fazla deneme yaptınız. Lütfen 5 dakika bekleyin.");
         } else {
-          toast.error('Robot doğrulaması başarısız oldu: ' + (verifyData.error || 'Bilinmeyen hata'));
+          toast.error(
+            "Robot doğrulaması başarısız oldu: " +
+              (verifyData.error || "Bilinmeyen hata"),
+          );
         }
         // Turnstile widget'ını resetle
         window.turnstileToken = undefined;
@@ -137,9 +152,9 @@ export default function AdminLoginPage() {
         setIsLoading(false);
         return;
       }
-      
+
       const supabase = createClient();
-      
+
       // Sign in with Supabase
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -157,15 +172,17 @@ export default function AdminLoginPage() {
       }
 
       if (data.user) {
-        toast.success('Giriş başarılı! Yönlendiriliyorsunuz...');
-        
+        toast.success("Giriş başarılı! Yönlendiriliyorsunuz...");
+
         // Hard redirect - daha güvenli
         setTimeout(() => {
-          window.location.href = '/admin';
+          window.location.href = "/admin";
         }, 500);
       }
-    } catch (error: any) {
-      toast.error('Bir hata oluştu: ' + (error.message || 'Bilinmeyen hata'));
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "Bilinmeyen hata";
+      toast.error("Bir hata oluştu: " + errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -213,7 +230,7 @@ export default function AdminLoginPage() {
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" />
                 <Input
-                  type={showPassword ? 'text' : 'password'}
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -227,24 +244,28 @@ export default function AdminLoginPage() {
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
                   disabled={isLoading}
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showPassword ? (
+                    <EyeOff className="w-5 h-5" />
+                  ) : (
+                    <Eye className="w-5 h-5" />
+                  )}
                 </button>
               </div>
             </div>
 
             {/* Cloudflare Turnstile */}
             <div className="flex flex-col items-center py-2">
-              <div
-                id="turnstile-widget"
-                style={{ minHeight: '65px' }}
-              />
+              <div id="turnstile-widget" style={{ minHeight: "65px" }} />
               {turnstileError && (
                 <p className="text-red-500 text-xs mt-2 text-center">
-                  Doğrulama yüklenemedi. Adblocker veya güvenlik yazılımınızı kapatıp sayfayı yenileyin.
+                  Doğrulama yüklenemedi. Adblocker veya güvenlik yazılımınızı
+                  kapatıp sayfayı yenileyin.
                 </p>
               )}
               {!turnstileReady && !turnstileError && (
-                <p className="text-gray-400 text-xs mt-2">Doğrulama yükleniyor...</p>
+                <p className="text-gray-400 text-xs mt-2">
+                  Doğrulama yükleniyor...
+                </p>
               )}
             </div>
 

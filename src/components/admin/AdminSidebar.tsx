@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import Image from 'next/image';
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import Image from "next/image";
 import {
   LayoutDashboard,
   Megaphone,
@@ -20,7 +20,13 @@ import {
   ChevronLeft,
   ChevronRight,
   ArrowLeft,
-} from 'lucide-react';
+  Sparkles,
+  Star,
+  Link2,
+  PanelBottom,
+  HelpCircle,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface MenuItem {
   label: string;
@@ -29,64 +35,109 @@ interface MenuItem {
   submenu?: { label: string; href: string }[];
 }
 
-const menuItems: MenuItem[] = [
-  { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+interface MenuGroup {
+  title?: string;
+  items: MenuItem[];
+}
+
+/**
+ * Yeniden düzenlenmiş admin menü yapısı
+ * Daha sezgisel ve kullanıcı dostu
+ */
+const menuGroups: MenuGroup[] = [
   {
-    label: 'Duyurular',
-    href: '/admin/duyurular',
-    icon: Megaphone,
-    submenu: [
-      { label: 'Tüm Duyurular', href: '/admin/duyurular' },
-      { label: 'Yeni Duyuru', href: '/admin/duyurular/yeni' },
+    items: [{ label: "Dashboard", href: "/admin", icon: LayoutDashboard }],
+  },
+  {
+    title: "📝 İçerik",
+    items: [
+      {
+        label: "Duyurular",
+        href: "/admin/duyurular",
+        icon: Megaphone,
+        submenu: [
+          { label: "Tüm Duyurular", href: "/admin/duyurular" },
+          { label: "Yeni Duyuru", href: "/admin/duyurular/yeni" },
+        ],
+      },
+      {
+        label: "Etkinlikler",
+        href: "/admin/etkinlikler",
+        icon: Calendar,
+        submenu: [
+          { label: "Tüm Etkinlikler", href: "/admin/etkinlikler" },
+          { label: "Yeni Etkinlik", href: "/admin/etkinlikler/yeni" },
+        ],
+      },
+      {
+        label: "Galeri",
+        href: "/admin/galeri",
+        icon: ImageIcon,
+      },
+      {
+        label: "Ekip Üyeleri",
+        href: "/admin/ekip",
+        icon: Users,
+      },
+      {
+        label: "SSS",
+        href: "/admin/sss",
+        icon: HelpCircle,
+      },
     ],
   },
   {
-    label: 'Etkinlikler',
-    href: '/admin/etkinlikler',
-    icon: Calendar,
-    submenu: [
-      { label: 'Tüm Etkinlikler', href: '/admin/etkinlikler' },
-      { label: 'Yeni Etkinlik', href: '/admin/etkinlikler/yeni' },
+    title: "🎨 Anasayfa",
+    items: [
+      {
+        label: "Hero Slider",
+        href: "/admin/anasayfa/slider",
+        icon: Sparkles,
+      },
+      {
+        label: "Sponsorlar",
+        href: "/admin/sponsorlar",
+        icon: Star,
+      },
+      {
+        label: "Hızlı Linkler",
+        href: "/admin/anasayfa/hizli-erisim",
+        icon: Link2,
+      },
     ],
   },
   {
-    label: 'Galeri',
-    href: '/admin/galeri',
-    icon: ImageIcon,
-  },
-  {
-    label: 'Ekip',
-    href: '/admin/ekip',
-    icon: Users,
-  },
-  {
-    label: 'Anasayfa',
-    href: '/admin/anasayfa',
-    icon: Home,
-    submenu: [
-      { label: 'Hero Slider', href: '/admin/anasayfa/slider' },
-      { label: 'Hızlı Erişim', href: '/admin/anasayfa/hizli-erisim' },
-      { label: 'Sponsorlar', href: '/admin/sponsorlar' },
+    title: "📄 Sayfalar",
+    items: [
+      {
+        label: "Hakkımızda",
+        href: "/admin/icerikler/hakkimizda",
+        icon: FileText,
+      },
+      {
+        label: "İletişim",
+        href: "/admin/icerikler/iletisim",
+        icon: FileText,
+      },
+      {
+        label: "Footer",
+        href: "/admin/icerikler/footer",
+        icon: PanelBottom,
+      },
     ],
   },
   {
-    label: 'Sayfalar',
-    href: '/admin/icerikler',
-    icon: FileText,
-    submenu: [
-      { label: 'Hakkımızda', href: '/admin/icerikler/hakkimizda' },
-      { label: 'İletişim Bilgileri', href: '/admin/icerikler/iletisim' },
-      { label: 'Footer Yönetimi', href: '/admin/icerikler/footer' },
-      { label: 'SSS Yönetimi', href: '/admin/sss' },
-    ],
-  },
-  {
-    label: 'Ayarlar',
-    href: '/admin/ayarlar',
-    icon: Settings,
-    submenu: [
-      { label: 'Site Ayarları', href: '/admin/ayarlar' },
-      { label: 'Sayfa Erişimleri', href: '/admin/ayarlar/erisim' },
+    title: "⚙️ Ayarlar",
+    items: [
+      {
+        label: "Site Ayarları",
+        href: "/admin/ayarlar",
+        icon: Settings,
+        submenu: [
+          { label: "Genel Ayarlar", href: "/admin/ayarlar" },
+          { label: "Sayfa Erişimleri", href: "/admin/ayarlar/erisim" },
+        ],
+      },
     ],
   },
 ];
@@ -95,6 +146,10 @@ interface AdminSidebarProps {
   onLogout: () => void;
 }
 
+/**
+ * Admin panel sidebar bileşeni
+ * Yeniden düzenlenmiş menü yapısı ile daha sezgisel
+ */
 export function AdminSidebar({ onLogout }: AdminSidebarProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
@@ -103,23 +158,30 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
 
   const toggleMenu = (href: string) => {
     setExpandedMenus((prev) =>
-      prev.includes(href) ? prev.filter((h) => h !== href) : [...prev, href]
+      prev.includes(href) ? prev.filter((h) => h !== href) : [...prev, href],
     );
   };
 
-  const isActive = (href: string, submenu?: { label: string; href: string }[]) => {
-    if (href === '/admin') {
-      return pathname === '/admin';
+  const isActive = (
+    href: string,
+    submenu?: { label: string; href: string }[],
+  ) => {
+    if (href === "/admin") {
+      return pathname === "/admin";
     }
-    // Eğer alt menü varsa ve pathname alt menülerden biriyle eşleşiyorsa aktif say
     if (submenu) {
-      const isSubmenuActive = submenu.some(sub => pathname === sub.href || pathname.startsWith(sub.href));
+      const isSubmenuActive = submenu.some(
+        (sub) => pathname === sub.href || pathname.startsWith(sub.href),
+      );
       if (isSubmenuActive) return true;
     }
     return pathname.startsWith(href);
   };
 
-  const isMenuExpanded = (href: string, submenu?: { label: string; href: string }[]) => {
+  const isMenuExpanded = (
+    href: string,
+    submenu?: { label: string; href: string }[],
+  ) => {
     return expandedMenus.includes(href) || isActive(href, submenu);
   };
 
@@ -143,9 +205,11 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 h-full bg-[#1B2A4A] text-white z-50 transition-all duration-300 ${
-          collapsed ? 'w-20' : 'w-64'
-        } ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
+        className={cn(
+          "fixed left-0 top-0 h-full bg-[#1B2A4A] text-white z-50 transition-all duration-300",
+          collapsed ? "w-20" : "w-64",
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+        )}
       >
         {/* Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-white/10">
@@ -199,64 +263,83 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
 
         {/* Menu Items */}
         <nav className="flex-1 overflow-y-auto py-4">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.href, item.submenu);
-            const expanded = isMenuExpanded(item.href, item.submenu);
+          {menuGroups.map((group, groupIndex) => (
+            <div key={groupIndex}>
+              {/* Group Title */}
+              {!collapsed && group.title && (
+                <div className="px-4 pt-4 pb-2">
+                  <span className="text-[11px] font-bold tracking-wider text-white/50">
+                    {group.title}
+                  </span>
+                </div>
+              )}
 
-            return (
-              <div key={item.href}>
-                <Link
-                  href={item.submenu ? '#' : item.href}
-                  onClick={(e) => {
-                    if (item.submenu) {
-                      e.preventDefault();
-                      toggleMenu(item.href);
-                    }
-                  }}
-                  className={`flex items-center gap-3 px-4 py-3 mx-2 rounded-lg transition-colors ${
-                    active
-                      ? 'bg-[#E31837] text-white'
-                      : 'text-white/70 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <Icon className="w-5 h-5 flex-shrink-0" />
-                  {!collapsed && (
-                    <>
-                      <span className="flex-1 text-sm font-medium">{item.label}</span>
-                      {item.submenu && (
-                        <ChevronDown
-                          className={`w-4 h-4 transition-transform ${
-                            expanded ? 'rotate-180' : ''
-                          }`}
-                        />
+              {/* Group Items */}
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.href, item.submenu);
+                const expanded = isMenuExpanded(item.href, item.submenu);
+
+                return (
+                  <div key={item.href}>
+                    <Link
+                      href={item.submenu ? "#" : item.href}
+                      onClick={(e) => {
+                        if (item.submenu) {
+                          e.preventDefault();
+                          toggleMenu(item.href);
+                        }
+                      }}
+                      className={cn(
+                        "flex items-center gap-3 px-4 py-2.5 mx-2 rounded-lg transition-all",
+                        active
+                          ? "bg-[#E31837] text-white shadow-md"
+                          : "text-white/70 hover:bg-white/10 hover:text-white",
                       )}
-                    </>
-                  )}
-                </Link>
+                    >
+                      <Icon className="w-5 h-5 flex-shrink-0" />
+                      {!collapsed && (
+                        <>
+                          <span className="flex-1 text-sm font-medium">
+                            {item.label}
+                          </span>
+                          {item.submenu && (
+                            <ChevronDown
+                              className={cn(
+                                "w-4 h-4 transition-transform duration-200",
+                                expanded ? "rotate-180" : "",
+                              )}
+                            />
+                          )}
+                        </>
+                      )}
+                    </Link>
 
-                {/* Submenu */}
-                {!collapsed && item.submenu && expanded && (
-                  <div className="ml-4 mt-1 space-y-1">
-                    {item.submenu.map((sub) => (
-                      <Link
-                        key={sub.href}
-                        href={sub.href}
-                        className={`flex items-center gap-3 px-4 py-2 mx-2 rounded-lg text-sm transition-colors ${
-                          pathname === sub.href
-                            ? 'text-white bg-white/10'
-                            : 'text-white/50 hover:text-white hover:bg-white/5'
-                        }`}
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                        {sub.label}
-                      </Link>
-                    ))}
+                    {/* Submenu */}
+                    {!collapsed && item.submenu && expanded && (
+                      <div className="ml-4 mt-1 space-y-0.5">
+                        {item.submenu.map((sub) => (
+                          <Link
+                            key={sub.href}
+                            href={sub.href}
+                            className={cn(
+                              "flex items-center gap-3 px-4 py-2 mx-2 rounded-lg text-sm transition-colors",
+                              pathname === sub.href
+                                ? "text-white bg-white/10 font-medium"
+                                : "text-white/50 hover:text-white hover:bg-white/5",
+                            )}
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* Footer */}
@@ -264,9 +347,10 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
           {/* Siteye Dön */}
           <Link
             href="/"
-            className={`flex items-center gap-3 text-white/70 hover:text-white transition-colors ${
-              collapsed ? 'justify-center' : ''
-            }`}
+            className={cn(
+              "flex items-center gap-3 text-white/70 hover:text-white transition-colors",
+              collapsed && "justify-center",
+            )}
           >
             <ArrowLeft className="w-5 h-5" />
             {!collapsed && <span className="text-sm">Siteye Dön</span>}
@@ -275,9 +359,10 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
           {/* Çıkış Yap */}
           <button
             onClick={onLogout}
-            className={`w-full flex items-center gap-3 text-white/70 hover:text-white transition-colors ${
-              collapsed ? 'justify-center' : ''
-            }`}
+            className={cn(
+              "w-full flex items-center gap-3 text-white/70 hover:text-white transition-colors",
+              collapsed && "justify-center",
+            )}
           >
             <LogOut className="w-5 h-5" />
             {!collapsed && <span className="text-sm">Çıkış Yap</span>}
@@ -286,7 +371,12 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
       </aside>
 
       {/* Main Content Spacer */}
-      <div className={`hidden lg:block transition-all duration-300 ${collapsed ? 'w-20' : 'w-64'}`} />
+      <div
+        className={cn(
+          "hidden lg:block transition-all duration-300",
+          collapsed ? "w-20" : "w-64",
+        )}
+      />
     </>
   );
 }

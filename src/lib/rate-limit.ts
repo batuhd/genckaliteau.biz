@@ -10,9 +10,10 @@ import { Redis } from "@upstash/redis";
 const attempts = new Map<string, { count: number; resetAt: number }>();
 
 // Redis client - sadece env var'lar varsa oluştur
-const redis = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-  ? Redis.fromEnv()
-  : null;
+const redis =
+  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+    ? Redis.fromEnv()
+    : null;
 
 // Ratelimit instance - daha tolerant limitler
 const ratelimit = redis
@@ -33,7 +34,7 @@ const ratelimit = redis
 export async function checkRateLimit(
   identifier: string,
   max: number = 5,
-  windowMs: number = 15 * 60 * 1000
+  windowMs: number = 15 * 60 * 1000,
 ): Promise<{ allowed: boolean; remaining: number; reset: number }> {
   // Redis varsa kullan
   if (ratelimit) {
@@ -59,34 +60,9 @@ export async function checkRateLimit(
   }
 
   record.count++;
-  return { allowed: true, remaining: max - record.count, reset: record.resetAt };
-}
-
-/**
- * Belirli bir identifier'ın rate limit kaydını temizler.
- */
-export async function resetRateLimit(identifier: string): Promise<void> {
-  if (redis) {
-    await redis.del(`ratelimit:${identifier}`);
-  } else {
-    attempts.delete(identifier);
-  }
-}
-
-/**
- * Belirli bir identifier'ın kalan deneme sayısını döndürür.
- */
-export async function getRemainingAttempts(
-  identifier: string,
-  max: number = 5
-): Promise<number> {
-  if (ratelimit) {
-    // Redis'ten doğrudan okuma yapılamıyor, limit sonucundan hesapla
-    const { remaining } = await ratelimit.limit(identifier);
-    return remaining;
-  }
-
-  const record = attempts.get(identifier);
-  if (!record || Date.now() > record.resetAt) return max;
-  return Math.max(0, max - record.count);
+  return {
+    allowed: true,
+    remaining: max - record.count,
+    reset: record.resetAt,
+  };
 }

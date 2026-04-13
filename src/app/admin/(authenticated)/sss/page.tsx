@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { createClient } from '@/lib/supabase/client';
-import { toast } from 'sonner';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Card } from '@/components/ui/Card';
+import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Card } from "@/components/ui/Card";
 import {
   Plus,
   Trash2,
@@ -18,16 +18,17 @@ import {
   GripVertical,
   Eye,
   EyeOff,
-} from 'lucide-react';
-import { getFriendlyErrorMessage } from '@/lib/error-messages';
-import type { FAQ } from '@/types';
+} from "lucide-react";
+import { getFriendlyErrorMessage } from "@/lib/error-messages";
+import { cn } from "@/lib/utils";
+import type { FAQ } from "@/types";
 
 export default function FAQAdminPage() {
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingFAQ, setEditingFAQ] = useState<FAQ | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [lang, setLang] = useState<'tr' | 'en'>('tr');
+  const [lang, setLang] = useState<"tr" | "en">("tr");
   const supabase = createClient();
 
   useEffect(() => {
@@ -37,16 +38,18 @@ export default function FAQAdminPage() {
   const fetchFAQs = async () => {
     try {
       const { data, error } = await supabase
-        .from('faqs')
-        .select('*')
-        .order('sort_order', { ascending: true });
+        .from("faqs")
+        .select(
+          "id, question_tr, question_en, answer_tr, answer_en, sort_order, is_active, created_at, updated_at",
+        )
+        .order("sort_order", { ascending: true });
 
       if (error) throw error;
       setFaqs(data || []);
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'load');
+      const message = getFriendlyErrorMessage(error, "load");
       toast.error(message);
-      console.error('SSS yüklenirken hata:', error);
+      console.error("SSS yüklenirken hata:", error);
     } finally {
       setLoading(false);
     }
@@ -67,61 +70,61 @@ export default function FAQAdminPage() {
 
       if (editingFAQ.id) {
         const { error } = await supabase
-          .from('faqs')
+          .from("faqs")
           .update(faqData)
-          .eq('id', editingFAQ.id);
+          .eq("id", editingFAQ.id);
 
         if (error) throw error;
-        toast.success('Soru güncellendi');
+        toast.success("Soru güncellendi");
       } else {
-        const maxOrder = Math.max(...faqs.map(f => f.sort_order), -1);
+        const maxOrder = Math.max(...faqs.map((f) => f.sort_order), -1);
         const { error } = await supabase
-          .from('faqs')
+          .from("faqs")
           .insert({ ...faqData, sort_order: maxOrder + 1 });
 
         if (error) throw error;
-        toast.success('Yeni soru eklendi');
+        toast.success("Yeni soru eklendi");
       }
 
       setIsModalOpen(false);
       setEditingFAQ(null);
       fetchFAQs();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'save');
+      const message = getFriendlyErrorMessage(error, "save");
       toast.error(message);
-      console.error('SSS kaydedilirken hata:', error);
+      console.error("SSS kaydedilirken hata:", error);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Bu soruyu silmek istediğinize emin misiniz?')) return;
+    if (!confirm("Bu soruyu silmek istediğinize emin misiniz?")) return;
 
     try {
-      const { error } = await supabase.from('faqs').delete().eq('id', id);
+      const { error } = await supabase.from("faqs").delete().eq("id", id);
       if (error) throw error;
-      toast.success('Soru silindi');
+      toast.success("Soru silindi");
       fetchFAQs();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'delete');
+      const message = getFriendlyErrorMessage(error, "delete");
       toast.error(message);
-      console.error('SSS silinirken hata:', error);
+      console.error("SSS silinirken hata:", error);
     }
   };
 
   const handleToggleActive = async (faq: FAQ) => {
     try {
       const { error } = await supabase
-        .from('faqs')
+        .from("faqs")
         .update({ is_active: !faq.is_active })
-        .eq('id', faq.id);
+        .eq("id", faq.id);
 
       if (error) throw error;
-      toast.success(faq.is_active ? 'Soru gizlendi' : 'Soru aktif edildi');
+      toast.success(faq.is_active ? "Soru gizlendi" : "Soru aktif edildi");
       fetchFAQs();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'update');
+      const message = getFriendlyErrorMessage(error, "update");
       toast.error(message);
-      console.error('SSS güncellenirken hata:', error);
+      console.error("SSS güncellenirken hata:", error);
     }
   };
 
@@ -133,25 +136,25 @@ export default function FAQAdminPage() {
       const previousFAQ = faqs[index - 1];
 
       const { error: error1 } = await supabase
-        .from('faqs')
+        .from("faqs")
         .update({ sort_order: previousFAQ.sort_order })
-        .eq('id', currentFAQ.id);
+        .eq("id", currentFAQ.id);
 
       if (error1) throw error1;
 
       const { error: error2 } = await supabase
-        .from('faqs')
+        .from("faqs")
         .update({ sort_order: currentFAQ.sort_order })
-        .eq('id', previousFAQ.id);
+        .eq("id", previousFAQ.id);
 
       if (error2) throw error2;
 
-      toast.success('Sıralama güncellendi');
+      toast.success("Sıralama güncellendi");
       fetchFAQs();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'update');
+      const message = getFriendlyErrorMessage(error, "update");
       toast.error(message);
-      console.error('Sıralama güncellenirken hata:', error);
+      console.error("Sıralama güncellenirken hata:", error);
     }
   };
 
@@ -163,39 +166,39 @@ export default function FAQAdminPage() {
       const nextFAQ = faqs[index + 1];
 
       const { error: error1 } = await supabase
-        .from('faqs')
+        .from("faqs")
         .update({ sort_order: nextFAQ.sort_order })
-        .eq('id', currentFAQ.id);
+        .eq("id", currentFAQ.id);
 
       if (error1) throw error1;
 
       const { error: error2 } = await supabase
-        .from('faqs')
+        .from("faqs")
         .update({ sort_order: currentFAQ.sort_order })
-        .eq('id', nextFAQ.id);
+        .eq("id", nextFAQ.id);
 
       if (error2) throw error2;
 
-      toast.success('Sıralama güncellendi');
+      toast.success("Sıralama güncellendi");
       fetchFAQs();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'update');
+      const message = getFriendlyErrorMessage(error, "update");
       toast.error(message);
-      console.error('Sıralama güncellenirken hata:', error);
+      console.error("Sıralama güncellenirken hata:", error);
     }
   };
 
   const openNewModal = () => {
     setEditingFAQ({
-      id: '',
-      question_tr: '',
-      question_en: '',
-      answer_tr: '',
-      answer_en: '',
+      id: "",
+      question_tr: "",
+      question_en: "",
+      answer_tr: "",
+      answer_en: "",
       sort_order: 0,
       is_active: true,
-      created_at: '',
-      updated_at: '',
+      created_at: "",
+      updated_at: "",
     });
     setIsModalOpen(true);
   };
@@ -221,7 +224,10 @@ export default function FAQAdminPage() {
           <h1 className="text-2xl font-bold text-[#1B2A4A]">SSS Yönetimi</h1>
           <p className="text-gray-500 mt-1">Sıkça sorulan soruları yönetin</p>
         </div>
-        <Button onClick={openNewModal} className="bg-[#E31837] hover:bg-[#C41230] gap-2">
+        <Button
+          onClick={openNewModal}
+          className="bg-[#E31837] hover:bg-[#C41230] gap-2"
+        >
           <Plus className="w-4 h-4" />
           Yeni Soru
         </Button>
@@ -232,7 +238,7 @@ export default function FAQAdminPage() {
         {faqs.map((faq, index) => (
           <Card
             key={faq.id}
-            className={`p-4 ${!faq.is_active ? 'opacity-60' : ''}`}
+            className={cn("p-4", !faq.is_active && "opacity-60")}
           >
             <div className="flex items-start gap-4">
               {/* Sıralama Kontrolleri */}
@@ -240,9 +246,12 @@ export default function FAQAdminPage() {
                 <button
                   onClick={() => handleMoveUp(index)}
                   disabled={index === 0}
-                  className={`p-1 rounded transition-colors ${
-                    index === 0 ? 'text-gray-300' : 'text-gray-600 hover:bg-gray-100'
-                  }`}
+                  className={cn(
+                    "p-1 rounded transition-colors",
+                    index === 0
+                      ? "text-gray-300"
+                      : "text-gray-600 hover:bg-gray-100",
+                  )}
                 >
                   <ChevronUp className="w-4 h-4" />
                 </button>
@@ -250,9 +259,12 @@ export default function FAQAdminPage() {
                 <button
                   onClick={() => handleMoveDown(index)}
                   disabled={index === faqs.length - 1}
-                  className={`p-1 rounded transition-colors ${
-                    index === faqs.length - 1 ? 'text-gray-300' : 'text-gray-600 hover:bg-gray-100'
-                  }`}
+                  className={cn(
+                    "p-1 rounded transition-colors",
+                    index === faqs.length - 1
+                      ? "text-gray-300"
+                      : "text-gray-600 hover:bg-gray-100",
+                  )}
                 >
                   <ChevronDown className="w-4 h-4" />
                 </button>
@@ -262,8 +274,19 @@ export default function FAQAdminPage() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h3 className="font-semibold text-[#1B2A4A]">{faq.question_tr}</h3>
-                    <p className="text-sm text-gray-500 mt-1 line-clamp-2">{faq.answer_tr}</p>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold text-[#1B2A4A]">
+                        {faq.question_tr}
+                      </h3>
+                      {faq.question_en && (
+                        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+                          🇬🇧 EN
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-gray-500 mt-1 line-clamp-3">
+                      {faq.answer_tr}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -272,12 +295,19 @@ export default function FAQAdminPage() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleToggleActive(faq)}
-                  className={`p-2 rounded-lg transition-colors ${
-                    faq.is_active ? 'text-green-600 hover:bg-green-50' : 'text-gray-400 hover:bg-gray-100'
-                  }`}
-                  title={faq.is_active ? 'Gizle' : 'Aktif Et'}
+                  className={cn(
+                    "p-2 rounded-lg transition-colors",
+                    faq.is_active
+                      ? "text-green-600 hover:bg-green-50"
+                      : "text-gray-400 hover:bg-gray-100",
+                  )}
+                  title={faq.is_active ? "Gizle" : "Aktif Et"}
                 >
-                  {faq.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                  {faq.is_active ? (
+                    <Eye className="w-4 h-4" />
+                  ) : (
+                    <EyeOff className="w-4 h-4" />
+                  )}
                 </button>
                 <button
                   onClick={() => openEditModal(faq)}
@@ -300,9 +330,14 @@ export default function FAQAdminPage() {
       {faqs.length === 0 && (
         <Card className="p-12 text-center">
           <HelpCircle className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">Henüz soru yok</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            Henüz soru yok
+          </h3>
           <p className="text-gray-500 mb-4">SSS sayfası için sorular ekleyin</p>
-          <Button onClick={openNewModal} className="bg-[#E31837] hover:bg-[#C41230]">
+          <Button
+            onClick={openNewModal}
+            className="bg-[#E31837] hover:bg-[#C41230]"
+          >
             <Plus className="w-4 h-4 mr-2" />
             İlk Soruyu Ekle
           </Button>
@@ -311,68 +346,109 @@ export default function FAQAdminPage() {
 
       {/* Modal */}
       {isModalOpen && editingFAQ && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setIsModalOpen(false);
+            }
+          }}
+        >
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            {/* Sticky Header */}
+            <div className="p-6 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
               <h2 className="text-xl font-bold text-[#1B2A4A]">
-                {editingFAQ.id ? 'Soru Düzenle' : 'Yeni Soru'}
+                {editingFAQ.id ? "Soru Düzenle" : "Yeni Soru"}
               </h2>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 rounded-lg hover:bg-gray-100">
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="p-2 rounded-lg hover:bg-gray-100"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-6 space-y-6">
+            {/* Scrollable Content */}
+            <form
+              onSubmit={handleSave}
+              className="p-6 space-y-6 overflow-y-auto"
+            >
               {/* Language Toggle */}
               <div className="flex items-center gap-2 bg-gray-100 p-1 rounded-lg w-fit">
                 <button
                   type="button"
-                  onClick={() => setLang('tr')}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                    lang === 'tr'
-                      ? 'bg-white text-[#E31837] shadow-sm'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
+                  onClick={() => setLang("tr")}
+                  className={cn(
+                    "px-4 py-2 rounded-md text-sm font-medium transition-all",
+                    lang === "tr"
+                      ? "bg-white text-[#E31837] shadow-sm"
+                      : "text-gray-600 hover:text-gray-900",
+                  )}
                 >
                   🇹🇷 Türkçe
                 </button>
                 <button
                   type="button"
-                  onClick={() => setLang('en')}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                    lang === 'en'
-                      ? 'bg-white text-[#E31837] shadow-sm'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
+                  onClick={() => setLang("en")}
+                  className={cn(
+                    "px-4 py-2 rounded-md text-sm font-medium transition-all",
+                    lang === "en"
+                      ? "bg-white text-[#E31837] shadow-sm"
+                      : "text-gray-600 hover:text-gray-900",
+                  )}
                 >
                   🇬🇧 English
                 </button>
               </div>
 
-              {/* Question */}
+              {/* Question Section */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Soru {lang === 'en' && '(EN)'} <span className="text-red-500">*</span>
+                  🙋 Soru {lang === "en" && "(EN)"}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <Input
-                  value={lang === 'tr' ? editingFAQ.question_tr : editingFAQ.question_en || ''}
-                  onChange={(e) => setEditingFAQ({ ...editingFAQ, [`question_${lang}`]: e.target.value })}
-                  placeholder={lang === 'tr' ? 'Soru girin...' : 'Enter question...'}
+                  value={
+                    lang === "tr"
+                      ? editingFAQ.question_tr
+                      : editingFAQ.question_en || ""
+                  }
+                  onChange={(e) =>
+                    setEditingFAQ({
+                      ...editingFAQ,
+                      [`question_${lang}`]: e.target.value,
+                    })
+                  }
+                  placeholder={
+                    lang === "tr" ? "Soru girin..." : "Enter question..."
+                  }
                   required
                 />
               </div>
 
-              {/* Answer */}
+              {/* Answer Section */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Cevap {lang === 'en' && '(EN)'} <span className="text-red-500">*</span>
+                  ✍️ Cevap {lang === "en" && "(EN)"}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <textarea
-                  value={lang === 'tr' ? editingFAQ.answer_tr : editingFAQ.answer_en || ''}
-                  onChange={(e) => setEditingFAQ({ ...editingFAQ, [`answer_${lang}`]: e.target.value })}
-                  placeholder={lang === 'tr' ? 'Cevabı girin...' : 'Enter answer...'}
+                  value={
+                    lang === "tr"
+                      ? editingFAQ.answer_tr
+                      : editingFAQ.answer_en || ""
+                  }
+                  onChange={(e) =>
+                    setEditingFAQ({
+                      ...editingFAQ,
+                      [`answer_${lang}`]: e.target.value,
+                    })
+                  }
+                  placeholder={
+                    lang === "tr" ? "Cevabı girin..." : "Enter answer..."
+                  }
                   required
-                  rows={5}
+                  rows={6}
                   className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#E31837]/20 focus:border-[#E31837]"
                 />
               </div>
@@ -382,23 +458,38 @@ export default function FAQAdminPage() {
                 <input
                   type="checkbox"
                   checked={editingFAQ.is_active}
-                  onChange={(e) => setEditingFAQ({ ...editingFAQ, is_active: e.target.checked })}
+                  onChange={(e) =>
+                    setEditingFAQ({
+                      ...editingFAQ,
+                      is_active: e.target.checked,
+                    })
+                  }
                   className="w-4 h-4 text-[#E31837] rounded"
                 />
-                <span className="text-sm text-gray-700">Aktif (sitede göster)</span>
+                <span className="text-sm text-gray-700">
+                  Aktif (sitede göster)
+                </span>
               </label>
-
-              {/* Actions */}
-              <div className="flex justify-end gap-3 pt-4 border-t">
-                <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
-                  İptal
-                </Button>
-                <Button type="submit" className="bg-[#E31837] hover:bg-[#C41230] gap-2">
-                  <Save className="w-4 h-4" />
-                  {editingFAQ.id ? 'Güncelle' : 'Ekle'}
-                </Button>
-              </div>
             </form>
+
+            {/* Sticky Footer */}
+            <div className="p-6 border-t border-gray-200 flex justify-end gap-3 sticky bottom-0 bg-white z-10">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsModalOpen(false)}
+              >
+                İptal
+              </Button>
+              <Button
+                type="submit"
+                className="bg-[#E31837] hover:bg-[#C41230] gap-2"
+                onClick={handleSave}
+              >
+                <Save className="w-4 h-4" />
+                {editingFAQ.id ? "Güncelle" : "Ekle"}
+              </Button>
+            </div>
           </div>
         </div>
       )}

@@ -1,26 +1,26 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import Image from 'next/image';
-import { toast } from 'sonner';
-import { createClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Card } from '@/components/ui/Card';
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
+import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Card } from "@/components/ui/Card";
 import {
   Plus,
   Trash2,
   Edit2,
-  GripVertical,
   Eye,
   EyeOff,
   ChevronUp,
   ChevronDown,
   Image as ImageIcon,
   X,
-} from 'lucide-react';
-import { getFriendlyErrorMessage } from '@/lib/error-messages';
+  Save,
+  Globe,
+} from "lucide-react";
+import { getFriendlyErrorMessage } from "@/lib/error-messages";
+import { cn } from "@/lib/utils";
 
 interface HeroSlide {
   id: string;
@@ -36,15 +36,17 @@ interface HeroSlide {
   is_active: boolean;
 }
 
+/**
+ * Hero slider yönetimi sayfası
+ */
 export default function HeroSliderAdminPage() {
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingSlide, setEditingSlide] = useState<HeroSlide | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const router = useRouter();
+  const [modalLang, setModalLang] = useState<"tr" | "en">("tr");
   const supabase = createClient();
 
-  // Fetch slides
   useEffect(() => {
     fetchSlides();
   }, []);
@@ -52,16 +54,18 @@ export default function HeroSliderAdminPage() {
   const fetchSlides = async () => {
     try {
       const { data, error } = await supabase
-        .from('hero_slides')
-        .select('*')
-        .order('order_index', { ascending: true });
+        .from("hero_slides")
+        .select(
+          "id, title_tr, title_en, subtitle_tr, subtitle_en, image_url, cta_text_tr, cta_text_en, cta_link, order_index, is_active",
+        )
+        .order("order_index", { ascending: true });
 
       if (error) throw error;
       setSlides(data || []);
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'load');
+      const message = getFriendlyErrorMessage(error, "load");
       toast.error(message);
-      console.error('Slaytlar yüklenirken hata:', error);
+      console.error("Slaytlar yüklenirken hata:", error);
     } finally {
       setLoading(false);
     }
@@ -85,117 +89,126 @@ export default function HeroSliderAdminPage() {
       };
 
       if (editingSlide.id) {
-        // Update existing
         const { error } = await supabase
-          .from('hero_slides')
+          .from("hero_slides")
           .update(slideData)
-          .eq('id', editingSlide.id);
+          .eq("id", editingSlide.id);
 
         if (error) throw error;
-        toast.success('Slayt güncellendi');
+        toast.success("Slayt güncellendi");
       } else {
-        // Create new
-        const maxOrder = Math.max(...slides.map(s => s.order_index), -1);
+        const maxOrder = Math.max(...slides.map((s) => s.order_index), -1);
         const { error } = await supabase
-          .from('hero_slides')
+          .from("hero_slides")
           .insert({ ...slideData, order_index: maxOrder + 1 });
 
         if (error) throw error;
-        toast.success('Yeni slayt eklendi');
+        toast.success("Yeni slayt eklendi");
       }
 
       setIsModalOpen(false);
       setEditingSlide(null);
+      setModalLang("tr");
       fetchSlides();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'save');
+      const message = getFriendlyErrorMessage(error, "save");
       toast.error(message);
-      console.error('Slayt kaydedilirken hata:', error);
+      console.error("Slayt kaydedilirken hata:", error);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Bu slaytı silmek istediğinize emin misiniz?')) return;
+    if (!confirm("Bu slaytı silmek istediğinize emin misiniz?")) return;
 
     try {
       const { error } = await supabase
-        .from('hero_slides')
+        .from("hero_slides")
         .delete()
-        .eq('id', id);
+        .eq("id", id);
 
       if (error) throw error;
-      toast.success('Slayt silindi');
+      toast.success("Slayt silindi");
       fetchSlides();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'delete');
+      const message = getFriendlyErrorMessage(error, "delete");
       toast.error(message);
-      console.error('Slayt silinirken hata:', error);
+      console.error("Slayt silinirken hata:", error);
     }
   };
 
   const handleToggleActive = async (slide: HeroSlide) => {
     try {
       const { error } = await supabase
-        .from('hero_slides')
+        .from("hero_slides")
         .update({ is_active: !slide.is_active })
-        .eq('id', slide.id);
+        .eq("id", slide.id);
 
       if (error) throw error;
-      toast.success(slide.is_active ? 'Slayt gizlendi' : 'Slayt aktif edildi');
+      toast.success(slide.is_active ? "Slayt gizlendi" : "Slayt aktif edildi");
       fetchSlides();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'save');
+      const message = getFriendlyErrorMessage(error, "save");
       toast.error(message);
-      console.error('Slayt durumu güncellenirken hata:', error);
+      console.error("Slayt durumu güncellenirken hata:", error);
     }
   };
 
-  const handleMoveOrder = async (slide: HeroSlide, direction: 'up' | 'down') => {
-    const currentIndex = slides.findIndex(s => s.id === slide.id);
+  const handleMoveOrder = async (
+    slide: HeroSlide,
+    direction: "up" | "down",
+  ) => {
+    const currentIndex = slides.findIndex((s) => s.id === slide.id);
     if (
-      (direction === 'up' && currentIndex === 0) ||
-      (direction === 'down' && currentIndex === slides.length - 1)
+      (direction === "up" && currentIndex === 0) ||
+      (direction === "down" && currentIndex === slides.length - 1)
     ) {
       return;
     }
 
-    const swapIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+    const swapIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
     const swapSlide = slides[swapIndex];
 
     try {
-      // Update both slides
       await Promise.all([
-        supabase.from('hero_slides').update({ order_index: swapSlide.order_index }).eq('id', slide.id),
-        supabase.from('hero_slides').update({ order_index: slide.order_index }).eq('id', swapSlide.id),
+        supabase
+          .from("hero_slides")
+          .update({ order_index: swapSlide.order_index })
+          .eq("id", slide.id),
+        supabase
+          .from("hero_slides")
+          .update({ order_index: slide.order_index })
+          .eq("id", swapSlide.id),
       ]);
 
       fetchSlides();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'save');
+      const message = getFriendlyErrorMessage(error, "save");
       toast.error(message);
-      console.error('Slayt sıralaması güncellenirken hata:', error);
+      console.error("Slayt sıralaması güncellenirken hata:", error);
     }
   };
 
   const openNewModal = () => {
     setEditingSlide({
-      id: '',
-      title_tr: '',
-      title_en: '',
-      subtitle_tr: '',
-      subtitle_en: '',
-      image_url: '',
-      cta_text_tr: 'Keşfet',
-      cta_text_en: 'Explore',
-      cta_link: '/hakkimizda',
+      id: "",
+      title_tr: "",
+      title_en: "",
+      subtitle_tr: "",
+      subtitle_en: "",
+      image_url: "",
+      cta_text_tr: "Keşfet",
+      cta_text_en: "Explore",
+      cta_link: "/hakkimizda",
       order_index: 0,
       is_active: true,
     });
+    setModalLang("tr");
     setIsModalOpen(true);
   };
 
   const openEditModal = (slide: HeroSlide) => {
     setEditingSlide({ ...slide });
+    setModalLang("tr");
     setIsModalOpen(true);
   };
 
@@ -213,10 +226,15 @@ export default function HeroSliderAdminPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-[#1B2A4A]">Hero Slider</h1>
-          <p className="text-gray-500 mt-1">Anasayfadaki tam ekran sliderı yönetin</p>
+          <p className="text-gray-500 mt-1">
+            Anasayfadaki tam ekran sliderı yönetin
+          </p>
         </div>
-        <Button onClick={openNewModal} className="bg-[#E31837] hover:bg-[#C41230]">
-          <Plus className="w-4 h-4 mr-2" />
+        <Button
+          onClick={openNewModal}
+          className="bg-[#E31837] hover:bg-[#C41230] gap-2"
+        >
+          <Plus className="w-4 h-4" />
           Yeni Slayt
         </Button>
       </div>
@@ -230,8 +248,9 @@ export default function HeroSliderAdminPage() {
           <div>
             <h3 className="font-semibold text-blue-900">Bilgi</h3>
             <p className="text-sm text-blue-700 mt-1">
-              Resim URL'si olarak imgbb.co veya benzeri bir servisten aldığınız doğrudan linki kullanabilirsiniz. 
-              Örnek: https://i.ibb.co/xxxxx/image.jpg
+              Resim URL&apos;si olarak imgbb.co veya benzeri bir servisten
+              aldığınız doğrudan linki kullanabilirsiniz. Örnek:
+              https://i.ibb.co/xxxxx/image.jpg
             </p>
           </div>
         </div>
@@ -240,20 +259,25 @@ export default function HeroSliderAdminPage() {
       {/* Slides List */}
       <div className="space-y-4">
         {slides.map((slide, index) => (
-          <Card key={slide.id} className={`p-4 ${!slide.is_active ? 'opacity-60' : ''}`}>
+          <Card
+            key={slide.id}
+            className={cn("p-4", !slide.is_active && "opacity-60")}
+          >
             <div className="flex items-start gap-4">
               {/* Order Controls */}
               <div className="flex flex-col gap-1">
                 <button
-                  onClick={() => handleMoveOrder(slide, 'up')}
+                  onClick={() => handleMoveOrder(slide, "up")}
                   disabled={index === 0}
                   className="p-1 rounded hover:bg-gray-100 disabled:opacity-30"
                 >
                   <ChevronUp className="w-4 h-4" />
                 </button>
-                <span className="text-xs text-center text-gray-500">{index + 1}</span>
+                <span className="text-xs text-center text-gray-500">
+                  {index + 1}
+                </span>
                 <button
-                  onClick={() => handleMoveOrder(slide, 'down')}
+                  onClick={() => handleMoveOrder(slide, "down")}
                   disabled={index === slides.length - 1}
                   className="p-1 rounded hover:bg-gray-100 disabled:opacity-30"
                 >
@@ -278,11 +302,23 @@ export default function HeroSliderAdminPage() {
 
               {/* Content */}
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-[#1B2A4A] truncate">{slide.title_tr}</h3>
-                <p className="text-sm text-gray-500 truncate">{slide.subtitle_tr}</p>
-                <div className="flex items-center gap-4 mt-2 text-xs text-gray-400">
-                  <span>TR: {slide.title_tr}</span>
-                  {slide.title_en && <span>EN: {slide.title_en}</span>}
+                <h3 className="font-semibold text-[#1B2A4A] truncate">
+                  {slide.title_tr}
+                </h3>
+                <p className="text-sm text-gray-500 truncate">
+                  {slide.subtitle_tr}
+                </p>
+                <div className="flex items-center gap-2 mt-2">
+                  {slide.title_en && (
+                    <span className="text-xs bg-gray-100 px-2 py-0.5 rounded text-gray-600">
+                      🇬🇧 EN mevcut
+                    </span>
+                  )}
+                  {!slide.is_active && (
+                    <span className="text-xs bg-gray-200 px-2 py-0.5 rounded text-gray-500">
+                      Gizli
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -290,12 +326,19 @@ export default function HeroSliderAdminPage() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleToggleActive(slide)}
-                  className={`p-2 rounded-lg transition-colors ${
-                    slide.is_active ? 'text-green-600 hover:bg-green-50' : 'text-gray-400 hover:bg-gray-100'
-                  }`}
-                  title={slide.is_active ? 'Gizle' : 'Aktif Et'}
+                  className={cn(
+                    "p-2 rounded-lg transition-colors",
+                    slide.is_active
+                      ? "text-green-600 hover:bg-green-50"
+                      : "text-gray-400 hover:bg-gray-100",
+                  )}
+                  title={slide.is_active ? "Gizle" : "Aktif Et"}
                 >
-                  {slide.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                  {slide.is_active ? (
+                    <Eye className="w-4 h-4" />
+                  ) : (
+                    <EyeOff className="w-4 h-4" />
+                  )}
                 </button>
                 <button
                   onClick={() => openEditModal(slide)}
@@ -319,10 +362,17 @@ export default function HeroSliderAdminPage() {
         {slides.length === 0 && (
           <Card className="p-12 text-center">
             <ImageIcon className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Henüz slayt yok</h3>
-            <p className="text-gray-500 mb-4">Anasayfada gösterilecek slayt ekleyin</p>
-            <Button onClick={openNewModal} className="bg-[#E31837] hover:bg-[#C41230]">
-              <Plus className="w-4 h-4 mr-2" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              Henüz slayt yok
+            </h3>
+            <p className="text-gray-500 mb-4">
+              Anasayfada gösterilecek slayt ekleyin
+            </p>
+            <Button
+              onClick={openNewModal}
+              className="bg-[#E31837] hover:bg-[#C41230] gap-2"
+            >
+              <Plus className="w-4 h-4" />
               İlk Slaytı Ekle
             </Button>
           </Card>
@@ -331,174 +381,254 @@ export default function HeroSliderAdminPage() {
 
       {/* Modal */}
       {isModalOpen && editingSlide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-[#1B2A4A]">
-                {editingSlide.id ? 'Slayt Düzenle' : 'Yeni Slayt'}
-              </h2>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+          onClick={(e) => e.target === e.currentTarget && setIsModalOpen(false)}
+        >
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="sticky top-0 bg-white p-6 border-b border-gray-100 flex items-center justify-between z-10 rounded-t-2xl">
+              <div>
+                <h2 className="text-xl font-bold text-[#1B2A4A]">
+                  {editingSlide.id ? "Slayt Düzenle" : "Yeni Slayt"}
+                </h2>
+                <p className="text-sm text-gray-500 mt-0.5">
+                  {editingSlide.id
+                    ? "Slider içeriğini güncelleyin"
+                    : "Anasayfaya yeni bir slayt ekleyin"}
+                </p>
+              </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 rounded-lg hover:bg-gray-100"
+                className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5 text-gray-500" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-6 space-y-6">
-              {/* Image URL */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Resim URL <span className="text-red-500">*</span>
-                </label>
-                <Input
-                  type="url"
-                  value={editingSlide.image_url}
-                  onChange={(e) => setEditingSlide({ ...editingSlide, image_url: e.target.value })}
-                  placeholder="https://i.ibb.co/xxxxx/image.jpg"
-                  required
-                />
-                {editingSlide.image_url && (
-                  <div className="mt-2 w-full h-32 bg-gray-100 rounded-lg overflow-hidden">
-                    <img
-                      src={editingSlide.image_url}
-                      alt="Preview"
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = 'none';
-                      }}
+            {/* Body - 2 Kolonlu Yapı */}
+            <form onSubmit={handleSave} className="p-6">
+              {/* Language Toggle */}
+              <div className="flex items-center gap-2 bg-gray-100 p-1 rounded-lg w-fit mb-6">
+                <button
+                  type="button"
+                  onClick={() => setModalLang("tr")}
+                  className={cn(
+                    "px-4 py-2 rounded-md text-sm font-medium transition-all",
+                    modalLang === "tr"
+                      ? "bg-white text-[#E31837] shadow-sm"
+                      : "text-gray-600 hover:text-gray-900",
+                  )}
+                >
+                  🇹🇷 Türkçe
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalLang("en")}
+                  className={cn(
+                    "px-4 py-2 rounded-md text-sm font-medium transition-all",
+                    modalLang === "en"
+                      ? "bg-white text-[#E31837] shadow-sm"
+                      : "text-gray-600 hover:text-gray-900",
+                  )}
+                >
+                  🇬🇧 English
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Sol Kolon - Görsel */}
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <ImageIcon className="w-4 h-4 inline mr-1" />
+                      Görsel URL <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      type="url"
+                      value={editingSlide.image_url}
+                      onChange={(e) =>
+                        setEditingSlide({
+                          ...editingSlide,
+                          image_url: e.target.value,
+                        })
+                      }
+                      placeholder="https://i.ibb.co/xxxxx/image.jpg"
+                      required
+                    />
+                    <p className="text-xs text-gray-500 mt-1.5">
+                      💡 imgbb.co&apos;ya yükleyebilirsiniz
+                    </p>
+                  </div>
+
+                  {editingSlide.image_url ? (
+                    <div className="aspect-[16/9] bg-gray-100 rounded-lg overflow-hidden border">
+                      <img
+                        src={editingSlide.image_url}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = "none";
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="aspect-[16/9] bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400">
+                      <ImageIcon className="w-12 h-12 mb-2" />
+                      <span className="text-sm">Görsel önizlemesi</span>
+                    </div>
+                  )}
+
+                  {/* Aktif Toggle */}
+                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                    <input
+                      type="checkbox"
+                      id="is_active"
+                      checked={editingSlide.is_active}
+                      onChange={(e) =>
+                        setEditingSlide({
+                          ...editingSlide,
+                          is_active: e.target.checked,
+                        })
+                      }
+                      className="w-4 h-4 text-[#E31837] rounded focus:ring-[#E31837]"
+                    />
+                    <label
+                      htmlFor="is_active"
+                      className="text-sm font-medium text-gray-700"
+                    >
+                      Sitede göster
+                    </label>
+                  </div>
+                </div>
+
+                {/* Sağ Kolon - İçerik */}
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Başlık <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      type="text"
+                      value={
+                        modalLang === "tr"
+                          ? editingSlide.title_tr
+                          : editingSlide.title_en
+                      }
+                      onChange={(e) =>
+                        setEditingSlide({
+                          ...editingSlide,
+                          [modalLang === "tr" ? "title_tr" : "title_en"]:
+                            e.target.value,
+                        })
+                      }
+                      placeholder={
+                        modalLang === "tr"
+                          ? "Kaliteyi Birlikte İnşa Ediyoruz"
+                          : "Building Quality Together"
+                      }
+                      required
                     />
                   </div>
-                )}
-              </div>
 
-              {/* Turkish Content */}
-              <div className="space-y-4">
-                <h3 className="font-semibold text-[#1B2A4A] border-b pb-2">Türkçe İçerik</h3>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Başlık (TR) <span className="text-red-500">*</span>
-                  </label>
-                  <Input
-                    type="text"
-                    value={editingSlide.title_tr}
-                    onChange={(e) => setEditingSlide({ ...editingSlide, title_tr: e.target.value })}
-                    placeholder="Kaliteyi Birlikte İnşa Ediyoruz"
-                    required
-                  />
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Alt Başlık{" "}
+                      <span className="text-gray-400 font-normal">
+                        (opsiyonel)
+                      </span>
+                    </label>
+                    <Input
+                      type="text"
+                      value={
+                        modalLang === "tr"
+                          ? editingSlide.subtitle_tr
+                          : editingSlide.subtitle_en
+                      }
+                      onChange={(e) =>
+                        setEditingSlide({
+                          ...editingSlide,
+                          [modalLang === "tr" ? "subtitle_tr" : "subtitle_en"]:
+                            e.target.value,
+                        })
+                      }
+                      placeholder={
+                        modalLang === "tr"
+                          ? "Altınbaş Genç Kalite Kulübüne hoş geldiniz"
+                          : "Welcome to Altinbas Young Quality Club"
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Buton Metni{" "}
+                      <span className="text-gray-400 font-normal">
+                        (opsiyonel)
+                      </span>
+                    </label>
+                    <Input
+                      type="text"
+                      value={
+                        modalLang === "tr"
+                          ? editingSlide.cta_text_tr
+                          : editingSlide.cta_text_en
+                      }
+                      onChange={(e) =>
+                        setEditingSlide({
+                          ...editingSlide,
+                          [modalLang === "tr" ? "cta_text_tr" : "cta_text_en"]:
+                            e.target.value,
+                        })
+                      }
+                      placeholder={modalLang === "tr" ? "Keşfet" : "Explore"}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Buton Linki{" "}
+                      <span className="text-gray-400 font-normal">
+                        (opsiyonel)
+                      </span>
+                    </label>
+                    <Input
+                      type="text"
+                      value={editingSlide.cta_link}
+                      onChange={(e) =>
+                        setEditingSlide({
+                          ...editingSlide,
+                          cta_link: e.target.value,
+                        })
+                      }
+                      placeholder="/hakkimizda"
+                    />
+                    <p className="text-xs text-gray-500 mt-1.5">
+                      💡 Butona tıklanınca yönlendirilecek sayfa
+                    </p>
+                  </div>
                 </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Alt Başlık (TR)
-                  </label>
-                  <Input
-                    type="text"
-                    value={editingSlide.subtitle_tr}
-                    onChange={(e) => setEditingSlide({ ...editingSlide, subtitle_tr: e.target.value })}
-                    placeholder="Altınbaş Genç Kalite Kulübüne hoş geldiniz"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Buton Metni (TR)
-                  </label>
-                  <Input
-                    type="text"
-                    value={editingSlide.cta_text_tr}
-                    onChange={(e) => setEditingSlide({ ...editingSlide, cta_text_tr: e.target.value })}
-                    placeholder="Keşfet"
-                  />
-                </div>
-              </div>
-
-              {/* English Content */}
-              <div className="space-y-4">
-                <h3 className="font-semibold text-[#1B2A4A] border-b pb-2">English Content</h3>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Title (EN)
-                  </label>
-                  <Input
-                    type="text"
-                    value={editingSlide.title_en}
-                    onChange={(e) => setEditingSlide({ ...editingSlide, title_en: e.target.value })}
-                    placeholder="Building Quality Together"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Subtitle (EN)
-                  </label>
-                  <Input
-                    type="text"
-                    value={editingSlide.subtitle_en}
-                    onChange={(e) => setEditingSlide({ ...editingSlide, subtitle_en: e.target.value })}
-                    placeholder="Welcome to Altinbas Young Quality Club"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Button Text (EN)
-                  </label>
-                  <Input
-                    type="text"
-                    value={editingSlide.cta_text_en}
-                    onChange={(e) => setEditingSlide({ ...editingSlide, cta_text_en: e.target.value })}
-                    placeholder="Explore"
-                  />
-                </div>
-              </div>
-
-              {/* CTA Link */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Buton Linki
-                </label>
-                <Input
-                  type="text"
-                  value={editingSlide.cta_link}
-                  onChange={(e) => setEditingSlide({ ...editingSlide, cta_link: e.target.value })}
-                  placeholder="/hakkimizda"
-                />
-              </div>
-
-              {/* Active Toggle */}
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  id="is_active"
-                  checked={editingSlide.is_active}
-                  onChange={(e) => setEditingSlide({ ...editingSlide, is_active: e.target.checked })}
-                  className="w-4 h-4 text-[#E31837] rounded focus:ring-[#E31837]"
-                />
-                <label htmlFor="is_active" className="text-sm font-medium text-gray-700">
-                  Aktif (sitede göster)
-                </label>
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsModalOpen(false)}
-                >
-                  İptal
-                </Button>
-                <Button
-                  type="submit"
-                  className="bg-[#E31837] hover:bg-[#C41230]"
-                >
-                  {editingSlide.id ? 'Güncelle' : 'Ekle'}
-                </Button>
               </div>
             </form>
+
+            {/* Footer */}
+            <div className="sticky bottom-0 bg-white p-6 border-t border-gray-100 flex justify-end gap-3 rounded-b-2xl">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsModalOpen(false)}
+              >
+                İptal
+              </Button>
+              <Button
+                type="submit"
+                onClick={handleSave}
+                className="bg-[#E31837] hover:bg-[#C41230] gap-2"
+              >
+                <Save className="w-4 h-4" />
+                {editingSlide.id ? "Güncelle" : "Ekle"}
+              </Button>
+            </div>
           </div>
         </div>
       )}

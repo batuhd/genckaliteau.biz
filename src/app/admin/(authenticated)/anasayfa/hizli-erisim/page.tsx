@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
-import { toast } from 'sonner';
-import { createClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Card } from '@/components/ui/Card';
+import { toast } from "sonner";
+import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Card } from "@/components/ui/Card";
 import {
   Plus,
   Trash2,
@@ -28,11 +28,19 @@ import {
   Globe,
   Check,
   HelpCircle,
-} from 'lucide-react';
-import { getFriendlyErrorMessage } from '@/lib/error-messages';
+} from "lucide-react";
+import { getFriendlyErrorMessage } from "@/lib/error-messages";
 
-type IconType = 'announcements' | 'events' | 'gallery' | 'about' | 'contact' | 'team' | 'home' | 'faq';
-type LinkType = 'predefined' | 'custom';
+type IconType =
+  | "announcements"
+  | "events"
+  | "gallery"
+  | "about"
+  | "contact"
+  | "team"
+  | "home"
+  | "faq";
+type LinkType = "predefined" | "custom";
 
 interface QuickLink {
   id: string;
@@ -53,25 +61,71 @@ interface PredefinedLink {
 }
 
 const predefinedLinks: PredefinedLink[] = [
-  { value: 'home', title_tr: 'Ana Sayfa', title_en: 'Home', icon: 'home', link: '/' },
-  { value: 'announcements', title_tr: 'Duyurular', title_en: 'Announcements', icon: 'announcements', link: '/duyurular' },
-  { value: 'events', title_tr: 'Etkinlikler', title_en: 'Events', icon: 'events', link: '/etkinlikler' },
-  { value: 'gallery', title_tr: 'Galeri', title_en: 'Gallery', icon: 'gallery', link: '/galeri' },
-  { value: 'faq', title_tr: 'SSS', title_en: 'FAQ', icon: 'faq', link: '/sss' },
-  { value: 'team', title_tr: 'Ekip', title_en: 'Team', icon: 'team', link: '/hakkimizda#team' },
-  { value: 'about', title_tr: 'Hakkımızda', title_en: 'About', icon: 'about', link: '/hakkimizda' },
-  { value: 'contact', title_tr: 'İletişim', title_en: 'Contact', icon: 'contact', link: '/iletisim' },
+  {
+    value: "home",
+    title_tr: "Ana Sayfa",
+    title_en: "Home",
+    icon: "home",
+    link: "/",
+  },
+  {
+    value: "announcements",
+    title_tr: "Duyurular",
+    title_en: "Announcements",
+    icon: "announcements",
+    link: "/duyurular",
+  },
+  {
+    value: "events",
+    title_tr: "Etkinlikler",
+    title_en: "Events",
+    icon: "events",
+    link: "/etkinlikler",
+  },
+  {
+    value: "gallery",
+    title_tr: "Galeri",
+    title_en: "Gallery",
+    icon: "gallery",
+    link: "/galeri",
+  },
+  { value: "faq", title_tr: "SSS", title_en: "FAQ", icon: "faq", link: "/sss" },
+  {
+    value: "team",
+    title_tr: "Ekip",
+    title_en: "Team",
+    icon: "team",
+    link: "/hakkimizda#team",
+  },
+  {
+    value: "about",
+    title_tr: "Hakkımızda",
+    title_en: "About",
+    icon: "about",
+    link: "/hakkimizda",
+  },
+  {
+    value: "contact",
+    title_tr: "İletişim",
+    title_en: "Contact",
+    icon: "contact",
+    link: "/iletisim",
+  },
 ];
 
-const iconOptions: { value: IconType; label: string; icon: React.ElementType }[] = [
-  { value: 'home', label: 'Ana Sayfa', icon: Home },
-  { value: 'announcements', label: 'Duyurular', icon: Megaphone },
-  { value: 'events', label: 'Etkinlikler', icon: Calendar },
-  { value: 'gallery', label: 'Galeri', icon: ImageIcon },
-  { value: 'faq', label: 'SSS', icon: HelpCircle },
-  { value: 'team', label: 'Ekip', icon: Users },
-  { value: 'about', label: 'Hakkımızda', icon: FileText },
-  { value: 'contact', label: 'İletişim', icon: Mail },
+const iconOptions: {
+  value: IconType;
+  label: string;
+  icon: React.ElementType;
+}[] = [
+  { value: "home", label: "Ana Sayfa", icon: Home },
+  { value: "announcements", label: "Duyurular", icon: Megaphone },
+  { value: "events", label: "Etkinlikler", icon: Calendar },
+  { value: "gallery", label: "Galeri", icon: ImageIcon },
+  { value: "faq", label: "SSS", icon: HelpCircle },
+  { value: "team", label: "Ekip", icon: Users },
+  { value: "about", label: "Hakkımızda", icon: FileText },
+  { value: "contact", label: "İletişim", icon: Mail },
 ];
 
 export default function QuickLinksAdminPage() {
@@ -79,8 +133,8 @@ export default function QuickLinksAdminPage() {
   const [loading, setLoading] = useState(true);
   const [editingLink, setEditingLink] = useState<QuickLink | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [linkType, setLinkType] = useState<LinkType>('predefined');
-  const [selectedPredefined, setSelectedPredefined] = useState<string>('');
+  const [linkType, setLinkType] = useState<LinkType>("predefined");
+  const [selectedPredefined, setSelectedPredefined] = useState<string>("");
   const supabase = createClient();
 
   useEffect(() => {
@@ -90,16 +144,16 @@ export default function QuickLinksAdminPage() {
   const fetchLinks = async () => {
     try {
       const { data, error } = await supabase
-        .from('quick_links')
-        .select('*')
-        .order('order_index', { ascending: true });
+        .from("quick_links")
+        .select("*")
+        .order("order_index", { ascending: true });
 
       if (error) throw error;
       setLinks(data || []);
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'load');
+      const message = getFriendlyErrorMessage(error, "load");
       toast.error(message);
-      console.error('Hızlı linkler yüklenirken hata:', error);
+      console.error("Hızlı linkler yüklenirken hata:", error);
     } finally {
       setLoading(false);
     }
@@ -107,7 +161,7 @@ export default function QuickLinksAdminPage() {
 
   const handlePredefinedSelect = (value: string) => {
     setSelectedPredefined(value);
-    const predefined = predefinedLinks.find(p => p.value === value);
+    const predefined = predefinedLinks.find((p) => p.value === value);
     if (predefined && editingLink) {
       setEditingLink({
         ...editingLink,
@@ -134,105 +188,111 @@ export default function QuickLinksAdminPage() {
 
       if (editingLink.id) {
         const { error } = await supabase
-          .from('quick_links')
+          .from("quick_links")
           .update(linkData)
-          .eq('id', editingLink.id);
+          .eq("id", editingLink.id);
 
         if (error) throw error;
-        toast.success('Hızlı link güncellendi');
+        toast.success("Hızlı link güncellendi");
       } else {
-        const maxOrder = Math.max(...links.map(l => l.order_index), -1);
+        const maxOrder = Math.max(...links.map((l) => l.order_index), -1);
         const { error } = await supabase
-          .from('quick_links')
+          .from("quick_links")
           .insert({ ...linkData, order_index: maxOrder + 1 });
 
         if (error) throw error;
-        toast.success('Yeni hızlı link eklendi');
+        toast.success("Yeni hızlı link eklendi");
       }
 
       setIsModalOpen(false);
       setEditingLink(null);
-      setLinkType('predefined');
-      setSelectedPredefined('');
+      setLinkType("predefined");
+      setSelectedPredefined("");
       fetchLinks();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'save');
+      const message = getFriendlyErrorMessage(error, "save");
       toast.error(message);
-      console.error('Hızlı link kaydedilirken hata:', error);
+      console.error("Hızlı link kaydedilirken hata:", error);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Bu hızlı linki silmek istediğinize emin misiniz?')) return;
+    if (!confirm("Bu hızlı linki silmek istediğinize emin misiniz?")) return;
 
     try {
       const { error } = await supabase
-        .from('quick_links')
+        .from("quick_links")
         .delete()
-        .eq('id', id);
+        .eq("id", id);
 
       if (error) throw error;
-      toast.success('Hızlı link silindi');
+      toast.success("Hızlı link silindi");
       fetchLinks();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'delete');
+      const message = getFriendlyErrorMessage(error, "delete");
       toast.error(message);
-      console.error('Hızlı link silinirken hata:', error);
+      console.error("Hızlı link silinirken hata:", error);
     }
   };
 
   const handleToggleActive = async (link: QuickLink) => {
     try {
       const { error } = await supabase
-        .from('quick_links')
+        .from("quick_links")
         .update({ is_active: !link.is_active })
-        .eq('id', link.id);
+        .eq("id", link.id);
 
       if (error) throw error;
-      toast.success(link.is_active ? 'Link gizlendi' : 'Link aktif edildi');
+      toast.success(link.is_active ? "Link gizlendi" : "Link aktif edildi");
       fetchLinks();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'save');
+      const message = getFriendlyErrorMessage(error, "save");
       toast.error(message);
-      console.error('Hızlı link durumu güncellenirken hata:', error);
+      console.error("Hızlı link durumu güncellenirken hata:", error);
     }
   };
 
-  const handleMoveOrder = async (link: QuickLink, direction: 'up' | 'down') => {
-    const currentIndex = links.findIndex(l => l.id === link.id);
+  const handleMoveOrder = async (link: QuickLink, direction: "up" | "down") => {
+    const currentIndex = links.findIndex((l) => l.id === link.id);
     if (
-      (direction === 'up' && currentIndex === 0) ||
-      (direction === 'down' && currentIndex === links.length - 1)
+      (direction === "up" && currentIndex === 0) ||
+      (direction === "down" && currentIndex === links.length - 1)
     ) {
       return;
     }
 
-    const swapIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+    const swapIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
     const swapLink = links[swapIndex];
 
     try {
       await Promise.all([
-        supabase.from('quick_links').update({ order_index: swapLink.order_index }).eq('id', link.id),
-        supabase.from('quick_links').update({ order_index: link.order_index }).eq('id', swapLink.id),
+        supabase
+          .from("quick_links")
+          .update({ order_index: swapLink.order_index })
+          .eq("id", link.id),
+        supabase
+          .from("quick_links")
+          .update({ order_index: link.order_index })
+          .eq("id", swapLink.id),
       ]);
 
       fetchLinks();
     } catch (error) {
-      const message = getFriendlyErrorMessage(error, 'save');
+      const message = getFriendlyErrorMessage(error, "save");
       toast.error(message);
-      console.error('Hızlı link sıralaması güncellenirken hata:', error);
+      console.error("Hızlı link sıralaması güncellenirken hata:", error);
     }
   };
 
   const openNewModal = () => {
-    setLinkType('predefined');
-    setSelectedPredefined('');
+    setLinkType("predefined");
+    setSelectedPredefined("");
     setEditingLink({
-      id: '',
-      title_tr: '',
-      title_en: '',
-      icon: 'home',
-      link: '/',
+      id: "",
+      title_tr: "",
+      title_en: "",
+      icon: "home",
+      link: "/",
       order_index: 0,
       is_active: true,
     });
@@ -241,20 +301,20 @@ export default function QuickLinksAdminPage() {
 
   const openEditModal = (link: QuickLink) => {
     // Check if this is a predefined link
-    const predefined = predefinedLinks.find(p => p.link === link.link);
+    const predefined = predefinedLinks.find((p) => p.link === link.link);
     if (predefined) {
-      setLinkType('predefined');
+      setLinkType("predefined");
       setSelectedPredefined(predefined.value);
     } else {
-      setLinkType('custom');
-      setSelectedPredefined('');
+      setLinkType("custom");
+      setSelectedPredefined("");
     }
     setEditingLink({ ...link });
     setIsModalOpen(true);
   };
 
   const getIconComponent = (iconName: IconType) => {
-    const iconOption = iconOptions.find(opt => opt.value === iconName);
+    const iconOption = iconOptions.find((opt) => opt.value === iconName);
     return iconOption ? iconOption.icon : LinkIcon;
   };
 
@@ -272,9 +332,15 @@ export default function QuickLinksAdminPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-[#1B2A4A]">Hızlı Erişim</h1>
-          <p className="text-gray-500 mt-1">Anasayfada ve header'da gösterilen hızlı erişim linklerini yönetin</p>
+          <p className="text-gray-500 mt-1">
+            Anasayfada ve header&apos;da gösterilen hızlı erişim linklerini
+            yönetin
+          </p>
         </div>
-        <Button onClick={openNewModal} className="bg-[#E31837] hover:bg-[#C41230] gap-2">
+        <Button
+          onClick={openNewModal}
+          className="bg-[#E31837] hover:bg-[#C41230] gap-2"
+        >
           <Plus className="w-4 h-4" />
           Yeni Link
         </Button>
@@ -284,22 +350,27 @@ export default function QuickLinksAdminPage() {
       <div className="space-y-3">
         {links.map((link, index) => {
           const IconComponent = getIconComponent(link.icon);
-          const predefined = predefinedLinks.find(p => p.link === link.link);
+          const predefined = predefinedLinks.find((p) => p.link === link.link);
           return (
-            <Card key={link.id} className={`p-4 ${!link.is_active ? 'opacity-60' : ''}`}>
+            <Card
+              key={link.id}
+              className={`p-4 ${!link.is_active ? "opacity-60" : ""}`}
+            >
               <div className="flex items-center gap-4">
                 {/* Order Controls */}
                 <div className="flex flex-col gap-1">
                   <button
-                    onClick={() => handleMoveOrder(link, 'up')}
+                    onClick={() => handleMoveOrder(link, "up")}
                     disabled={index === 0}
                     className="p-1 rounded hover:bg-gray-100 disabled:opacity-30"
                   >
                     <ChevronUp className="w-4 h-4" />
                   </button>
-                  <span className="text-xs text-center text-gray-500">{index + 1}</span>
+                  <span className="text-xs text-center text-gray-500">
+                    {index + 1}
+                  </span>
                   <button
-                    onClick={() => handleMoveOrder(link, 'down')}
+                    onClick={() => handleMoveOrder(link, "down")}
                     disabled={index === links.length - 1}
                     className="p-1 rounded hover:bg-gray-100 disabled:opacity-30"
                   >
@@ -315,7 +386,9 @@ export default function QuickLinksAdminPage() {
                 {/* Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-[#1B2A4A] truncate">{link.title_tr}</h3>
+                    <h3 className="font-semibold text-[#1B2A4A] truncate">
+                      {link.title_tr}
+                    </h3>
                     {predefined && (
                       <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
                         Hazır
@@ -336,12 +409,14 @@ export default function QuickLinksAdminPage() {
 
                 {/* Status Badge */}
                 <div className="hidden sm:block">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    link.is_active 
-                      ? 'bg-green-100 text-green-700' 
-                      : 'bg-gray-100 text-gray-600'
-                  }`}>
-                    {link.is_active ? 'Header\'da Görünür' : 'Gizli'}
+                  <span
+                    className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      link.is_active
+                        ? "bg-green-100 text-green-700"
+                        : "bg-gray-100 text-gray-600"
+                    }`}
+                  >
+                    {link.is_active ? "Header'da Görünür" : "Gizli"}
                   </span>
                 </div>
 
@@ -350,11 +425,17 @@ export default function QuickLinksAdminPage() {
                   <button
                     onClick={() => handleToggleActive(link)}
                     className={`p-2 rounded-lg transition-colors ${
-                      link.is_active ? 'text-green-600 hover:bg-green-50' : 'text-gray-400 hover:bg-gray-100'
+                      link.is_active
+                        ? "text-green-600 hover:bg-green-50"
+                        : "text-gray-400 hover:bg-gray-100"
                     }`}
-                    title={link.is_active ? 'Gizle' : 'Aktif Et'}
+                    title={link.is_active ? "Gizle" : "Aktif Et"}
                   >
-                    {link.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                    {link.is_active ? (
+                      <Eye className="w-4 h-4" />
+                    ) : (
+                      <EyeOff className="w-4 h-4" />
+                    )}
                   </button>
                   <button
                     onClick={() => openEditModal(link)}
@@ -379,9 +460,17 @@ export default function QuickLinksAdminPage() {
         {links.length === 0 && (
           <Card className="p-12 text-center">
             <LinkIcon className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Henüz hızlı link yok</h3>
-            <p className="text-gray-500 mb-4">Anasayfada ve header'da gösterilecek hızlı erişim linkleri ekleyin</p>
-            <Button onClick={openNewModal} className="bg-[#E31837] hover:bg-[#C41230]">
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              Henüz hızlı link yok
+            </h3>
+            <p className="text-gray-500 mb-4">
+              Anasayfada ve header&apos;da gösterilecek hızlı erişim linkleri
+              ekleyin
+            </p>
+            <Button
+              onClick={openNewModal}
+              className="bg-[#E31837] hover:bg-[#C41230]"
+            >
               <Plus className="w-4 h-4 mr-2" />
               İlk Linki Ekle
             </Button>
@@ -395,13 +484,13 @@ export default function QuickLinksAdminPage() {
           <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-gray-200 flex items-center justify-between">
               <h2 className="text-xl font-bold text-[#1B2A4A]">
-                {editingLink.id ? 'Link Düzenle' : 'Yeni Link'}
+                {editingLink.id ? "Link Düzenle" : "Yeni Link"}
               </h2>
               <button
                 onClick={() => {
                   setIsModalOpen(false);
-                  setLinkType('predefined');
-                  setSelectedPredefined('');
+                  setLinkType("predefined");
+                  setSelectedPredefined("");
                 }}
                 className="p-2 rounded-lg hover:bg-gray-100"
               >
@@ -419,62 +508,80 @@ export default function QuickLinksAdminPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setLinkType('predefined');
-                      setSelectedPredefined('');
+                      setLinkType("predefined");
+                      setSelectedPredefined("");
                     }}
                     className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center gap-2 ${
-                      linkType === 'predefined'
-                        ? 'border-[#E31837] bg-[#E31837]/5'
-                        : 'border-gray-200 hover:border-gray-300'
+                      linkType === "predefined"
+                        ? "border-[#E31837] bg-[#E31837]/5"
+                        : "border-gray-200 hover:border-gray-300"
                     }`}
                   >
-                    <Check className={`w-5 h-5 ${linkType === 'predefined' ? 'text-[#E31837]' : 'text-gray-400'}`} />
+                    <Check
+                      className={`w-5 h-5 ${linkType === "predefined" ? "text-[#E31837]" : "text-gray-400"}`}
+                    />
                     <span className="font-medium text-sm">Hazır Link</span>
-                    <span className="text-xs text-gray-500">Mevcut sayfalardan seç</span>
+                    <span className="text-xs text-gray-500">
+                      Mevcut sayfalardan seç
+                    </span>
                   </button>
                   <button
                     type="button"
                     onClick={() => {
-                      setLinkType('custom');
-                      setSelectedPredefined('');
+                      setLinkType("custom");
+                      setSelectedPredefined("");
                     }}
                     className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center gap-2 ${
-                      linkType === 'custom'
-                        ? 'border-[#E31837] bg-[#E31837]/5'
-                        : 'border-gray-200 hover:border-gray-300'
+                      linkType === "custom"
+                        ? "border-[#E31837] bg-[#E31837]/5"
+                        : "border-gray-200 hover:border-gray-300"
                     }`}
                   >
-                    <Globe className={`w-5 h-5 ${linkType === 'custom' ? 'text-[#E31837]' : 'text-gray-400'}`} />
+                    <Globe
+                      className={`w-5 h-5 ${linkType === "custom" ? "text-[#E31837]" : "text-gray-400"}`}
+                    />
                     <span className="font-medium text-sm">Özel Link</span>
-                    <span className="text-xs text-gray-500">Kendi linkini oluştur</span>
+                    <span className="text-xs text-gray-500">
+                      Kendi linkini oluştur
+                    </span>
                   </button>
                 </div>
               </div>
 
               {/* Predefined Links */}
-              {linkType === 'predefined' && (
+              {linkType === "predefined" && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-3">
                     Sayfa Seç <span className="text-red-500">*</span>
                   </label>
                   <div className="grid grid-cols-1 gap-2">
                     {predefinedLinks.map((predefined) => {
-                      const Icon = iconOptions.find(i => i.value === predefined.icon)?.icon || LinkIcon;
+                      const Icon =
+                        iconOptions.find((i) => i.value === predefined.icon)
+                          ?.icon || LinkIcon;
                       return (
                         <button
                           key={predefined.value}
                           type="button"
-                          onClick={() => handlePredefinedSelect(predefined.value)}
+                          onClick={() =>
+                            handlePredefinedSelect(predefined.value)
+                          }
                           className={`p-3 rounded-lg border-2 transition-all flex items-center gap-3 text-left ${
                             selectedPredefined === predefined.value
-                              ? 'border-[#E31837] bg-[#E31837]/5'
-                              : 'border-gray-200 hover:border-gray-300'
+                              ? "border-[#E31837] bg-[#E31837]/5"
+                              : "border-gray-200 hover:border-gray-300"
                           }`}
                         >
-                          <Icon className={`w-5 h-5 ${selectedPredefined === predefined.value ? 'text-[#E31837]' : 'text-gray-500'}`} />
+                          <Icon
+                            className={`w-5 h-5 ${selectedPredefined === predefined.value ? "text-[#E31837]" : "text-gray-500"}`}
+                          />
                           <div className="flex-1">
-                            <div className="font-medium text-sm">{predefined.title_tr}</div>
-                            <div className="text-xs text-gray-500">{predefined.link}</div>
+                            <div className="font-medium text-sm">
+                              {predefined.title_tr}
+                            </div>
+                            <div className="text-xs text-gray-500">
+                              {predefined.link}
+                            </div>
                           </div>
                           {selectedPredefined === predefined.value && (
                             <Check className="w-4 h-4 text-[#E31837]" />
@@ -487,7 +594,7 @@ export default function QuickLinksAdminPage() {
               )}
 
               {/* Custom Link Fields */}
-              {linkType === 'custom' && (
+              {linkType === "custom" && (
                 <>
                   {/* Title TR */}
                   <div>
@@ -497,7 +604,12 @@ export default function QuickLinksAdminPage() {
                     <Input
                       type="text"
                       value={editingLink.title_tr}
-                      onChange={(e) => setEditingLink({ ...editingLink, title_tr: e.target.value })}
+                      onChange={(e) =>
+                        setEditingLink({
+                          ...editingLink,
+                          title_tr: e.target.value,
+                        })
+                      }
                       placeholder="Örnek: Blog"
                       required
                     />
@@ -511,7 +623,12 @@ export default function QuickLinksAdminPage() {
                     <Input
                       type="text"
                       value={editingLink.title_en}
-                      onChange={(e) => setEditingLink({ ...editingLink, title_en: e.target.value })}
+                      onChange={(e) =>
+                        setEditingLink({
+                          ...editingLink,
+                          title_en: e.target.value,
+                        })
+                      }
                       placeholder="Example: Blog"
                     />
                   </div>
@@ -528,17 +645,28 @@ export default function QuickLinksAdminPage() {
                           <button
                             key={option.value}
                             type="button"
-                            onClick={() => setEditingLink({ ...editingLink, icon: option.value })}
+                            onClick={() =>
+                              setEditingLink({
+                                ...editingLink,
+                                icon: option.value,
+                              })
+                            }
                             className={`p-3 rounded-lg border-2 transition-all flex flex-col items-center gap-1 ${
                               editingLink.icon === option.value
-                                ? 'border-[#E31837] bg-[#E31837]/5'
-                                : 'border-gray-200 hover:border-gray-300'
+                                ? "border-[#E31837] bg-[#E31837]/5"
+                                : "border-gray-200 hover:border-gray-300"
                             }`}
                           >
-                            <Icon className={`w-5 h-5 ${
-                              editingLink.icon === option.value ? 'text-[#E31837]' : 'text-gray-500'
-                            }`} />
-                            <span className="text-xs text-gray-600">{option.label}</span>
+                            <Icon
+                              className={`w-5 h-5 ${
+                                editingLink.icon === option.value
+                                  ? "text-[#E31837]"
+                                  : "text-gray-500"
+                              }`}
+                            />
+                            <span className="text-xs text-gray-600">
+                              {option.label}
+                            </span>
                           </button>
                         );
                       })}
@@ -553,7 +681,9 @@ export default function QuickLinksAdminPage() {
                     <Input
                       type="text"
                       value={editingLink.link}
-                      onChange={(e) => setEditingLink({ ...editingLink, link: e.target.value })}
+                      onChange={(e) =>
+                        setEditingLink({ ...editingLink, link: e.target.value })
+                      }
                       placeholder="/blog veya https://ornek.com"
                       required
                     />
@@ -570,11 +700,20 @@ export default function QuickLinksAdminPage() {
                   type="checkbox"
                   id="is_active"
                   checked={editingLink.is_active}
-                  onChange={(e) => setEditingLink({ ...editingLink, is_active: e.target.checked })}
+                  onChange={(e) =>
+                    setEditingLink({
+                      ...editingLink,
+                      is_active: e.target.checked,
+                    })
+                  }
                   className="w-4 h-4 text-[#E31837] rounded focus:ring-[#E31837]"
                 />
-                <label htmlFor="is_active" className="text-sm font-medium text-gray-700">
-                  Header'da göster (aktif olduğunda header menüsünde görünür)
+                <label
+                  htmlFor="is_active"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Header&apos;da göster (aktif olduğunda header menüsünde
+                  görünür)
                 </label>
               </div>
 
@@ -585,8 +724,8 @@ export default function QuickLinksAdminPage() {
                   variant="outline"
                   onClick={() => {
                     setIsModalOpen(false);
-                    setLinkType('predefined');
-                    setSelectedPredefined('');
+                    setLinkType("predefined");
+                    setSelectedPredefined("");
                   }}
                 >
                   İptal
@@ -594,10 +733,14 @@ export default function QuickLinksAdminPage() {
                 <Button
                   type="submit"
                   className="bg-[#E31837] hover:bg-[#C41230] gap-2"
-                  disabled={linkType === 'predefined' && !selectedPredefined && !editingLink.id}
+                  disabled={
+                    linkType === "predefined" &&
+                    !selectedPredefined &&
+                    !editingLink.id
+                  }
                 >
                   <Save className="w-4 h-4" />
-                  {editingLink.id ? 'Güncelle' : 'Ekle'}
+                  {editingLink.id ? "Güncelle" : "Ekle"}
                 </Button>
               </div>
             </form>
