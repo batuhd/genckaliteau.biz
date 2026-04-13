@@ -1,426 +1,384 @@
-# Altınbaş Genç Kalite Kulübü Web Sitesi
+# Altınbaş Üniversitesi Genç Kalite Kulübü
 
-> Altınbaş Üniversitesi Genç Kalite Kulübü resmi web sitesi - Next.js 16 + React 19 + Supabase
+> Modern, hızlı ve SEO dostu web sitesi - Next.js 16 + React 19 + Supabase
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2.2-black?style=flat-square&logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.2.4-61DAFB?style=flat-square&logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.0-38B2AC?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat-square&logo=supabase)](https://supabase.com/)
-
----
-
-## 📚 İçindekiler
-
-1. [Proje Hakkında](#proje-hakkında)
-2. [Teknoloji Stack'i](#teknoloji-stacki)
-3. [Mimari ve Yapı](#mimari-ve-yapı)
-4. [Klasör Yapısı](#klasör-yapısı)
-5. [Veritabanı Şeması](#veritabanı-şeması)
-6. [Routing Sistemi](#routing-sistemi)
-7. [Component Mimarisi](#component-mimarisi)
-8. [State Management](#state-management)
-9. [Kimlik Doğrulama](#kimlik-doğrulama)
-10. [Uluslararasılaştırma](#uluslararasılaştırma)
-11. [Styling Sistemi](#styling-sistemi)
-12. [Kurulum ve Çalıştırma](#kurulum-ve-çalıştırma)
-13. [Ortam Değişkenleri](#ortam-değişkenleri)
-14. [Güvenlik](#güvenlik)
-15. [Deployment](#deployment)
+[![Next.js](https://img.shields.io/badge/Next.js-16.2.2-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.2.4-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase)](https://supabase.com/)
 
 ---
 
-## Proje Hakkında
+## 📋 İçindekiler
 
-Altınbaş Genç Kalite Kulübü web sitesi, kulübün faaliyetlerini, etkinliklerini, duyurularını ve ekibini tanıtan modern, hızlı ve SEO dostu bir web uygulamasıdır.
-
-### Özellikler
-
-- 🏠 **Dinamik Anasayfa**: Hero slider, son duyurular, yaklaşan etkinlikler, galeri önizleme, istatistikler ve sponsorlar
-- 📢 **Duyuru Sistemi**: Kategori bazlı duyurular, detay sayfaları, tarih filtresi
-- 📅 **Etkinlik Takvimi**: Yaklaşan ve geçmiş etkinlikler, detay sayfaları, kayıt linkleri
-- 🖼️ **Fotoğraf Galerisi**: Albüm bazlı organizasyon, lightbox görüntüleme
-- 👥 **Ekip Tanıtımı**: Yönetim kurulu üyeleri, sosyal medya linkleri
-- 🌍 **Çift Dil Desteği**: Türkçe (TR) ve İngilizce (EN)
-- 🔐 **Admin Paneli**: Tam yetkili içerik yönetimi
-- ⚡ **Yüksek Performans**: ISR (Incremental Static Regeneration), lazy loading, skeleton loading
-- 🔍 **SEO Optimizasyonu**: Meta tag'ler, Open Graph, sitemap.xml, robots.txt
-- 📱 **Responsive Tasarım**: Mobil, tablet ve desktop uyumlu
+- [Proje Hakkında](#proje-hakkında)
+- [Özellikler](#özellikler)
+- [Teknoloji Stack'i](#teknoloji-stacki)
+- [Proje Yapısı](#proje-yapısı)
+- [Veritabanı Şeması](#veritabanı-şeması)
+- [Ortam Değişkenleri](#ortam-değişkenleri)
+- [Kurulum](#kurulum)
+- [Kullanılabilir Komutlar](#kullanılabilir-komutlar)
+- [Admin Paneli](#admin-paneli)
+- [Güvenlik](#güvenlik)
+- [SEO ve Performans](#seo-ve-performans)
+- [Lisans](#lisans)
 
 ---
 
-## Teknoloji Stack'i
+## 🎯 Proje Hakkında
 
-### Core Framework
-- **Next.js 16.2.2** - React framework (App Router)
-- **React 19.2.4** - UI library
-- **TypeScript 5.x** - Type safety
+**Altınbaş Üniversitesi Genç Kalite Kulübü** resmi web sitesi, kulübün faaliyetlerini, etkinliklerini, duyurularını ve ekibini tanıtan kapsamlı bir web uygulamasıdır. Modern web teknolojileri kullanılarak geliştirilmiş olup, yüksek performans, güvenlik ve kullanıcı deneyimi odaklıdır.
 
-### Styling
-- **Tailwind CSS 4.x** - Utility-first CSS framework
-- **CSS Variables** - Tema renkleri ve değişkenler
-- **Framer Motion** - Animasyonlar
+### 🌟 Temel Özellikler
+
+- **Modern Tasarım**: Profesyonel ve kurumsal görünüm
+- **Hızlı Performans**: Next.js App Router ile optimize edilmiş
+- **SEO Dostu**: Arama motorları için optimize edilmiş yapı
+- **Güvenli**: Çok katmanlı güvenlik önlemleri
+- **Kolay Yönetim**: Kullanıcı dostu admin paneli
+
+---
+
+## ✨ Özellikler
+
+### 🏠 Dinamik Anasayfa
+- Hero slider ile görseller
+- Son duyurular listesi
+- Yaklaşan etkinlikler
+- Fotoğraf galerisi önizlemesi
+- İstatistikler ve sayaçlar
+- Sponsor ve iş birlikleri
+
+### 📢 Duyuru Sistemi
+- Kategori bazlı duyuru yönetimi
+- Detaylı duyuru sayfaları
+- Tarih filtreleme
+- Yayın durumu kontrolü
+
+### 📅 Etkinlik Takvimi
+- Yaklaşan etkinlikler görünümü
+- Geçmiş etkinlikler arşivi
+- Etkinlik detay sayfaları
+- Kayıt linkleri entegrasyonu
+- Anasayfa popup desteği
+
+### 🖼️ Fotoğraf Galerisi
+- Albüm bazlı organizasyon
+- Lightbox görüntüleme
+- Sürükle-bırak fotoğraf yükleme
+- Sıralama ve düzenleme
+
+### 👥 Ekip Tanıtımı
+- Yönetim kurulu üyeleri
+- Pozisyon ve unvan yönetimi
+- Sosyal medya linkleri
+- Sürükle-bırak sıralama
+
+### 🌍 Çift Dil Desteği
+- Türkçe (TR) - Varsayılan
+- İngilizce (EN)
+- Dinamik dil değiştirme
+- URL tabanlı dil yönetimi
+
+### 🔐 Admin Paneli (CMS)
+- Tam yetkili içerik yönetimi
+- WYSIWYG markdown editörü
+- Gerçek zamanlı önizleme
+- Toplu işlemler desteği
+
+### ⚙️ Bakım Modu
+- Sitenin geçici olarak kapatılması
+- Özel bakım sayfası
+- Admin erişimi koruma
+- Hızlı açma/kapama
+
+### 🔍 SEO Optimizasyonu
+- Dinamik meta tag'ler
+- Open Graph entegrasyonu
+- Otomatik sitemap.xml
+- robots.txt yapılandırması
+- Yapısal veri (JSON-LD)
+
+### 🛡️ Güvenlik Özellikleri
+- CSP (Content Security Policy) headers
+- Rate limiting (Upstash Redis)
+- Row Level Security (RLS)
+- CAPTCHA entegrasyonu (Cloudflare Turnstile)
+- XSS koruması
+
+---
+
+## 🛠️ Teknoloji Stack'i
+
+### Frontend
+| Teknoloji | Versiyon | Açıklama |
+|-----------|----------|----------|
+| **Next.js** | 16.2.2 | React framework (App Router) |
+| **React** | 19.2.4 | UI library |
+| **TypeScript** | 5.x | Type safety |
+| **Tailwind CSS** | 4.x | Utility-first CSS framework |
 
 ### Backend & Database
-- **Supabase** - PostgreSQL database + Auth
-- **@supabase/ssr** - Server-side rendering için Supabase client
-- **@supabase/supabase-js** - Supabase JavaScript client
+| Teknoloji | Açıklama |
+|-----------|----------|
+| **Supabase** | PostgreSQL database + Authentication |
+| **@supabase/ssr** | Server-side rendering client |
+| **@supabase/supabase-js** | JavaScript client |
 
-### UI Components
-- **Lucide React** - Icon library
-- **Sonner** - Toast notifications
-- **shadcn/ui** - Base component structure
+### Animasyon & UI
+| Teknoloji | Açıklama |
+|-----------|----------|
+| **Framer Motion** | React animasyonları |
+| **Lucide React** | İkon kütüphanesi |
+| **Sonner** | Toast bildirimleri |
+| **shadcn/ui** | Temel UI bileşenleri |
 
-### Form & Validation
-- **Zod** - Schema validation
-- **React Hook Form** - Form management (opsiyonel)
+### Güvenlik & Performance
+| Teknoloji | Açıklama |
+|-----------|----------|
+| **Upstash Redis** | Rate limiting ve caching |
+| **Cloudflare Turnstile** | CAPTCHA/bot koruması |
+| **Vercel Analytics** | Web analytics |
 
-### Content
-- **React Markdown** - Markdown rendering
-- **Rehype Sanitize** - XSS koruması
-- **Remark Breaks** - Line break desteği
-
-### Analytics & Monitoring
-- **Vercel Analytics** - Web analytics
-
-### Security
-- **Cloudflare Turnstile** - CAPTCHA (bot protection)
-
----
-
-## Mimari ve Yapı
-
-### App Router Mimarisi
-
-Proje Next.js 16 App Router kullanır. App Router, React Server Components (RSC) ve dosya sistemine dayalı routing sunar.
-
-```
-App Router Mantığı:
-├── Her klasör bir route segment'i temsil eder
-├── page.tsx = Route'un UI'si
-├── layout.tsx = Nested layouts
-├── loading.tsx = Loading UI (Suspense)
-├── error.tsx = Error handling
-├── not-found.tsx = 404 sayfası
-├── route.ts = API endpoint
-└── (group) = Route gruplama (URL'de görünmez)
-```
-
-### Server vs Client Components
-
-**Server Components (Varsayılan):**
-- Veritabanı sorguları (Supabase)
-- Metadata export'u (SEO)
-- Static/Dynamic rendering
-- `async/await` desteği
-- Sunucuda çalışır, client'a HTML gönderir
-
-**Client Components (`'use client'`):**
-- React hooks (useState, useEffect)
-- Browser API'leri (localStorage, window)
-- Event handlers (onClick, onSubmit)
-- Client-side state management
-
-**Geçiş Kuralı:**
-- Sayfa seviyesinde veri çekme → Server Component
-- Interaktif UI elemanları → Client Component
-- Animasyonlar → Client Component
+### Form & Content
+| Teknoloji | Açıklama |
+|-----------|----------|
+| **Zod** | Schema validasyonu |
+| **React Markdown** | Markdown render |
+| **Rehype Sanitize** | XSS koruması |
 
 ---
 
-## Klasör Yapısı
+## 📁 Proje Yapısı
 
 ```
 gkau/
 ├── src/
 │   ├── app/                          # Next.js App Router
-│   │   ├── layout.tsx               # Root layout (HTML, fonts, providers)
+│   │   ├── layout.tsx               # Root layout
 │   │   ├── loading.tsx              # Global loading state
 │   │   ├── error.tsx                # Global error boundary
 │   │   ├── not-found.tsx            # 404 page
-│   │   ├── globals.css              # Global styles + Tailwind
+│   │   ├── globals.css              # Global styles
 │   │   ├── sitemap.ts               # Auto-generated sitemap
 │   │   ├── robots.ts                # robots.txt
 │   │   │
 │   │   ├── (public)/                # Public pages group
-│   │   │   ├── layout.tsx           # Public layout (Header + Footer)
+│   │   │   ├── layout.tsx           # Public layout
 │   │   │   ├── page.tsx             # Home page
-│   │   │   ├── loading.tsx          # Home page loading skeleton
-│   │   │   ├── duyurular/
-│   │   │   │   ├── page.tsx         # Announcements list
-│   │   │   │   ├── [slug]/
-│   │   │   │   │   └── page.tsx     # Announcement detail
-│   │   │   │   └── loading.tsx
-│   │   │   ├── etkinlikler/
-│   │   │   │   ├── page.tsx         # Events list
-│   │   │   │   ├── [slug]/
-│   │   │   │   │   └── page.tsx     # Event detail
-│   │   │   │   └── loading.tsx
-│   │   │   ├── galeri/
-│   │   │   │   ├── page.tsx         # Gallery list
-│   │   │   │   ├── [slug]/
-│   │   │   │   │   └── page.tsx     # Album detail
-│   │   │   │   └── loading.tsx
-│   │   │   ├── hakkimizda/
-│   │   │   │   ├── page.tsx
-│   │   │   │   └── loading.tsx
-│   │   │   ├── iletisim/
-│   │   │   │   ├── page.tsx
-│   │   │   │   └── loading.tsx
-│   │   │   ├── sss/
-│   │   │   │   ├── page.tsx         # FAQ (Client Component)
-│   │   │   │   └── metadata.ts      # Metadata export
-│   │   │   └── erisim-engellendi/
-│   │   │       └── page.tsx         # Maintenance mode page
+│   │   │   ├── duyurular/           # Announcements
+│   │   │   ├── etkinlikler/         # Events
+│   │   │   ├── galeri/              # Gallery
+│   │   │   ├── hakkimizda/          # About
+│   │   │   ├── iletisim/            # Contact
+│   │   │   ├── sss/                 # FAQ
+│   │   │   └── erisim-engellendi/   # Maintenance page
 │   │   │
-│   │   ├── admin/                   # Admin routes
-│   │   │   ├── giris/
-│   │   │   │   └── page.tsx         # Admin login
-│   │   │   └── (authenticated)/     # Protected routes group
-│   │   │       ├── layout.tsx       # Auth check layout
-│   │   │       ├── layout-client.tsx
-│   │   │       ├── page.tsx         # Admin dashboard
-│   │   │       ├── duyurular/
-│   │   │       │   ├── page.tsx     # Manage announcements
-│   │   │       │   ├── yeni/
-│   │   │       │   │   └── page.tsx # Create announcement
-│   │   │       │   └── [id]/
-│   │   │       │       └── page.tsx # Edit announcement
-│   │   │       ├── etkinlikler/
-│   │   │       │   ├── page.tsx
-│   │   │       │   ├── yeni/
-│   │   │       │   └── [id]/
-│   │   │       ├── galeri/
-│   │   │       │   └── page.tsx
-│   │   │       ├── ekip/
-│   │   │       │   └── page.tsx
-│   │   │       ├── sponsorlar/
-│   │   │       │   └── page.tsx
-│   │   │       ├── anasayfa/
-│   │   │       │   ├── page.tsx
-│   │   │       │   ├── slider/
-│   │   │       │   └── hizli-erisim/
-│   │   │       ├── icerikler/
-│   │   │       │   ├── page.tsx
-│   │   │       │   ├── [slug]/
-│   │   │       │   ├── iletisim/
-│   │   │       │   └── footer/
-│   │   │       ├── sss/
-│   │   │       │   └── page.tsx
-│   │   │       └── ayarlar/
-│   │   │           ├── page.tsx
-│   │   │           └── erisim/
-│   │   │               └── page.tsx
+│   │   ├── admin/                   # Admin panel
+│   │   │   ├── giris/               # Login
+│   │   │   └── (authenticated)/     # Protected routes
+│   │   │       ├── duyurular/       # Manage announcements
+│   │   │       ├── etkinlikler/     # Manage events
+│   │   │       ├── galeri/          # Manage gallery
+│   │   │       ├── ekip/            # Manage team
+│   │   │       ├── sponsorlar/      # Manage sponsors
+│   │   │       ├── anasayfa/        # Homepage settings
+│   │   │       ├── icerikler/       # Page contents
+│   │   │       ├── sss/             # FAQ management
+│   │   │       └── ayarlar/         # Site settings
 │   │   │
-│   │   └── api/                     # API Routes
-│   │       └── turnstile/
-│   │           └── route.ts         # CAPTCHA verification
+│   │   └── api/                     # API routes
+│   │       └── turnstile/           # CAPTCHA verification
 │   │
-│   ├── components/                  # React Components
+│   ├── components/                  # React components
 │   │   ├── ui/                      # Base UI components
-│   │   │   ├── Button.tsx
-│   │   │   ├── Card.tsx
-│   │   │   ├── Input.tsx
-│   │   │   ├── Badge.tsx
-│   │   │   ├── Modal.tsx
-│   │   │   ├── Pagination.tsx
-│   │   │   └── Skeleton.tsx         # Loading states
-│   │   │
 │   │   ├── layout/                  # Layout components
-│   │   │   ├── Header.tsx           # Navigation header
-│   │   │   ├── Footer.tsx           # Site footer
-│   │   │   └── MobileMenu.tsx       # Mobile navigation
-│   │   │
 │   │   ├── home/                    # Homepage sections
-│   │   │   ├── HeroSlider.tsx       # Hero carousel
-│   │   │   ├── SponsorsCarousel.tsx # Sponsors section
-│   │   │   ├── EventPopup.tsx       # Event popup modal
-│   │   │   ├── EventPopupWrapper.tsx
-│   │   │   └── QuickLinks.tsx
-│   │   │
 │   │   ├── admin/                   # Admin components
-│   │   │   ├── AdminSidebar.tsx     # Admin navigation
-│   │   │   └── MarkdownEditor.tsx   # WYSIWYG editor
-│   │   │
 │   │   ├── shared/                  # Shared components
-│   │   │   ├── MarkdownRenderer.tsx
-│   │   │   └── LanguageSwitcher.tsx
-│   │   │
-│   │   ├── contact/
-│   │   │   └── ContactForm.tsx
-│   │   │
 │   │   └── motion/                  # Animation components
-│   │       └── FadeIn.tsx           # Scroll animations
 │   │
-│   ├── lib/                         # Utility functions
-│   │   ├── utils.ts                 # cn() and helpers
-│   │   ├── error-messages.ts        # Error handling
+│   ├── lib/                         # Utilities
+│   │   ├── utils.ts                 # Helper functions
 │   │   ├── rate-limit.ts            # Rate limiting
-│   │   ├── page-access.ts           # Page access control
-│   │   └── supabase/
+│   │   ├── page-access.ts           # Access control
+│   │   └── supabase/                # Supabase clients
 │   │       ├── client.ts            # Browser client
 │   │       └── server.ts            # Server client
 │   │
-│   ├── context/                     # React Contexts
+│   ├── context/                     # React contexts
 │   │   └── language-context.tsx     # Language provider
 │   │
 │   ├── types/                       # TypeScript types
-│   │   └── index.ts                 # All type definitions
+│   │   └── index.ts
 │   │
 │   └── config/                      # Configuration
-│       └── translations.ts          # Translation constants
+│       └── translations.ts          # Translations
 │
 ├── public/                          # Static assets
 │   ├── images/
-│   │   └── logo.png
 │   └── ...
 │
-├── src/proxy.ts                     # Proxy server (custom)
 ├── supabase_schema.sql              # Database schema
 ├── next.config.ts                   # Next.js config
 ├── tailwind.config.ts               # Tailwind config
 └── package.json
 ```
 
+### Klasör Açıklamaları
+
+| Klasör | Açıklama |
+|--------|----------|
+| `app/(public)/` | Herkese açık sayfalar (anasayfa, duyurular, etkinlikler vb.) |
+| `app/admin/` | Admin paneli sayfaları ve kimlik doğrulama |
+| `app/api/` | API route'ları (CAPTCHA doğrulama vb.) |
+| `components/ui/` | Temel UI bileşenleri (Button, Card, Input vb.) |
+| `components/layout/` | Layout bileşenleri (Header, Footer, MobileMenu) |
+| `lib/supabase/` | Supabase client yapılandırması |
+| `context/` | React Context API sağlayıcıları |
+| `types/` | TypeScript tip tanımlamaları |
+
 ---
 
-## Veritabanı Şeması
+## 🗄️ Veritabanı Şeması
 
-### Supabase PostgreSQL Tabloları
+### Tablolar
 
 #### 1. announcements (Duyurular)
 ```typescript
 {
-  id: UUID
-  title_tr: string           // Türkçe başlık
-  title_en: string | null    // İngilizce başlık
-  slug: string               // URL-friendly identifier
-  content_tr: string         // Markdown içerik
-  content_en: string | null
-  excerpt_tr: string | null  // Özet
-  excerpt_en: string | null
-  category: string | null
-  image_url: string | null
-  is_published: boolean
-  published_at: Date | null
-  created_at: Date
-  updated_at: Date
-  author_id: UUID | null     // auth.users referansı
+  id: UUID (PK)
+  title_tr: string              // Türkçe başlık
+  title_en: string | null       // İngilizce başlık
+  slug: string (unique)         // URL-friendly identifier
+  content_tr: string            // Markdown içerik (TR)
+  content_en: string | null     // Markdown içerik (EN)
+  excerpt_tr: string | null     // Özet (TR)
+  excerpt_en: string | null     // Özet (EN)
+  category: string | null       // Kategori
+  image_url: string | null      // Kapak görseli
+  is_published: boolean         // Yayın durumu
+  published_at: timestamp | null // Yayın tarihi
+  created_at: timestamp
+  updated_at: timestamp
+  author_id: UUID | null (FK)   // auth.users referansı
 }
 ```
 
 #### 2. events (Etkinlikler)
 ```typescript
 {
-  id: UUID
+  id: UUID (PK)
   title_tr: string
   title_en: string | null
-  slug: string
+  slug: string (unique)
   description_tr: string
   description_en: string | null
-  location: string | null
-  event_date: Date           // Etkinlik tarihi
-  event_end_date: Date | null
+  location: string | null       // Mekan
+  event_date: timestamp         // Etkinlik tarihi
+  event_end_date: timestamp | null // Bitiş tarihi
   image_url: string | null
-  registration_link: string | null
+  registration_link: string | null // Kayıt linki
   is_published: boolean
-  is_popup: boolean          // Anasayfada popup göster
-  created_at: Date
-  updated_at: Date
-  author_id: UUID | null
+  is_popup: boolean             // Anasayfada popup göster
+  created_at: timestamp
+  updated_at: timestamp
+  author_id: UUID | null (FK)
 }
 ```
 
 #### 3. albums (Galeri Albümleri)
 ```typescript
 {
-  id: UUID
+  id: UUID (PK)
   title_tr: string
   title_en: string | null
-  slug: string
+  slug: string (unique)
   description_tr: string | null
   description_en: string | null
-  cover_image_url: string | null
-  created_at: Date
+  cover_image_url: string | null // Albüm kapağı
+  created_at: timestamp
 }
 ```
 
 #### 4. photos (Fotoğraflar)
 ```typescript
 {
-  id: UUID
-  album_id: UUID             // albums.id (FK)
-  url: string
-  caption_tr: string | null
-  caption_en: string | null
-  sort_order: number
-  created_at: Date
+  id: UUID (PK)
+  album_id: UUID (FK)           // albums.id
+  url: string                   // Fotoğraf URL'i
+  caption_tr: string | null     // Açıklama (TR)
+  caption_en: string | null     // Açıklama (EN)
+  sort_order: number            // Sıralama
+  created_at: timestamp
 }
 ```
 
 #### 5. team_members (Yönetim Kurulu)
 ```typescript
 {
-  id: UUID
-  name: string
-  role_tr: string
-  role_en: string | null
-  image_url: string | null
-  social_linkedin: string | null
-  social_instagram: string | null
-  sort_order: number
-  created_at: Date
+  id: UUID (PK)
+  name: string                  // İsim
+  role_tr: string               // Pozisyon (TR)
+  role_en: string | null        // Pozisyon (EN)
+  image_url: string | null      // Fotoğraf
+  social_linkedin: string | null // LinkedIn
+  social_instagram: string | null // Instagram
+  sort_order: number            // Sıralama
+  created_at: timestamp
 }
 ```
 
-#### 6. sponsors (Sponsorlar & İş Birlikleri)
+#### 6. sponsors (Sponsorlar)
 ```typescript
 {
-  id: UUID
-  name: string
-  logo_url: string
-  website_url: string | null
-  order_index: number
-  is_active: boolean
-  created_at: Date
-  updated_at: Date
+  id: UUID (PK)
+  name: string                  // Sponsor adı
+  logo_url: string              // Logo URL
+  website_url: string | null    // Web sitesi
+  order_index: number           // Sıralama
+  is_active: boolean            // Aktif/Pasif
+  created_at: timestamp
+  updated_at: timestamp
 }
 ```
 
 #### 7. site_settings (Site Ayarları)
 ```typescript
 {
-  key: string               // 'stats', 'social_links', 'contact_info', etc.
-  value: JSONB              // Key-value store
-  updated_at: Date
+  key: string (PK)              // 'stats', 'social_links', 'contact_info', etc.
+  value: jsonb                  // JSON veri
+  updated_at: timestamp
 }
 ```
 
 #### 8. hero_slides (Anasayfa Slider)
 ```typescript
 {
-  id: UUID
+  id: UUID (PK)
   title_tr: string
   title_en: string | null
   subtitle_tr: string | null
   subtitle_en: string | null
-  image_url: string
-  cta_text_tr: string | null
-  cta_text_en: string | null
-  cta_link: string | null
-  order_index: number
-  is_active: boolean
+  image_url: string             // Arka plan görseli
+  cta_text_tr: string | null    // Buton metni (TR)
+  cta_text_en: string | null    // Buton metni (EN)
+  cta_link: string | null       // Buton linki
+  order_index: number           // Sıralama
+  is_active: boolean            // Aktif/Pasif
 }
 ```
 
 #### 9. quick_links (Hızlı Erişim Linkleri)
 ```typescript
 {
-  id: UUID
+  id: UUID (PK)
   title_tr: string
   title_en: string | null
-  icon: 'announcements' | 'events' | 'gallery' | etc.
-  link: string
+  icon: string                  // 'announcements', 'events', 'gallery', etc.
+  link: string                  // URL
   order_index: number
   is_active: boolean
 }
@@ -429,11 +387,11 @@ gkau/
 #### 10. page_contents (Dinamik Sayfa İçerikleri)
 ```typescript
 {
-  id: UUID
-  page_slug: string         // 'hakkimizda', 'iletisim', etc.
+  id: UUID (PK)
+  page_slug: string (unique)    // 'hakkimizda', 'iletisim', etc.
   title_tr: string
   title_en: string | null
-  content_tr: string
+  content_tr: string            // Markdown içerik
   content_en: string | null
   is_published: boolean
 }
@@ -442,7 +400,7 @@ gkau/
 #### 11. faqs (Sıkça Sorulan Sorular)
 ```typescript
 {
-  id: UUID
+  id: UUID (PK)
   question_tr: string
   question_en: string | null
   answer_tr: string
@@ -452,395 +410,293 @@ gkau/
 }
 ```
 
+#### 12. page_access_control (Sayfa Erişim Kontrolü)
+```typescript
+{
+  id: UUID (PK)
+  is_maintenance_mode: boolean  // Bakım modu durumu
+  updated_at: timestamp
+  updated_by: UUID | null (FK)
+}
+```
+
+#### 13. global_settings (Genel Ayarlar)
+```typescript
+{
+  id: UUID (PK)
+  site_title_tr: string
+  site_title_en: string | null
+  site_description_tr: string
+  site_description_en: string | null
+  contact_email: string
+  social_media: jsonb           // Sosyal medya linkleri
+  updated_at: timestamp
+}
+```
+
+#### 14. admin_users (Admin Kullanıcıları)
+```typescript
+{
+  id: UUID (PK)
+  email: string (unique)
+  full_name: string | null
+  role: string                  // 'admin', 'editor'
+  created_at: timestamp
+  last_login: timestamp | null
+}
+```
+
 ### RLS (Row Level Security) Politikaları
 
-Tüm tablolarda RLS aktiftir:
-- **Public**: Sadece yayınlanmış (`is_published = true`) içerikleri okuyabilir
-- **Admin**: Belirli UUID'ye sahip kullanıcı tam yetkilidir
-- **Auth**: Supabase Auth ile kullanıcı doğrulama
+Tüm tablolarda **RLS aktiftir**:
 
----
+| Rol | Yetkiler | Açıklama |
+|-----|----------|----------|
+| **Public** | SELECT (sadece `is_published = true`) | Herkese açık içerikleri okuyabilir |
+| **Authenticated** | SELECT, INSERT, UPDATE, DELETE | Admin kullanıcılar tam yetkili |
+| **Admin** | ALL | Belirli UUID'ye sahip kullanıcılar tam yetki |
 
-## Routing Sistemi
-
-### Route Yapısı
-
-```
-/                          → Anasayfa
-├── duyurular              → Duyuru listesi
-│   └── [slug]             → Duyuru detay
-├── etkinlikler            → Etkinlik listesi
-│   └── [slug]             → Etkinlik detay
-├── galeri                 → Galeri listesi
-│   └── [slug]             → Albüm detay
-├── hakkimizda             → Hakkımızda sayfası
-├── iletisim               → İletişim sayfası
-├── sss                    → Sıkça sorulan sorular
-├── admin                  → Admin paneli
-│   ├── giris              → Login sayfası
-│   └── (authenticated)    → Korumalı rotalar
-│       ├── duyurular      → Duyuru yönetimi
-│       ├── etkinlikler    → Etkinlik yönetimi
-│       ├── galeri         → Galeri yönetimi
-│       ├── ekip           → Ekip yönetimi
-│       ├── sponsorlar     → Sponsor yönetimi
-│       ├── anasayfa       → Anasayfa ayarları
-│       ├── icerikler      → Sayfa içerikleri
-│       ├── sss            → FAQ yönetimi
-│       └── ayarlar        → Site ayarları
-└── api                    → API endpoint'leri
-    └── turnstile          → CAPTCHA doğrulama
-```
-
-### Dynamic Routes
-
-**[slug]** - URL-friendly identifier:
-- `/duyurular/yeni-donem-basliyor`
-- `/etkinlikler/kalite-calistayi-2024`
-- `/galeri/mezuniyet-toreni-2024`
-
-Slug oluşturma: `title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')`
-
----
-
-## Component Mimarisi
-
-### Server Components (Varsayılan)
-
-Veri çeken ve statik içerik render eden componentler:
-
-```tsx
-// page.tsx - Server Component
-import { createClient } from '@/lib/supabase/server';
-
-export default async function Page() {
-  const supabase = await createClient();
-  const { data } = await supabase.from('announcements').select('*');
-  
-  return <AnnouncementList data={data} />;
-}
-```
-
-### Client Components
-
-Interaktif componentler:
-
-```tsx
-// EventPopup.tsx - Client Component
-'use client';
-
-import { useState, useEffect } from 'react';
-
-export function EventPopup() {
-  const [isOpen, setIsOpen] = useState(false);
-  
-  useEffect(() => {
-    // Client-side logic
-  }, []);
-  
-  return <div>...</div>;
-}
-```
-
-### Component Kategorileri
-
-| Kategori | Açıklama | Örnek |
-|----------|----------|-------|
-| `ui/` | Temel UI elementleri | Button, Card, Input |
-| `layout/` | Layout componentleri | Header, Footer |
-| `home/` | Anasayfa sectionları | HeroSlider, SponsorsCarousel |
-| `admin/` | Admin panel componentleri | AdminSidebar, MarkdownEditor |
-| `shared/` | Paylaşılan componentler | MarkdownRenderer |
-| `motion/` | Animasyon componentleri | FadeIn |
-
----
-
-## State Management
-
-### React Context API
-
-Dil yönetimi için Context kullanılır:
-
-```tsx
-// context/language-context.tsx
-export const LanguageContext = createContext<LanguageContextType>({
-  lang: 'tr',
-  setLang: () => {},
-});
-
-export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState('tr');
-  
-  return (
-    <LanguageContext.Provider value={{ lang, setLang }}>
-      {children}
-    </LanguageContext.Provider>
-  );
-}
-```
-
-### Local State
-
-Component-level state için `useState`:
-
-```tsx
-const [isLoading, setIsLoading] = useState(false);
-const [data, setData] = useState([]);
-```
-
-### Server State
-
-Supabase'den gelen veri Server Component'lerde çekilir ve props olarak aktarılır.
-
----
-
-## Kimlik Doğrulama
-
-### Supabase Auth
-
-Admin paneli için Supabase Authentication kullanılır:
-
-```tsx
-// Admin layout'ta auth kontrolü
-import { createClient } from '@/lib/supabase/server';
-import { redirect } from 'next/navigation';
-
-export default async function AdminLayout({ children }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  
-  if (!user) {
-    redirect('/admin/giris');
-  }
-  
-  return children;
-}
-```
-
-### RLS ile Yetkilendirme
-
-Veritabanı seviyesinde güvenlik:
-
+**Örnek Politika:**
 ```sql
-CREATE POLICY "Admin: full access" ON table_name
+CREATE POLICY "Public: read published" ON announcements
+  FOR SELECT
+  USING (is_published = true);
+
+CREATE POLICY "Admin: full access" ON announcements
   FOR ALL
   USING (auth.uid() = 'ADMIN_UUID'::uuid);
 ```
 
 ---
 
-## Uluslararasılaştırma
-
-### Dil Yapısı
-
-- **TR** (Türkçe) - Varsayılan
-- **EN** (English) - İkincil dil
-
-### Çeviri Sistemi
-
-```tsx
-// Her sayfa kendi translation objesini tanımlar
-const translations = {
-  tr: { title: 'Hakkımızda', ... },
-  en: { title: 'About Us', ... }
-};
-
-// URL'den dil parametresi alınır
-const lang = searchParams.lang === 'en' ? 'en' : 'tr';
-const t = translations[lang];
-```
-
-### URL Dil Yönetimi
-
-- `/page` → Türkçe (varsayılan)
-- `/page?lang=en` → İngilizce
-
----
-
-## Styling Sistemi
-
-### Tailwind CSS v4
-
-```css
-/* globals.css - Tailwind v4 ile CSS-based config */
-@theme {
-  --color-primary: #1B2A4A;
-  --color-accent: #E31837;
-  --color-gold: #C9A227;
-  --color-surface: #FFFFFF;
-  --color-bg: #F7F9FC;
-}
-```
-
-### CSS Variables
-
-```css
-:root {
-  --font-body: 'Inter', sans-serif;
-  --font-heading: 'Outfit', sans-serif;
-  --color-primary: #1B2A4A;
-  --color-accent: #E31837;
-}
-```
-
-### Utility Classes
-
-```tsx
-// Örnek kullanım
-<div className="container-altinbas py-16 bg-[#F7F9FC]">
-  <h1 className="font-heading font-bold text-3xl text-[#1B2A4A]">
-    Başlık
-  </h1>
-</div>
-```
-
-### Custom Classes
-
-`globals.css` içinde tanımlanmış:
-- `.container-altinbas` - Max-width container
-- `.btn-primary` - Primary button styles
-- `.card-hover` - Card hover effects
-
----
-
-## Kurulum ve Çalıştırma
-
-### Gereksinimler
-
-- Node.js 18+
-- npm veya yarn
-- Supabase hesabı
-
-### Adım Adım Kurulum
-
-```bash
-# 1. Repoyu klonlayın
-git clone https://github.com/kullaniciadi/gkau.git
-cd gkau
-
-# 2. Bağımlılıkları yükleyin
-npm install
-
-# 3. Ortam değişkenlerini oluşturun
-cp .env.example .env.local
-
-# 4. .env.local dosyasını düzenleyin
-# (Aşağıdaki Ortam Değişkenleri bölümüne bakın)
-
-# 5. Veritabanı şemasını Supabase'e yükleyin
-# supabase_schema.sql dosyasını SQL Editor'de çalıştırın
-
-# 6. Geliştirme sunucusunu başlatın
-npm run dev
-
-# 7. Tarayıcıda açın
-open http://localhost:3000
-```
-
-### Build
-
-```bash
-# Production build
-npm run build
-
-# Production sunucu
-npm start
-```
-
----
-
-## Ortam Değişkenleri
+## 🔧 Ortam Değişkenleri
 
 `.env.local` dosyası oluşturun:
 
+### Zorunlu Değişkenler
+
+| Değişken | Açıklama | Örnek Değer |
+|----------|----------|-------------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase proje URL | `https://your-project.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key | `eyJhbGciOiJIUzI1NiIs...` |
+| `NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY` | CAPTCHA site key | `0x4AAAA...` |
+| `CLOUDFLARE_TURNSTILE_SECRET_KEY` | CAPTCHA secret | `0x4AAAA...` |
+
+### Opsiyonel Değişkenler
+
+| Değişken | Açıklama | Varsayılan |
+|----------|----------|------------|
+| `NEXT_PUBLIC_SITE_URL` | Site URL | `http://localhost:3000` |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis URL | - |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis token | - |
+| `ADMIN_UUID` | Admin kullanıcı UUID | - |
+
+### Örnek `.env.local` Dosyası
+
 ```env
 # Supabase
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
+NEXT_PUBLIC_SUPABASE_URL=https://abcdefgh12345678.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 # Cloudflare Turnstile (CAPTCHA)
-NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY=0x4AAAA...
-CLOUDFLARE_TURNSTILE_SECRET_KEY=0x4AAAA...
+NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY=0x4AAAAAA...
+CLOUDFLARE_TURNSTILE_SECRET_KEY=0x4AAAAAA...
 
-# Site URL (Production için)
-NEXT_PUBLIC_SITE_URL=https://yourdomain.com
+# Site URL
+NEXT_PUBLIC_SITE_URL=https://gkau.altinbas.edu.tr
+
+# Upstash Redis (Rate Limiting)
+UPSTASH_REDIS_REST_URL=https://your-redis.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your-token-here
 ```
-
-### Değişken Açıklamaları
-
-| Değişken | Açıklama | Gerekli | Nerede Kullanılır |
-|----------|----------|---------|-------------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase proje URL | ✅ | Database bağlantısı |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key | ✅ | Auth ve DB queries |
-| `NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY` | CAPTCHA site key | ✅ | Admin login form |
-| `CLOUDFLARE_TURNSTILE_SECRET_KEY` | CAPTCHA secret | ✅ | API doğrulama |
-| `NEXT_PUBLIC_SITE_URL` | Site URL | ❌ | Sitemap, OG tags |
 
 ---
 
-## Güvenlik
+## 🚀 Kurulum
 
-### Güvenlik Başlıkları (next.config.ts)
+### Gereksinimler
+
+- **Node.js**: 18.x veya üzeri
+- **npm**: 9.x veya üzeri (veya yarn/pnpm)
+- **Supabase hesabı**: [supabase.com](https://supabase.com)
+
+### Adım Adım Kurulum
+
+#### 1. Repoyu Klonlayın
+```bash
+git clone https://github.com/kullaniciadi/gkau.git
+cd gkau
+```
+
+#### 2. Bağımlılıkları Yükleyin
+```bash
+npm install
+# veya
+yarn install
+# veya
+pnpm install
+```
+
+#### 3. Ortam Değişkenlerini Yapılandırın
+```bash
+cp .env.example .env.local
+```
+
+`.env.local` dosyasını düzenleyin ve kendi değerlerinizi girin:
+- Supabase URL ve anon key
+- Cloudflare Turnstile anahtarları
+- Site URL
+
+#### 4. Veritabanı Şemasını Yükleyin
+
+1. [Supabase Dashboard](https://app.supabase.com)'a gidin
+2. SQL Editor'ü açın
+3. `supabase_schema.sql` dosyasının içeriğini kopyalayıp çalıştırın
+4. RLS politikalarının oluştuğundan emin olun
+
+#### 5. Admin Kullanıcısı Oluşturun
+
+```sql
+-- Supabase SQL Editor'de çalıştırın
+INSERT INTO admin_users (id, email, full_name, role)
+VALUES (
+  gen_random_uuid(),
+  'admin@altinbas.edu.tr',
+  'Admin User',
+  'admin'
+);
+```
+
+#### 6. Geliştirme Sunucusunu Başlatın
+```bash
+npm run dev
+```
+
+Tarayıcıda [http://localhost:3000](http://localhost:3000) adresini açın.
+
+---
+
+## 📝 Kullanılabilir Komutlar
+
+```bash
+# Geliştirme sunucusu başlat (port 3000)
+npm run dev
+
+# Production build oluştur
+npm run build
+
+# Production sunucusu başlat
+npm start
+
+# Kod lint kontrolü
+npm run lint
+
+# TypeScript tip kontrolü
+npx tsc --noEmit
+```
+
+---
+
+## 🔐 Admin Paneli
+
+### Giriş URL
+```
+http://localhost:3000/admin/giris
+```
+
+### Admin Paneli Özellikleri
+
+| Bölüm | Açıklama |
+|-------|----------|
+| **Dashboard** | Genel istatistikler ve hızlı erişim |
+| **Duyurular** | Duyuru ekleme, düzenleme, silme |
+| **Etkinlikler** | Etkinlik yönetimi ve popup ayarları |
+| **Galeri** | Albüm ve fotoğraf yönetimi |
+| **Ekip** | Yönetim kurulu üyeleri yönetimi |
+| **Sponsorlar** | Sponsor ve iş birlikleri yönetimi |
+| **Anasayfa** | Hero slider ve hızlı erişim linkleri |
+| **İçerikler** | Dinamik sayfa içerikleri (Hakkımızda, İletişim vb.) |
+| **SSS** | Sıkça sorulan sorular yönetimi |
+| **Ayarlar** | Site ayarları ve bakım modu |
+
+### Markdown Editör
+Admin panelinde içerikler için zengin metin editörü kullanılır:
+- **Bold**, *italic*, ~~strikethrough~~ desteği
+- Başlık (H1-H6) desteği
+- Liste (ordered/unordered)
+- Link ve görsel ekleme
+- Blok alıntılar
+- Kod blokları
+
+---
+
+## 🛡️ Güvenlik
+
+### CSP (Content Security Policy)
 
 ```typescript
 const securityHeaders = [
-  { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Content-Security-Policy',
-    value: "default-src 'self'; script-src 'self' ...",
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' blob: data: https:",
+      "font-src 'self'",
+      "connect-src 'self' https://*.supabase.co",
+    ].join('; '),
   },
 ];
 ```
 
-### CAPTCHA (Turnstile)
+### Rate Limiting
+
+Upstash Redis ile rate limiting:
+- **Login**: 5 deneme / 15 dakika
+- **API**: 100 istek / dakika
+- **Genel**: 1000 istek / 10 dakika
+
+### Row Level Security (RLS)
+
+Tüm tablolarda aktif:
+- ✅ Public: Sadece yayınlanmış içerik
+- ✅ Admin: UUID bazlı yetkilendirme
+- ✅ Auth: Supabase Auth ile doğrulama
+
+### CAPTCHA (Cloudflare Turnstile)
 
 Admin girişinde bot koruması:
 - Client: Turnstile widget
 - Server: `/api/turnstile` endpoint ile doğrulama
-
-### RLS (Row Level Security)
-
-Her tabloda aktif:
-- Public: Sadece yayınlanmış içerik
-- Admin: UUID bazlı yetkilendirme
-
-### XSS Koruması
-
-- Markdown içerik `rehype-sanitize` ile temizlenir
-- Input validasyonu (Zod)
-- CSP headers
+- Kullanıcı doğrulaması gerektirir
 
 ---
 
-## Deployment
+## 🔍 SEO ve Performans
 
-### Vercel (Önerilen)
+### Meta Tag'ler
 
-```bash
-# Vercel CLI ile
-npm i -g vercel
-vercel
-
-# GitHub entegrasyonu ile otomatik deploy
+Her sayfa dinamik meta tag'ler içerir:
+```tsx
+export const metadata: Metadata = {
+  title: 'Duyurular | Genç Kalite Kulübü',
+  description: 'Altınbaş Üniversitesi Genç Kalite Kulübü duyuruları',
+  openGraph: {
+    title: 'Duyurular',
+    description: 'Kulübümüzün son duyuruları',
+    images: ['/og-image.jpg'],
+  },
+};
 ```
 
-### Ortam Değişkenleri (Vercel Dashboard)
+### Sitemap
 
-Vercel Dashboard > Project Settings > Environment Variables:
-- Tüm `NEXT_PUBLIC_*` değişkenlerini ekle
-- `CLOUDFLARE_TURNSTILE_SECRET_KEY` (Secret)
-
-### Build Settings
-
-```json
-{
-  "framework": "nextjs",
-  "buildCommand": "next build",
-  "outputDirectory": ".next"
-}
-```
+Otomatik oluşturulan `sitemap.ts`:
+- Statik sayfalar
+- Dinamik duyurular
+- Dinamik etkinlikler
+- Dinamik galeri albümleri
 
 ### ISR (Incremental Static Regeneration)
 
@@ -849,123 +705,44 @@ Vercel Dashboard > Project Settings > Environment Variables:
 export const revalidate = 300; // 5 dakikada bir yeniden oluştur
 ```
 
----
+### Image Optimization
 
-## API Referansı
+Next.js Image component kullanımı:
+- Otomatik format dönüşümü (WebP, AVIF)
+- Responsive görüntüler
+- Lazy loading
+- Placeholder blur
 
-### Supabase Client
+### Core Web Vitals
 
-**Server Component:**
-```tsx
-import { createClient } from '@/lib/supabase/server';
-const supabase = await createClient();
-```
-
-**Client Component:**
-```tsx
-import { createClient } from '@/lib/supabase/client';
-const supabase = createClient();
-```
-
-### Örnek Queries
-
-```typescript
-// Tüm duyurular
-const { data } = await supabase
-  .from('announcements')
-  .select('*')
-  .eq('is_published', true)
-  .order('published_at', { ascending: false });
-
-// Tek duyuru
-const { data } = await supabase
-  .from('announcements')
-  .select('*')
-  .eq('slug', params.slug)
-  .single();
-
-// Insert
-const { data, error } = await supabase
-  .from('announcements')
-  .insert({ title_tr: 'Başlık', ... });
-
-// Update
-const { error } = await supabase
-  .from('announcements')
-  .update({ title_tr: 'Yeni Başlık' })
-  .eq('id', id);
-
-// Delete
-const { error } = await supabase
-  .from('announcements')
-  .delete()
-  .eq('id', id);
-```
+- **LCP** (Largest Contentful Paint): < 2.5s
+- **FID** (First Input Delay): < 100ms
+- **CLS** (Cumulative Layout Shift): < 0.1
 
 ---
 
-## Troubleshooting
+## 👥 Katılımcılar
 
-### Sık Karşılaşılan Hatalar
+Bu proje **Altınbaş Üniversitesi Genç Kalite Kulübü** tarafından geliştirilmiştir.
 
-**1. "Module not found" hatası:**
-```bash
-rm -rf node_modules package-lock.json
-npm install
-```
-
-**2. Supabase bağlantı hatası:**
-- `.env.local` dosyasını kontrol edin
-- Supabase URL ve key doğruluğunu kontrol edin
-
-**3. Build hatası:**
-```bash
-npm run lint
-# Hataları düzeltin
-npm run build
-```
-
-**4. TypeScript hataları:**
-```bash
-npx tsc --noEmit
-# Hataları kontrol edin
-```
+| Rol | İsim | İletişim |
+|-----|------|----------|
+| **Proje Sahibi** | Batuhan Dede | batuhdede@gmail.com |
+| **Üniversite** | Altınbaş Üniversitesi | [altinbas.edu.tr](https://altinbas.edu.tr) |
 
 ---
 
-## Katkıda Bulunma
-
-1. Fork yapın
-2. Feature branch oluşturun: `git checkout -b feature/amazing-feature`
-3. Değişiklikleri commit edin: `git commit -m 'feat: Add amazing feature'`
-4. Branch'e push yapın: `git push origin feature/amazing-feature`
-5. Pull Request açın
-
-### Commit Formatı
-
-- `feat:` Yeni özellik
-- `fix:` Hata düzeltmesi
-- `docs:` Dokümantasyon
-- `style:` Kod formatı
-- `refactor:` Refactoring
-- `perf:` Performans
-- `test:` Testler
-- `chore:` Bakım
-
----
-
-## Lisans
+## 📄 Lisans
 
 MIT License - [LICENSE](./LICENSE) dosyasına bakınız
 
 ---
 
-## İletişim
-
-- **Proje Sahibi:** Batuhan Dede
-- **E-posta:** batuhdede@gmail.com
-- **Üniversite:** Altınbaş Üniversitesi
+<p align="center">
+  Made with ❤️ by <strong>Altınbaş Genç Kalite Kulübü</strong>
+</p>
 
 <p align="center">
-  Made with ❤️ by Altınbaş Genç Kalite Kulübü
+  <a href="https://altinbas.edu.tr">Altınbaş Üniversitesi</a> • 
+  <a href="mailto:genckalitekulubu@altinbas.edu.tr">İletişim</a>
 </p>
