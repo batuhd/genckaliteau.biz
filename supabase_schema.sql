@@ -228,7 +228,83 @@ INSERT INTO site_settings (key, value) VALUES
 ON CONFLICT (key) DO NOTHING;
 
 -- ═══════════════════════════════════════════
--- 7. SPONSORLAR & İŞ BİRLİKLERİ (sponsors)
+-- 7. SAYFA İÇERİKLERİ (page_contents)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS page_contents (
+  id                   UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  page_slug            TEXT        UNIQUE NOT NULL CHECK (page_slug ~ '^[a-z0-9\-]+$'),
+  title_tr             TEXT        NOT NULL CHECK (char_length(title_tr) BETWEEN 1 AND 200),
+  title_en             TEXT                 CHECK (title_en IS NULL OR char_length(title_en) BETWEEN 1 AND 200),
+  content_tr           TEXT                 CHECK (content_tr IS NULL OR char_length(content_tr) <= 50000),
+  content_en           TEXT                 CHECK (content_en IS NULL OR char_length(content_en) <= 50000),
+  meta_description_tr  TEXT                 CHECK (meta_description_tr IS NULL OR char_length(meta_description_tr) <= 500),
+  meta_description_en  TEXT                 CHECK (meta_description_en IS NULL OR char_length(meta_description_en) <= 500),
+  is_published         BOOLEAN     NOT NULL DEFAULT true,
+  created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_page_contents_updated_at
+  BEFORE UPDATE ON page_contents
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- RLS Politikaları - Page Contents
+ALTER TABLE page_contents ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read published page contents"
+  ON page_contents FOR SELECT
+  USING (is_published = true);
+
+CREATE POLICY "Admin: full access to page contents"
+  ON page_contents FOR ALL
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
+
+-- Sayfa içerikleri başlangıç verileri
+INSERT INTO page_contents (page_slug, title_tr, title_en, content_tr, content_en, meta_description_tr, meta_description_en, is_published)
+VALUES 
+  ('hakkimizda', 'Hakkımızda', 'About Us', '', '', 'Altınbaş Genç Kalite Kulübü hakkında bilgi', 'About Altınbaş Young Quality Club', true),
+  ('iletisim', 'İletişim', 'Contact', '', '', 'Altınbaş Genç Kalite Kulübü iletişim bilgileri', 'Contact Altınbaş Young Quality Club', true),
+  ('footer', 'Footer', 'Footer', '', '', 'Sayfa alt bilgisi', 'Footer content', true),
+  ('gizlilik-politikasi', 'Gizlilik Politikası', 'Privacy Policy', '', '', 'Altınbaş Genç Kalite Kulübü gizlilik politikası', 'Privacy policy of Altınbaş Young Quality Club', true),
+  ('kullanim-kosullari', 'Kullanım Koşulları', 'Terms of Use', '', '', 'Altınbaş Genç Kalite Kulübü kullanım koşulları', 'Terms of use for Altınbaş Young Quality Club', true)
+ON CONFLICT (page_slug) DO NOTHING;
+
+-- ═══════════════════════════════════════════
+-- 8. FOOTER LİNKLERİ (footer_links)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS footer_links (
+  id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  section     TEXT        NOT NULL CHECK (section IN ('pages', 'legal', 'social')),
+  title_tr    TEXT        NOT NULL CHECK (char_length(title_tr) BETWEEN 1 AND 100),
+  title_en    TEXT                 CHECK (title_en IS NULL OR char_length(title_en) BETWEEN 1 AND 100),
+  url         TEXT        NOT NULL,
+  order_index INT         NOT NULL DEFAULT 0 CHECK (order_index >= 0),
+  is_active   BOOLEAN     NOT NULL DEFAULT true,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- RLS Politikaları - Footer Links
+ALTER TABLE footer_links ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read active footer links"
+  ON footer_links FOR SELECT
+  USING (is_active = true);
+
+CREATE POLICY "Admin: full access to footer links"
+  ON footer_links FOR ALL
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
+
+-- Footer linkleri başlangıç verileri
+INSERT INTO footer_links (section, title_tr, title_en, url, order_index, is_active)
+VALUES 
+  ('legal', 'Gizlilik Politikası', 'Privacy Policy', '/gizlilik-politikasi', 1, true),
+  ('legal', 'Kullanım Koşulları', 'Terms of Use', '/kullanim-kosullari', 2, true)
+ON CONFLICT DO NOTHING;
+
+-- ═══════════════════════════════════════════
+-- 9. SPONSORLAR & İŞ BİRLİKLERİ (sponsors)
 -- ═══════════════════════════════════════════
 CREATE TABLE IF NOT EXISTS sponsors (
   id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),

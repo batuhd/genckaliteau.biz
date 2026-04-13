@@ -44,6 +44,16 @@ const pageConfigs: Record<
     title_en: "Footer",
     description: "Sayfa alt bilgisi",
   },
+  "gizlilik-politikasi": {
+    title_tr: "Gizlilik Politikası",
+    title_en: "Privacy Policy",
+    description: "Gizlilik politikası sayfası içeriği",
+  },
+  "kullanim-kosullari": {
+    title_tr: "Kullanım Koşulları",
+    title_en: "Terms of Use",
+    description: "Kullanım koşulları sayfası içeriği",
+  },
 };
 
 export default function PageContentEdit({

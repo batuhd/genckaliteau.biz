@@ -25,6 +25,7 @@ import {
   Link2,
   PanelBottom,
   HelpCircle,
+  Scale,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -79,11 +80,6 @@ const menuGroups: MenuGroup[] = [
         href: "/admin/ekip",
         icon: Users,
       },
-      {
-        label: "SSS",
-        href: "/admin/sss",
-        icon: HelpCircle,
-      },
     ],
   },
   {
@@ -118,6 +114,26 @@ const menuGroups: MenuGroup[] = [
         label: "İletişim",
         href: "/admin/icerikler/iletisim",
         icon: FileText,
+      },
+      {
+        label: "SSS",
+        href: "/admin/sss",
+        icon: HelpCircle,
+      },
+      {
+        label: "Yasal",
+        href: "/admin/icerikler/yasal",
+        icon: Scale,
+        submenu: [
+          {
+            label: "Gizlilik Politikası",
+            href: "/admin/icerikler/gizlilik-politikasi",
+          },
+          {
+            label: "Kullanım Koşulları",
+            href: "/admin/icerikler/kullanim-kosullari",
+          },
+        ],
       },
       {
         label: "Footer",

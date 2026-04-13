@@ -11,6 +11,13 @@ export const translations = {
       gallery: "Galeri",
       about: "Hakkımızda",
       contact: "İletişim",
+      privacy: "Gizlilik Politikası",
+      terms: "Kullanım Koşulları",
+    },
+    legal: {
+      privacy: "Gizlilik Politikası",
+      terms: "Kullanım Koşulları",
+      lastUpdated: "Son güncelleme",
     },
     hero: {
       title: "Altınbaş Genç Kalite Kulübü",
@@ -116,6 +123,13 @@ export const translations = {
       gallery: "Gallery",
       about: "About",
       contact: "Contact",
+      privacy: "Privacy Policy",
+      terms: "Terms of Use",
+    },
+    legal: {
+      privacy: "Privacy Policy",
+      terms: "Terms of Use",
+      lastUpdated: "Last updated",
     },
     hero: {
       title: "Altınbaş Young Quality Club",
