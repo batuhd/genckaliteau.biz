@@ -271,17 +271,92 @@ VALUES
 ON CONFLICT (page_slug) DO NOTHING;
 
 -- ═══════════════════════════════════════════
--- 8. FOOTER LİNKLERİ (footer_links)
+-- 8. FOOTER AYARLARI (footer_settings)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS footer_settings (
+  id                   UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  logo_url             TEXT,
+  description_tr       TEXT        CHECK (char_length(description_tr) <= 500),
+  description_en       TEXT        CHECK (char_length(description_en) <= 500),
+  copyright_text_tr    TEXT        CHECK (char_length(copyright_text_tr) <= 200),
+  copyright_text_en    TEXT        CHECK (char_length(copyright_text_en) <= 200),
+  show_social_links    BOOLEAN     NOT NULL DEFAULT true,
+  show_contact_info    BOOLEAN     NOT NULL DEFAULT true,
+  show_recent_news     BOOLEAN     NOT NULL DEFAULT true,
+  is_active            BOOLEAN     NOT NULL DEFAULT true,
+  created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_footer_settings_updated_at
+  BEFORE UPDATE ON footer_settings
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- RLS Politikaları - Footer Settings
+ALTER TABLE footer_settings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read active footer settings"
+  ON footer_settings FOR SELECT
+  USING (is_active = true);
+
+CREATE POLICY "Admin: full access to footer settings"
+  ON footer_settings FOR ALL
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
+
+-- Footer settings başlangıç verisi
+INSERT INTO footer_settings (description_tr, description_en, copyright_text_tr, copyright_text_en)
+VALUES 
+  ('Altınbaş Üniversitesi bünyesinde faaliyet gösteren Genç Kalite Kulübü, kalite bilinci ve liderlik gelişimine katkı sağlamayı amaçlar.', 
+   'The Young Quality Club, operating under Altınbaş University, aims to contribute to quality awareness and leadership development.',
+   '© 2026 Altınbaş Genç Kalite Kulübü. Tüm hakları saklıdır.',
+   '© 2026 Altınbaş Young Quality Club. All rights reserved.')
+ON CONFLICT DO NOTHING;
+
+-- ═══════════════════════════════════════════
+-- 9. SOSYAL MEDYA LİNKLERİ (social_links)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS social_links (
+  id                   UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  platform             TEXT        NOT NULL CHECK (platform IN ('instagram', 'tiktok', 'linkedin', 'facebook', 'youtube', 'twitter')),
+  url                  TEXT        NOT NULL CHECK (url ~ '^https?://'),
+  icon                 TEXT,
+  order_index          INT         NOT NULL DEFAULT 0 CHECK (order_index >= 0),
+  is_active            BOOLEAN     NOT NULL DEFAULT true,
+  show_on_contact_page BOOLEAN     NOT NULL DEFAULT true,
+  created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_social_links_updated_at
+  BEFORE UPDATE ON social_links
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- RLS Politikaları - Social Links
+ALTER TABLE social_links ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read active social links"
+  ON social_links FOR SELECT
+  USING (is_active = true);
+
+CREATE POLICY "Admin: full access to social links"
+  ON social_links FOR ALL
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
+
+-- ═══════════════════════════════════════════
+-- 10. FOOTER LİNKLERİ (footer_links)
 -- ═══════════════════════════════════════════
 CREATE TABLE IF NOT EXISTS footer_links (
-  id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-  section     TEXT        NOT NULL CHECK (section IN ('pages', 'legal', 'social')),
-  title_tr    TEXT        NOT NULL CHECK (char_length(title_tr) BETWEEN 1 AND 100),
-  title_en    TEXT                 CHECK (title_en IS NULL OR char_length(title_en) BETWEEN 1 AND 100),
-  url         TEXT        NOT NULL,
-  order_index INT         NOT NULL DEFAULT 0 CHECK (order_index >= 0),
-  is_active   BOOLEAN     NOT NULL DEFAULT true,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+  id                   UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  section              TEXT        NOT NULL CHECK (section IN ('pages', 'legal', 'social')),
+  title_tr             TEXT        NOT NULL CHECK (char_length(title_tr) BETWEEN 1 AND 100),
+  title_en             TEXT                 CHECK (title_en IS NULL OR char_length(title_en) BETWEEN 1 AND 100),
+  url                  TEXT        NOT NULL,
+  order_index          INT         NOT NULL DEFAULT 0 CHECK (order_index >= 0),
+  is_active            BOOLEAN     NOT NULL DEFAULT true,
+  show_on_contact_page BOOLEAN     NOT NULL DEFAULT true,
+  created_at           TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- RLS Politikaları - Footer Links

@@ -26,6 +26,7 @@ import {
   PanelBottom,
   HelpCircle,
   Scale,
+  Instagram,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -92,13 +93,18 @@ const menuGroups: MenuGroup[] = [
       },
       {
         label: "Sponsorlar",
-        href: "/admin/sponsorlar",
+        href: "/admin/anasayfa/sponsorlar",
         icon: Star,
       },
       {
         label: "Hızlı Linkler",
         href: "/admin/anasayfa/hizli-erisim",
         icon: Link2,
+      },
+      {
+        label: "Sosyal Medya",
+        href: "/admin/anasayfa/sosyal-medya",
+        icon: Instagram,
       },
     ],
   },

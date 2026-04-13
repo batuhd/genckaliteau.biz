@@ -2,7 +2,7 @@
 // Genç Kalite Kulübü — Merkezi TypeScript Tipleri
 // ═══════════════════════════════════════
 
-export type Language = 'tr' | 'en';
+export type Language = "tr" | "en";
 
 // ── Duyurular ──
 export interface Announcement {
@@ -99,7 +99,15 @@ export interface QuickLink {
   id: string;
   title_tr: string;
   title_en: string | null;
-  icon: 'announcements' | 'events' | 'gallery' | 'about' | 'contact' | 'team' | 'home' | 'faq';
+  icon:
+    | "announcements"
+    | "events"
+    | "gallery"
+    | "about"
+    | "contact"
+    | "team"
+    | "home"
+    | "faq";
   link: string;
   order_index: number;
   is_active: boolean;
@@ -140,11 +148,18 @@ export interface FooterSettings {
 // ── Sosyal Medya Linkleri ──
 export interface SocialLink {
   id: string;
-  platform: 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'twitter';
+  platform:
+    | "instagram"
+    | "tiktok"
+    | "linkedin"
+    | "facebook"
+    | "youtube"
+    | "twitter";
   url: string;
   icon: string;
   order_index: number;
   is_active: boolean;
+  show_on_contact_page?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -152,7 +167,7 @@ export interface SocialLink {
 // ── İletişim Bilgileri ──
 export interface ContactInfo {
   id: string;
-  type: 'email' | 'phone' | 'address' | 'whatsapp' | 'maps';
+  type: "email" | "phone" | "address" | "whatsapp" | "maps";
   value_tr: string;
   value_en: string | null;
   icon: string;
@@ -166,12 +181,13 @@ export interface ContactInfo {
 // ── Footer Linkleri ──
 export interface FooterLink {
   id: string;
-  section: 'quick_links' | 'legal' | 'social';
+  section: "quick_links" | "legal" | "social";
   title_tr: string;
   title_en: string | null;
   url: string;
   order_index: number;
   is_active: boolean;
+  show_on_contact_page?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -217,19 +233,50 @@ export interface Sponsor {
 // ═══════════════════════════════════════
 
 /** FAQ liste görünümü için */
-export type FAQListItem = Pick<FAQ, 'id' | 'question_tr' | 'question_en' | 'answer_tr' | 'answer_en' | 'sort_order'>;
+export type FAQListItem = Pick<
+  FAQ,
+  | "id"
+  | "question_tr"
+  | "question_en"
+  | "answer_tr"
+  | "answer_en"
+  | "sort_order"
+>;
 
 /** Footer ayarları sorgusu için */
-export type FooterSettingsQuery = Pick<FooterSettings, 'id' | 'logo_url' | 'description_tr' | 'description_en' | 'copyright_text_tr' | 'copyright_text_en' | 'show_social_links' | 'show_contact_info' | 'show_recent_news'>;
+export type FooterSettingsQuery = Pick<
+  FooterSettings,
+  | "id"
+  | "logo_url"
+  | "description_tr"
+  | "description_en"
+  | "copyright_text_tr"
+  | "copyright_text_en"
+  | "show_social_links"
+  | "show_contact_info"
+  | "show_recent_news"
+>;
 
 /** Sosyal link sorgusu için */
-export type SocialLinkQuery = Pick<SocialLink, 'id' | 'platform' | 'url' | 'icon' | 'order_index'>;
+export type SocialLinkQuery = Pick<
+  SocialLink,
+  "id" | "platform" | "url" | "icon" | "order_index"
+>;
 
 /** Footer link sorgusu için */
-export type FooterLinkQuery = Pick<FooterLink, 'id' | 'section' | 'title_tr' | 'title_en' | 'url' | 'order_index'>;
+export type FooterLinkQuery = Pick<
+  FooterLink,
+  "id" | "section" | "title_tr" | "title_en" | "url" | "order_index"
+>;
 
 /** İletişim bilgisi sorgusu için */
-export type ContactInfoQuery = Pick<ContactInfo, 'id' | 'type' | 'value_tr' | 'value_en' | 'icon' | 'is_primary'>;
+export type ContactInfoQuery = Pick<
+  ContactInfo,
+  "id" | "type" | "value_tr" | "value_en" | "icon" | "is_primary"
+>;
 
 /** Hızlı link sorgusu için */
-export type QuickLinkQuery = Pick<QuickLink, 'id' | 'title_tr' | 'title_en' | 'icon' | 'link' | 'order_index'>;
+export type QuickLinkQuery = Pick<
+  QuickLink,
+  "id" | "title_tr" | "title_en" | "icon" | "link" | "order_index"
+>;
