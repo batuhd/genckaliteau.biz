@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS albums (
   description_tr   TEXT                 CHECK (description_tr IS NULL OR char_length(description_tr) <= 1000),
   description_en   TEXT                 CHECK (description_en IS NULL OR char_length(description_en) <= 1000),
   cover_image_url  TEXT                 CHECK (cover_image_url IS NULL OR cover_image_url ~ '^https?://'),
+  sort_order       INT         NOT NULL DEFAULT 0 CHECK (sort_order >= 0),
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

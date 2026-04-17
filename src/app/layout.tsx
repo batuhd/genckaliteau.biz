@@ -1,50 +1,58 @@
-import type { Metadata } from 'next';
-import { Inter, Outfit } from 'next/font/google';
-import { Toaster } from 'sonner';
-import { Analytics } from '@vercel/analytics/next';
-import { LanguageProvider } from '@/context/language-context';
-import './globals.css';
+import type { Metadata } from "next";
+import { Inter, Outfit } from "next/font/google";
+import { Toaster } from "sonner";
+import { Analytics } from "@vercel/analytics/next";
+import { LanguageProvider } from "@/context/language-context";
+import "./globals.css";
 
 const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-body',
-  display: 'swap',
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-body",
+  display: "swap",
 });
 
 const outfit = Outfit({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-heading',
-  display: 'swap',
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-heading",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: 'Altınbaş Genç Kalite Kulübü',
-    template: '%s | Altınbaş Genç Kalite Kulübü',
+    default: "Altınbaş Genç Kalite Kulübü",
+    template: "%s | Altınbaş Genç Kalite Kulübü",
   },
   description:
-    'Altınbaş Üniversitesi Genç Kalite Kulübü — Kaliteyi birlikte inşa ediyoruz.',
+    "Altınbaş Üniversitesi Genç Kalite Kulübü — Kaliteyi birlikte inşa ediyoruz.",
   keywords: [
-    'Altınbaş',
-    'Genç Kalite',
-    'Kulüp',
-    'Üniversite',
-    'Kalite Yönetimi',
-    'Etkinlikler',
+    "Altınbaş",
+    "Genç Kalite",
+    "Kulüp",
+    "Üniversite",
+    "Kalite Yönetimi",
+    "Etkinlikler",
   ],
-  authors: [{ name: 'Altınbaş Genç Kalite Kulübü' }],
+  authors: [{ name: "Altınbaş Genç Kalite Kulübü" }],
   openGraph: {
-    type: 'website',
-    locale: 'tr_TR',
-    siteName: 'Altınbaş Genç Kalite Kulübü',
-    title: 'Altınbaş Genç Kalite Kulübü',
-    description: 'Kaliteyi birlikte inşa ediyoruz.',
+    type: "website",
+    locale: "tr_TR",
+    siteName: "Altınbaş Genç Kalite Kulübü",
+    title: "Altınbaş Genç Kalite Kulübü",
+    description: "Kaliteyi birlikte inşa ediyoruz.",
+  },
+  icons: {
+    icon: [
+      { url: "/images/logo.png", sizes: "32x32", type: "image/png" },
+      { url: "/images/logo.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/images/logo.png", sizes: "180x180", type: "image/png" }],
+    shortcut: ["/images/logo.png"],
   },
 };
 
 export const viewport = {
-  themeColor: '#1B2A4A',
-  colorScheme: 'light',
+  themeColor: "#1B2A4A",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -53,14 +61,31 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="tr" data-scroll-behavior="smooth" className={`${inter.variable} ${outfit.variable}`}>
+    <html
+      lang="tr"
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${outfit.variable}`}
+    >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://gvunfckclpknkcpaoekx.supabase.co" />
-        <link rel="dns-prefetch" href="https://gvunfckclpknkcpaoekx.supabase.co" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preconnect"
+          href="https://gvunfckclpknkcpaoekx.supabase.co"
+        />
+        <link
+          rel="dns-prefetch"
+          href="https://gvunfckclpknkcpaoekx.supabase.co"
+        />
       </head>
-      <body className="min-h-screen bg-bg text-text-primary font-body antialiased" suppressHydrationWarning>
+      <body
+        className="min-h-screen bg-bg text-text-primary font-body antialiased"
+        suppressHydrationWarning
+      >
         <LanguageProvider>
           {children}
           <Toaster
@@ -68,9 +93,9 @@ export default function RootLayout({
             toastOptions={{
               duration: 3000,
               style: {
-                background: '#1B2A4A',
-                color: '#FFFFFF',
-                border: 'none',
+                background: "#1B2A4A",
+                color: "#FFFFFF",
+                border: "none",
               },
             }}
           />

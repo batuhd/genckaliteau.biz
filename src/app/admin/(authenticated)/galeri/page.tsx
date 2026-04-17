@@ -16,6 +16,8 @@ import {
   Save,
   ExternalLink,
   Grid3X3,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import Link from "next/link";
 import { getFriendlyErrorMessage } from "@/lib/error-messages";
@@ -30,6 +32,7 @@ interface Album {
   description_en: string;
   cover_image_url: string;
   created_at: string;
+  sort_order: number;
   photo_count?: number;
 }
 
@@ -39,6 +42,7 @@ interface Photo {
   url: string;
   caption_tr: string;
   caption_en: string;
+  sort_order: number;
 }
 
 /**
@@ -66,9 +70,9 @@ export default function GaleriAdminPage() {
       const { data, error } = await supabase
         .from("albums")
         .select(
-          "id, title_tr, title_en, slug, description_tr, description_en, cover_image_url, created_at",
+          "id, title_tr, title_en, slug, description_tr, description_en, cover_image_url, created_at, sort_order",
         )
-        .order("created_at", { ascending: false });
+        .order("sort_order", { ascending: true });
 
       if (error) throw error;
 
@@ -97,9 +101,9 @@ export default function GaleriAdminPage() {
     try {
       const { data, error } = await supabase
         .from("photos")
-        .select("id, album_id, url, caption_tr, caption_en")
+        .select("id, album_id, url, caption_tr, caption_en, sort_order")
         .eq("album_id", albumId)
-        .order("created_at", { ascending: true });
+        .order("sort_order", { ascending: true });
 
       if (error) throw error;
       setPhotos(data || []);
@@ -220,6 +224,90 @@ export default function GaleriAdminPage() {
     }
   };
 
+  const handleReorderPhoto = async (
+    photoId: string,
+    direction: "up" | "down",
+  ) => {
+    const currentIndex = photos.findIndex((p) => p.id === photoId);
+    if (currentIndex === -1) return;
+
+    const newIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
+    if (newIndex < 0 || newIndex >= photos.length) return;
+
+    const newPhotos = [...photos];
+    const [movedPhoto] = newPhotos.splice(currentIndex, 1);
+    newPhotos.splice(newIndex, 0, movedPhoto);
+
+    // Update local state immediately for better UX
+    setPhotos(newPhotos);
+
+    // Update all photos' sort_order in the database
+    try {
+      const updates = newPhotos.map((photo, index) => ({
+        id: photo.id,
+        sort_order: index,
+      }));
+
+      for (const update of updates) {
+        const { error } = await supabase
+          .from("photos")
+          .update({ sort_order: update.sort_order })
+          .eq("id", update.id);
+
+        if (error) throw error;
+      }
+
+      toast.success("Sıralama güncellendi");
+    } catch (error) {
+      toast.error("Sıralama güncellenirken hata oluştu");
+      console.error("Sıralama hatası:", error);
+      // Revert to original order on error
+      if (selectedAlbum) fetchPhotos(selectedAlbum.id);
+    }
+  };
+
+  const handleReorderAlbum = async (
+    albumId: string,
+    direction: "up" | "down",
+  ) => {
+    const currentIndex = albums.findIndex((a) => a.id === albumId);
+    if (currentIndex === -1) return;
+
+    const newIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
+    if (newIndex < 0 || newIndex >= albums.length) return;
+
+    const newAlbums = [...albums];
+    const [movedAlbum] = newAlbums.splice(currentIndex, 1);
+    newAlbums.splice(newIndex, 0, movedAlbum);
+
+    // Update local state immediately for better UX
+    setAlbums(newAlbums);
+
+    // Update all albums' sort_order in the database
+    try {
+      const updates = newAlbums.map((album, index) => ({
+        id: album.id,
+        sort_order: index,
+      }));
+
+      for (const update of updates) {
+        const { error } = await supabase
+          .from("albums")
+          .update({ sort_order: update.sort_order })
+          .eq("id", update.id);
+
+        if (error) throw error;
+      }
+
+      toast.success("Albüm sıralaması güncellendi");
+    } catch (error) {
+      toast.error("Sıralama güncellenirken hata oluştu");
+      console.error("Albüm sıralama hatası:", error);
+      // Revert to original order on error
+      fetchAlbums();
+    }
+  };
+
   const generateSlug = (title: string) => {
     return title
       .toLowerCase()
@@ -244,6 +332,7 @@ export default function GaleriAdminPage() {
       description_en: "",
       cover_image_url: "",
       created_at: new Date().toISOString(),
+      sort_order: albums.length,
     });
     setModalLang("tr");
     setIsModalOpen(true);
@@ -293,17 +382,21 @@ export default function GaleriAdminPage() {
             Albümler ({albums.length})
           </h2>
           <div className="space-y-3">
-            {albums.map((album) => (
+            {albums.map((album, index) => (
               <div
                 key={album.id}
                 onClick={() => selectAlbum(album)}
                 className={cn(
-                  "p-4 rounded-xl cursor-pointer transition-all",
+                  "p-4 rounded-xl cursor-pointer transition-all relative",
                   selectedAlbum?.id === album.id
                     ? "bg-[#E31837]/10 border-2 border-[#E31837]"
                     : "bg-gray-50 border-2 border-transparent hover:bg-gray-100",
                 )}
               >
+                {/* Order Badge */}
+                <div className="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-[#E31837] text-white text-xs flex items-center justify-center font-medium shadow-sm">
+                  {index + 1}
+                </div>
                 <div className="flex items-start gap-3">
                   <div className="w-16 h-16 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
                     {album.cover_image_url ? (
@@ -325,13 +418,38 @@ export default function GaleriAdminPage() {
                     <p className="text-xs text-gray-500">
                       {album.photo_count} fotoğraf
                     </p>
-                    <div className="flex items-center gap-2 mt-2">
+                    <div className="flex items-center gap-1 mt-2">
+                      {/* Reorder Buttons */}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleReorderAlbum(album.id, "up");
+                        }}
+                        disabled={index === 0}
+                        className="p-1.5 rounded text-gray-600 hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        title="Yukarı taşı"
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleReorderAlbum(album.id, "down");
+                        }}
+                        disabled={index === albums.length - 1}
+                        className="p-1.5 rounded text-gray-600 hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        title="Aşağı taşı"
+                      >
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
+                      <div className="w-px h-4 bg-gray-300 mx-1" />
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           openEditAlbumModal(album);
                         }}
                         className="p-1.5 rounded text-blue-600 hover:bg-blue-50"
+                        title="Düzenle"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
@@ -341,6 +459,7 @@ export default function GaleriAdminPage() {
                           handleDeleteAlbum(album.id);
                         }}
                         className="p-1.5 rounded text-red-600 hover:bg-red-50"
+                        title="Sil"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -414,20 +533,44 @@ export default function GaleriAdminPage() {
 
               {/* Photos Grid */}
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {photos.map((photo) => (
+                {photos.map((photo, index) => (
                   <div key={photo.id} className="relative group aspect-square">
                     <img
                       src={photo.url}
                       alt={photo.caption_tr || ""}
                       className="w-full h-full object-cover rounded-lg"
                     />
+                    {/* Delete Button */}
                     <button
                       onClick={() => handleDeletePhoto(photo.id)}
-                      className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-lg shadow-lg hover:bg-red-600 transition-colors"
+                      className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-lg shadow-lg hover:bg-red-600 transition-colors z-10"
                       title="Fotoğrafı sil"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
+                    {/* Reorder Buttons */}
+                    <div className="absolute top-2 left-2 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={() => handleReorderPhoto(photo.id, "up")}
+                        disabled={index === 0}
+                        className="p-1.5 bg-white/90 text-gray-700 rounded-lg shadow-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        title="Yukarı taşı"
+                      >
+                        <ArrowUp className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleReorderPhoto(photo.id, "down")}
+                        disabled={index === photos.length - 1}
+                        className="p-1.5 bg-white/90 text-gray-700 rounded-lg shadow-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        title="Aşağı taşı"
+                      >
+                        <ArrowDown className="w-4 h-4" />
+                      </button>
+                    </div>
+                    {/* Order Number */}
+                    <div className="absolute bottom-2 left-2 px-2 py-1 bg-black/60 text-white text-xs rounded-lg">
+                      #{index + 1}
+                    </div>
                     {photo.caption_tr && (
                       <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/70 to-transparent rounded-b-lg">
                         <p className="text-white text-xs truncate">

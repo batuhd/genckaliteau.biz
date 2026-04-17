@@ -1,28 +1,35 @@
-import Link from 'next/link';
-import Image from 'next/image';
-import { notFound } from 'next/navigation';
-import { Camera } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
-import { FadeIn } from '@/components/motion/FadeIn';
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { Camera } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { FadeIn } from "@/components/motion/FadeIn";
 
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'Galeri',
-  description: 'Altınbaş Genç Kalite Kulübü galerisi. Etkinliklerimizden, projelerimizden ve çalışmalarımızdan kareler.',
-  keywords: ['galeri', 'fotoğraflar', 'etkinlik görselleri', 'Altınbaş', 'Genç Kalite Kulübü'],
+  title: "Galeri",
+  description:
+    "Altınbaş Genç Kalite Kulübü galerisi. Etkinliklerimizden, projelerimizden ve çalışmalarımızdan kareler.",
+  keywords: [
+    "galeri",
+    "fotoğraflar",
+    "etkinlik görselleri",
+    "Altınbaş",
+    "Genç Kalite Kulübü",
+  ],
   alternates: {
-    canonical: '/galeri',
+    canonical: "/galeri",
     languages: {
-      'tr': '/galeri',
-      'en': '/galeri?lang=en',
+      tr: "/galeri",
+      en: "/galeri?lang=en",
     },
   },
   openGraph: {
-    title: 'Galeri | Altınbaş Genç Kalite Kulübü',
-    description: 'Etkinliklerimizden ve çalışmalarımızdan kareler.',
-    url: '/galeri',
-    type: 'website',
+    title: "Galeri | Altınbaş Genç Kalite Kulübü",
+    description: "Etkinliklerimizden ve çalışmalarımızdan kareler.",
+    url: "/galeri",
+    type: "website",
   },
 };
 
@@ -40,23 +47,25 @@ interface AlbumWithPhotoCount {
 export default async function GaleriPage() {
   // TODO: Middleware ile sayfa erişim kontrolü eklenecek
   const supabase = await createClient();
-  
+
   // Albümleri çek
   const { data: albums, error } = await supabase
-    .from('albums')
-    .select('id, title_tr, title_en, slug, description_tr, description_en, cover_image_url, created_at')
-    .order('created_at', { ascending: false });
+    .from("albums")
+    .select(
+      "id, title_tr, title_en, slug, description_tr, description_en, cover_image_url, created_at, sort_order",
+    )
+    .order("sort_order", { ascending: true });
 
   // Her albüm için fotoğraf sayısını al
   const albumsWithCount: AlbumWithPhotoCount[] = [];
-  
+
   if (albums) {
     for (const album of albums) {
       const { count } = await supabase
-        .from('photos')
-        .select('*', { count: 'exact', head: true })
-        .eq('album_id', album.id);
-      
+        .from("photos")
+        .select("*", { count: "exact", head: true })
+        .eq("album_id", album.id);
+
       albumsWithCount.push({
         ...album,
         photo_count: count || 0,
@@ -89,9 +98,7 @@ export default async function GaleriPage() {
             <div className="w-20 h-20 rounded-full bg-primary-dark/5 flex items-center justify-center mb-4">
               <Camera className="w-10 h-10 text-primary/30" />
             </div>
-            <p className="text-text-muted">
-              Henüz albüm bulunmuyor.
-            </p>
+            <p className="text-text-muted">Henüz albüm bulunmuyor.</p>
           </div>
         </FadeIn>
       ) : (
@@ -118,7 +125,7 @@ export default async function GaleriPage() {
                       <Camera className="w-12 h-12 text-gray-300" />
                     </div>
                   )}
-                  
+
                   {/* Photo Count Badge */}
                   <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-sm text-white text-sm px-3 py-1 rounded-full">
                     {album.photo_count} fotoğraf
