@@ -121,7 +121,9 @@ export default function NewEventPage() {
     [formData],
   );
 
-  const handleNext = () => {
+  const handleNext = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     if (validateStep(currentStep) && currentStep < steps.length - 1) {
       setCurrentStep((prev) => prev + 1);
       setErrors([]);
@@ -646,7 +648,15 @@ export default function NewEventPage() {
       )}
 
       {/* Form Content */}
-      <form id="event-form" onSubmit={handleSubmit}>
+      <form
+        id="event-form"
+        onSubmit={handleSubmit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
+            e.preventDefault();
+          }
+        }}
+      >
         {currentStep === 0
           ? renderStep1()
           : currentStep === 1
@@ -670,6 +680,7 @@ export default function NewEventPage() {
         <div className="flex gap-3">
           {currentStep < steps.length - 1 ? (
             <Button
+              key="next-btn"
               type="button"
               onClick={handleNext}
               className="bg-[#E31837] hover:bg-[#C41230] gap-2"
@@ -679,6 +690,7 @@ export default function NewEventPage() {
             </Button>
           ) : (
             <Button
+              key="submit-btn"
               type="submit"
               form="event-form"
               className="bg-[#E31837] hover:bg-[#C41230] gap-2"

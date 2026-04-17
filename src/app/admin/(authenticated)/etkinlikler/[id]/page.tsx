@@ -236,7 +236,9 @@ export default function EditEventPage({ params }: EditEventPageProps) {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleNext = () => {
+  const handleNext = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     if (validateStep(currentStep)) {
       setCurrentStep((prev) => Math.min(prev + 1, steps.length));
     }
@@ -665,7 +667,15 @@ export default function EditEventPage({ params }: EditEventPageProps) {
       </div>
 
       {/* Form Content */}
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-6"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
+            e.preventDefault();
+          }
+        }}
+      >
         {currentStep === 1 && renderStep1()}
         {currentStep === 2 && renderStep2()}
         {currentStep === 3 && renderStep3()}
@@ -686,6 +696,7 @@ export default function EditEventPage({ params }: EditEventPageProps) {
           <div className="flex items-center gap-3">
             {currentStep === steps.length ? (
               <Button
+                key="submit-btn"
                 type="submit"
                 className="bg-[#E31837] hover:bg-[#C41230] gap-2"
                 isLoading={isLoading}
@@ -695,6 +706,7 @@ export default function EditEventPage({ params }: EditEventPageProps) {
               </Button>
             ) : (
               <Button
+                key="next-btn"
                 type="button"
                 onClick={handleNext}
                 className="bg-[#E31837] hover:bg-[#C41230] gap-2"
