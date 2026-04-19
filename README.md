@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./public/banner.svg" alt="Genç Kalite Kulübü Banner" width="100%"/>
+  <img src="https://github.com/user-attachments/assets/489ab39a-f7dc-4d7c-99d6-f525e7c18739" alt="Genç Kalite Kulübü Banner" width="100%"/>
 </div>
 
 <h1 align="center">Altınbaş Üniversitesi Genç Kalite Kulübü</h1>
