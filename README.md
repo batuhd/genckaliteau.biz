@@ -1,12 +1,31 @@
-# Altınbaş Üniversitesi Genç Kalite Kulübü
+<div align="center">
+  <img src="./public/banner.svg" alt="Genç Kalite Kulübü Banner" width="100%"/>
+</div>
 
-> Modern, hızlı ve SEO dostu web sitesi - Next.js 16 + React 19 + Supabase
+<h1 align="center">Altınbaş Üniversitesi Genç Kalite Kulübü</h1>
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2.2-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.2.4-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase)](https://supabase.com/)
+<p align="center">
+  <strong>Modern, hızlı ve SEO dostu web sitesi</strong><br>
+  Next.js 16 + React 19 + Supabase
+</p>
+
+<p align="center">
+  <a href="https://nextjs.org/" target="_blank">
+    <img src="https://img.shields.io/badge/Next.js-16.2.2-black?style=for-the-badge&logo=next.js" alt="Next.js"/>
+  </a>
+  <a href="https://react.dev/" target="_blank">
+    <img src="https://img.shields.io/badge/React-19.2.4-61DAFB?style=for-the-badge&logo=react" alt="React"/>
+  </a>
+  <a href="https://www.typescriptlang.org/" target="_blank">
+    <img src="https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript" alt="TypeScript"/>
+  </a>
+  <a href="https://tailwindcss.com/" target="_blank">
+    <img src="https://img.shields.io/badge/Tailwind%20CSS-4.0-38B2AC?style=for-the-badge&logo=tailwind-css" alt="Tailwind CSS"/>
+  </a>
+  <a href="https://supabase.com/" target="_blank">
+    <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase" alt="Supabase"/>
+  </a>
+</p>
 
 ---
 
@@ -149,9 +168,19 @@
 | **React Markdown** | Markdown render |
 | **Rehype Sanitize** | XSS koruması |
 
+### 🎨 Teknoloji Stack Görselleştirme
+
+<img src="./public/tech-stack.svg" alt="Teknoloji Stack" width="100%"/>
+
 ---
 
 ## 📁 Proje Yapısı
+
+### 🏗️ Sistem Mimarisi
+
+<img src="./public/architecture.svg" alt="Sistem Mimarisi" width="100%"/>
+
+### 📂 Dizin Yapısı
 
 ```
 gkau/
@@ -414,35 +443,98 @@ gkau/
 ```typescript
 {
   id: UUID (PK)
-  is_maintenance_mode: boolean  // Bakım modu durumu
+  page_path: string (unique)    // Sayfa yolu (örn: '/duyurular', '/etkinlikler')
+  page_name_tr: string          // Sayfa adı (TR)
+  page_name_en: string | null   // Sayfa adı (EN)
+  is_accessible: boolean        // Erişime açık mı?
+  created_at: timestamp
   updated_at: timestamp
-  updated_by: UUID | null (FK)
 }
 ```
+> **Not:** Ana sayfa (`/`) bakım modunda bile her zaman erişilebilir.
 
-#### 13. global_settings (Genel Ayarlar)
+#### 13. global_settings (Genel Ayarlar - Boolean)
 ```typescript
 {
   id: UUID (PK)
-  site_title_tr: string
-  site_title_en: string | null
-  site_description_tr: string
-  site_description_en: string | null
-  contact_email: string
-  social_media: jsonb           // Sosyal medya linkleri
+  setting_key: string (unique)  // Ayar adı (örn: 'maintenance_mode')
+  setting_value: boolean         // Boolean değer
   updated_at: timestamp
 }
 ```
+> **Not:** Bu tablo boolean tipindeki genel ayarları içerir. Örneğin `maintenance_mode` (bakım modu) gibi açık/kapalı ayarlar burada saklanır.
 
 #### 14. admin_users (Admin Kullanıcıları)
 ```typescript
 {
-  id: UUID (PK)
-  email: string (unique)
-  full_name: string | null
-  role: string                  // 'admin', 'editor'
+  user_id: UUID (PK, FK)       // auth.users.id'ye referans
   created_at: timestamp
-  last_login: timestamp | null
+}
+```
+> **Not:** Admin yetkilendirme `auth.users` tablosu üzerinden yönetilir. `admin_users` tablosuna bir kullanıcı ID'si eklenerek admin yetkisi verilir.
+
+#### 15. contact_info (İletişim Bilgileri)
+```typescript
+{
+  id: UUID (PK)
+  type: string                 // 'email', 'phone', 'address', 'whatsapp', 'maps'
+  value_tr: string            // Değer (TR)
+  value_en: string | null     // Değer (EN)
+  icon: string                // İkon adı
+  is_primary: boolean         // Birincil iletişim
+  is_active: boolean
+  order_index: number
+  created_at: timestamp
+  updated_at: timestamp
+}
+```
+
+#### 16. footer_links (Footer Linkleri)
+```typescript
+{
+  id: UUID (PK)
+  section: string             // 'quick_links', 'legal', 'social'
+  title_tr: string
+  title_en: string | null
+  url: string
+  order_index: number
+  is_active: boolean
+  show_on_contact_page: boolean
+  created_at: timestamp
+  updated_at: timestamp
+}
+```
+
+#### 17. footer_settings (Footer Ayarları)
+```typescript
+{
+  id: UUID (PK)
+  logo_url: string | null
+  description_tr: string | null
+  description_en: string | null
+  copyright_text_tr: string
+  copyright_text_en: string
+  show_social_links: boolean
+  show_contact_info: boolean
+  show_recent_news: boolean
+  is_active: boolean
+  created_at: timestamp
+  updated_at: timestamp
+}
+```
+
+#### 18. social_links (Sosyal Medya Linkleri)
+```typescript
+{
+  id: UUID (PK)
+  platform: string            // 'instagram', 'tiktok', 'linkedin', 'facebook', 'youtube', 'twitter'
+  url: string
+  icon: string
+  order_index: number
+  is_active: boolean
+  show_on_contact_page: boolean
+  created_at: timestamp
+  updated_at: timestamp
 }
 ```
 
@@ -453,18 +545,24 @@ Tüm tablolarda **RLS aktiftir**:
 | Rol | Yetkiler | Açıklama |
 |-----|----------|----------|
 | **Public** | SELECT (sadece `is_published = true`) | Herkese açık içerikleri okuyabilir |
-| **Authenticated** | SELECT, INSERT, UPDATE, DELETE | Admin kullanıcılar tam yetkili |
-| **Admin** | ALL | Belirli UUID'ye sahip kullanıcılar tam yetki |
+| **Admin** | ALL | `admin_users` tablosundaki kullanıcılar tam yetkili |
 
 **Örnek Politika:**
 ```sql
+-- Public: Yayınlanmış içerikleri oku
 CREATE POLICY "Public: read published" ON announcements
   FOR SELECT
   USING (is_published = true);
 
+-- Admin: Tüm yetkiler (admin_users tablosu kontrolü)
 CREATE POLICY "Admin: full access" ON announcements
   FOR ALL
-  USING (auth.uid() = 'ADMIN_UUID'::uuid);
+  USING (
+    EXISTS (
+      SELECT 1 FROM admin_users 
+      WHERE user_id = auth.uid()
+    )
+  );
 ```
 
 ---
@@ -489,7 +587,6 @@ CREATE POLICY "Admin: full access" ON announcements
 | `NEXT_PUBLIC_SITE_URL` | Site URL | `http://localhost:3000` |
 | `UPSTASH_REDIS_REST_URL` | Upstash Redis URL | - |
 | `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis token | - |
-| `ADMIN_UUID` | Admin kullanıcı UUID | - |
 
 ### Örnek `.env.local` Dosyası
 
@@ -556,16 +653,26 @@ cp .env.example .env.local
 
 #### 5. Admin Kullanıcısı Oluşturun
 
+Admin paneline erişim için önce Supabase Auth ile kullanıcı oluşturun, sonra admin yetkisi verin:
+
 ```sql
--- Supabase SQL Editor'de çalıştırın
-INSERT INTO admin_users (id, email, full_name, role)
-VALUES (
-  gen_random_uuid(),
-  'admin@altinbas.edu.tr',
-  'Admin User',
-  'admin'
-);
+-- 1. Önce Supabase Dashboard → Authentication → Users'den
+--    kullanıcı oluşturun veya mevcut kullanıcının UUID'sini alın
+
+-- 2. Admin yetkisi verin (kullanıcı UUID'sini kullanarak)
+INSERT INTO admin_users (user_id)
+VALUES ('kullanıcı-uuid-buraya');
+
+-- 3. Admin kullanıcılarını listeleme
+SELECT au.id, au.email, au.created_at
+FROM admin_users adu
+JOIN auth.users au ON adu.user_id = au.id;
+
+-- 4. Admin yetkisi kaldırma
+DELETE FROM admin_users WHERE user_id = 'kullanıcı-uuid-buraya';
 ```
+
+> **Not:** Admin yetkilendirme `public.admin_users` tablosu üzerinden çalışır. Sadece bu tabloda kayıtlı kullanıcılar admin paneline erişebilir.
 
 #### 6. Geliştirme Sunucusunu Başlatın
 ```bash
@@ -599,12 +706,14 @@ npx tsc --noEmit
 
 ## 🔐 Admin Paneli
 
+<img src="./public/admin-features.svg" alt="Admin Panel Özellikleri" width="100%"/>
+
 ### Giriş URL
 ```
 http://localhost:3000/admin/giris
 ```
 
-### Admin Paneli Özellikleri
+### Admin Paneli Modülleri
 
 | Bölüm | Açıklama |
 |-------|----------|
