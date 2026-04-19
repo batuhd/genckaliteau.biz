@@ -8,9 +8,9 @@ const getScriptSrc = () => {
   if (isDev) {
     return "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com";
   }
-  // Production: Strict CSP - inline script'ler external file'lara taşındı
-  // Turnstile için 'self' ve Cloudflare domaini yeterli
-  return "script-src 'self' https://challenges.cloudflare.com";
+  // Production: CSP için 'unsafe-inline' ve 'unsafe-eval' eklendi
+  // (Next.js hydration ve chunk loading için gerekli)
+  return "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com";
 };
 
 const securityHeaders = [
