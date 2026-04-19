@@ -39,3 +39,29 @@ export function formatDate(
     day: "numeric",
   });
 }
+
+/**
+ * Güvenilir client IP adresini header'lardan çıkarır.
+ * Cloudflare, Vercel ve proxy ortamlarında güvenli IP alımı.
+ * x-forwarded-for sahte olabilir, önce güvenilir header'lar kontrol edilir.
+ */
+export function getClientIP(headersList: Headers): string {
+  // 1. Cloudflare gerçek IP (en güvenilir)
+  const cfConnectingIP = headersList.get("cf-connecting-ip");
+  if (cfConnectingIP) return cfConnectingIP;
+
+  // 2. Vercel/Vercel Edge gerçek IP
+  const xRealIP = headersList.get("x-real-ip");
+  if (xRealIP) return xRealIP;
+
+  // 3. x-forwarded-for (proxy zincirinin ilk IP'si - en yakın proxy)
+  // Format: "client, proxy1, proxy2" - ilk değer gerçek client IP'sidir
+  const forwardedFor = headersList.get("x-forwarded-for");
+  if (forwardedFor) {
+    const firstIP = forwardedFor.split(",")[0].trim();
+    if (firstIP && firstIP !== "unknown") return firstIP;
+  }
+
+  // 4. Fallback
+  return "unknown";
+}

@@ -7,6 +7,9 @@ import { FadeIn } from "@/components/motion/FadeIn";
 
 import type { Metadata } from "next";
 
+// ISR: Her 1 saatte bir sayfayı yeniden oluştur
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Galeri",
   description:
