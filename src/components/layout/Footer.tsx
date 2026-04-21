@@ -7,7 +7,7 @@ import { Instagram, Linkedin, Facebook, Youtube, Mail, Phone, MapPin } from 'luc
 // TikTok icon component (Lucide'da yok)
 const TikTokIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
   </svg>
 );
 
@@ -27,10 +27,12 @@ interface AnnouncementItem {
 export function Footer() {
   const { lang } = useLanguage();
   const pathname = usePathname();
-  
+  const [showEasterEgg, setShowEasterEgg] = useState(false);
+  const [asciiContent, setAsciiContent] = useState<string>('');
+
   // Loading states
   const [isLoading, setIsLoading] = useState(true);
-  
+
   // Data states
   const [footerSettings, setFooterSettings] = useState<FooterSettingsQuery | null>(null);
   const [socialLinks, setSocialLinks] = useState<SocialLinkQuery[]>([]);
@@ -43,7 +45,7 @@ export function Footer() {
     const fetchFooterData = async () => {
       setIsLoading(true);
       const supabase = createClient();
-      
+
       try {
         // Fetch footer settings
         const { data: footerData, error: footerError } = await supabase
@@ -53,7 +55,7 @@ export function Footer() {
           .order('created_at', { ascending: true })
           .limit(1)
           .maybeSingle();
-        
+
         if (footerError) throw footerError;
         setFooterSettings(footerData);
 
@@ -63,7 +65,7 @@ export function Footer() {
           .select('id, platform, url, icon, order_index')
           .eq('is_active', true)
           .order('order_index', { ascending: true });
-        
+
         if (socialError) throw socialError;
         setSocialLinks(socialData || []);
 
@@ -73,7 +75,7 @@ export function Footer() {
           .select('id, section, title_tr, title_en, url, order_index')
           .eq('is_active', true)
           .order('order_index', { ascending: true });
-        
+
         if (linksError) throw linksError;
         setFooterLinks(linksData || []);
 
@@ -83,7 +85,7 @@ export function Footer() {
           .select('id, type, value_tr, value_en, icon, is_primary')
           .eq('is_active', true)
           .order('order_index', { ascending: true });
-        
+
         if (contactError) throw contactError;
         setContactInfo(contactData || []);
 
@@ -128,8 +130,8 @@ export function Footer() {
 
   // Get contact info by type
   const getContactByType = (type: ContactInfoQuery['type']) => {
-    return contactInfo.find(c => c.type === type && c.is_primary) || 
-           contactInfo.find(c => c.type === type);
+    return contactInfo.find(c => c.type === type && c.is_primary) ||
+      contactInfo.find(c => c.type === type);
   };
 
   const emailContact = getContactByType('email');
@@ -137,11 +139,11 @@ export function Footer() {
   const addressContact = getContactByType('address');
 
   // Default values while loading or if data is missing
-  const defaultDescription = lang === 'tr' 
+  const defaultDescription = lang === 'tr'
     ? 'Altınbaş Üniversitesi bünyesinde faaliyet gösteren Genç Kalite Kulübü, kalite bilinci ve liderlik gelişimine katkı sağlamayı amaçlar.'
     : 'The Young Quality Club, operating under Altinbas University, aims to contribute to quality awareness and leadership development.';
-  
-  const defaultCopyright = lang === 'tr' 
+
+  const defaultCopyright = lang === 'tr'
     ? `© ${new Date().getFullYear()} Altınbaş Genç Kalite Kulübü. Tüm hakları saklıdır.`
     : `© ${new Date().getFullYear()} Altinbas Young Quality Club. All rights reserved.`;
 
@@ -158,11 +160,31 @@ export function Footer() {
   };
 
   return (
-    <footer className="footer-main" id="footer">
+    <>
+      {showEasterEgg && (
+        <div 
+          id="secret-ascii-art" 
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white/95 p-4 backdrop-blur-md cursor-pointer animate-fadeIn" 
+          onClick={() => setShowEasterEgg(false)}
+          title="Kapatmak için tıklayın"
+        >
+        <div className="absolute top-4 right-4 text-black/50 text-sm font-light">Kapatmak için ekrana tıklayın...</div>
+        <div className="w-full h-full flex flex-col items-center justify-center overflow-hidden">
+          <pre 
+            className="text-[3px] sm:text-[4px] md:text-[5px] lg:text-[6px] xl:text-[7px] leading-[1.05] text-black font-mono select-text transform scale-[0.8] sm:scale-90"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {asciiContent}
+          </pre>
+        </div>
+      </div>
+      )}
+
+      <footer className="footer-main" id="footer">
       {/* Ana Footer İçeriği */}
       <div className="container-altinbas py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
-          
+
           {/* Sütun 1: Logo ve Açıklama */}
           <div className="lg:col-span-1">
             <Link href={getHref('/')} className="flex items-center gap-3 mb-4 group">
@@ -184,12 +206,12 @@ export function Footer() {
               </div>
             </Link>
             <p className="text-sm text-white/70 leading-relaxed mt-4">
-              {isLoading 
-                ? defaultDescription 
+              {isLoading
+                ? defaultDescription
                 : (lang === 'tr' ? (footerSettings?.description_tr || defaultDescription) : (footerSettings?.description_en || footerSettings?.description_tr || defaultDescription))
               }
             </p>
-            
+
             {/* Sosyal Medya */}
             {footerSettings?.show_social_links !== false && (
               <div className="flex items-center gap-3 mt-6">
@@ -298,8 +320,8 @@ export function Footer() {
               ) : (
                 <ul className="space-y-3">
                   <li className="text-sm text-white/50">
-                    {lang === 'tr' 
-                      ? 'Henüz duyuru bulunmuyor.' 
+                    {lang === 'tr'
+                      ? 'Henüz duyuru bulunmuyor.'
                       : 'No announcements yet.'}
                   </li>
                 </ul>
@@ -331,7 +353,7 @@ export function Footer() {
                   )}
                   {emailContact && (
                     <li>
-                      <a 
+                      <a
                         href={`mailto:${emailContact.value_tr}`}
                         className="flex items-center gap-3 text-white/70 hover:text-white transition-colors"
                       >
@@ -342,7 +364,7 @@ export function Footer() {
                   )}
                   {phoneContact && (
                     <li>
-                      <a 
+                      <a
                         href={`tel:${phoneContact.value_tr.replace(/\s/g, '')}`}
                         className="flex items-center gap-3 text-white/70 hover:text-white transition-colors"
                       >
@@ -363,19 +385,69 @@ export function Footer() {
         <div className="container-altinbas">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
             <p className="text-white/90">
-              {isLoading 
-                ? defaultCopyright 
-                : (lang === 'tr' 
-                    ? (footerSettings?.copyright_text_tr || defaultCopyright) 
-                    : (footerSettings?.copyright_text_en || footerSettings?.copyright_text_tr || defaultCopyright))
-              }
+              {(() => {
+                const text = isLoading
+                  ? defaultCopyright
+                  : (lang === 'tr'
+                    ? (footerSettings?.copyright_text_tr || defaultCopyright)
+                    : (footerSettings?.copyright_text_en || footerSettings?.copyright_text_tr || defaultCopyright));
+
+                const textStr = String(text);
+                const lastDotIndex = textStr.lastIndexOf('.');
+
+                if (lastDotIndex !== -1) {
+                  const beforeDot = textStr.substring(0, lastDotIndex);
+                  const afterDot = textStr.substring(lastDotIndex + 1);
+
+                  return (
+                    <>
+                      {beforeDot}
+                      <span
+                        className="cursor-default"
+                        onClick={async () => {
+                          if (pathname === '/hakkimizda' || pathname === '/en/hakkimizda') {
+                            const password = window.prompt('Lütfen şifreyi giriniz:');
+                            if (password) {
+                              try {
+                                const encoder = new TextEncoder();
+                                const pwData = encoder.encode(password.toLowerCase());
+                                const hashBuffer = await crypto.subtle.digest('SHA-256', pwData);
+                                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                                const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+                                const localSupabase = createClient();
+                                const { data, error } = await localSupabase
+                                  .from('easter_egg_config')
+                                  .select('value')
+                                  .eq('key', hashHex)
+                                  .single();
+                                
+                                if (data?.value) {
+                                  setAsciiContent(atob(data.value));
+                                  setShowEasterEgg(true);
+                                }
+                              } catch (err) {
+                                // Yanlış şifre girildiğinde veya key veritabanında bulunamadığında
+                                // bilerek sessizce yakalanır ve hiçbir belirteç verilmez.
+                              }
+                            }
+                          }
+                        }}
+                      >.</span>
+                      {afterDot}
+                    </>
+                  );
+                }
+
+                return textStr;
+              })()}
             </p>
             {legalLinks.length > 0 && (
               <div className="flex items-center gap-6 text-white/70 text-xs">
                 {legalLinks.map((link) => (
-                  <Link 
-                    key={link.id} 
-                    href={getHref(link.url)} 
+                  <Link
+                    key={link.id}
+                    href={getHref(link.url)}
                     className="hover:text-white transition-colors"
                   >
                     {lang === 'tr' ? link.title_tr : (link.title_en || link.title_tr)}
@@ -387,5 +459,6 @@ export function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }

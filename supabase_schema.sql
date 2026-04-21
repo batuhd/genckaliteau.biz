@@ -427,3 +427,23 @@ CREATE POLICY "Admin: manage admin users"
 -- INSERT INTO admin_users (user_id) VALUES ('AUTH_USER_ID');
 --
 -- Not: Önce Supabase Auth ile bir kullanıcı oluşturun, ardından UUID'sini alın.
+
+-- ═══════════════════════════════════════════
+-- 10. GİZLİ SÜRPRİZ AYARLARI (easter_egg_config)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS public.easter_egg_config (
+    id SERIAL PRIMARY KEY,
+    key TEXT UNIQUE NOT NULL,
+    value TEXT NOT NULL
+);
+
+ALTER TABLE public.easter_egg_config ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow public read access" ON public.easter_egg_config
+    FOR SELECT USING (true);
+
+-- İçi şifreli ASCII doldurulmalıdır, Base64 formatında:
+-- Key değeri, belirlenen şifrenin SHA-256 Hashlenmiş halidir.
+INSERT INTO public.easter_egg_config (key, value) 
+VALUES ('BURAYA_SİFRE_HASHİ_GELECEK', 'BURAYA_BASE64_YAZISI_GELECEK')
+ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;

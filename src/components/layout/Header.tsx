@@ -54,7 +54,7 @@ export function Header() {
         if (data && data.length > 0) {
           // Quick links'ten nav items oluştur
           const items: NavItem[] = data.map((link: QuickLinkQuery) => ({
-            key: `nav.${link.icon}`,
+            key: `nav.${link.id}`,
             href: link.link,
             label_tr: link.title_tr,
             label_en: link.title_en || link.title_tr,

@@ -830,6 +830,32 @@ Next.js Image component kullanımı:
 
 ---
 
+## 🕵️‍♂️ Gizli Easter Egg Dokümantasyonu 
+
+Bu proje içerisinde gizli bir "Easter Egg" (ASCII Art sürprizi) yapısı bulunmaktadır.
+
+### Özellik Detayları
+
+- **Konum:** `src/components/layout/Footer.tsx` dosyasında yer alır. Sayfanın en altındaki "Tüm hakları saklıdır." cümlesinin sonundaki nokta (`.`) tıklanabilir (span etiketine bağlı) bir tetikleyicidir.
+- **Aktive Etme Şartı:** Bu tetikleyici sadece `/hakkimizda` ve `/en/hakkimizda` sayfalarında çalışır. Başka sayfalardaki tıklamalara tepki vermez.
+- **Şifre Ekranı:** Noktaya tıklandığında `window.prompt` çıkar. Şifrenin ne olduğu kaynak kodlarının hiçbir yerinde yazmaz, dışarıdan sadece bir prompt gözükür.
+
+### Güvenlik ve Gizleme Yöntemleri
+(Supabase) aktarılmıştır ve gizlenmiştir:
+
+1. **Şifre Gizliliği:** Şifre kodun içinde hiçbir formda (düz metin veya Unicode) BULUNMAZ. `window.prompt` ile girilen değer **SHA-256 algoritmasıyla** anında kriptolanır. Böylece bundle kaynak kodları incelendiğinde asıl şifre bulunamaz, tahmin edilemez.
+2. **DOM İşleme Gizliliği (Conditional Rendering):** Şifre doğru girilene kadar ASCII Art ve onu barındıran tam ekranlık kutu tarayıcının DOM ağacında bulunmaz. "Kaynağı Görüntüle" yapıldığında sitede hiçbir iz bulunamaz.
+3. **Veritabanı Saklama (Supabase):** Çıkacak olan ASCII Art uygulamanın hiçbir dosyasında (source kodunda) bulunmaz. Sadece şifre girildiğinde, o şifrenin kriptolanmış hali (hash); `easter_egg_config` isimli Supabase tablosundaki `key` ile aynıysa değer veritabanından çekilir ve `atob()` fonksiyonuyla UI'a dökülür. Hatalı şifrede arka planda hiç tepki vermeden (sessizce) başarısız olur.
+
+
+Eğer projede Footer.tsx üzerinde bir düzenleme yapıyorsan:
+- Sistemde var olan `window.prompt` modülünü veya o `span` elementini bozma.
+- Şifreyi şifreleyen `crypto.subtle.digest('SHA-256', ...)` bloğunu asla silme veya izlerini değiştirip düz metin entegre etme.
+- `localSupabase.from('easter_egg_config')` sorgusunu silme veya refactor etme.
+- Easter egg için kullanılan `transform scale` gibi stil tasarımlarına dokunma!
+
+---
+
 ## 👥 Katılımcılar
 
 Bu proje **Altınbaş Üniversitesi Genç Kalite Kulübü** tarafından geliştirilmiştir.
