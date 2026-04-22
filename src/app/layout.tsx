@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Outfit } from "next/font/google";
 import { Toaster } from "sonner";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { LanguageProvider } from "@/context/language-context";
 import "./globals.css";
 
@@ -104,6 +105,7 @@ export default function RootLayout({
             }}
           />
           <Analytics />
+          <SpeedInsights />
         </LanguageProvider>
       </body>
     </html>

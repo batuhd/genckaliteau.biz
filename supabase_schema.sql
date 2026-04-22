@@ -157,7 +157,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Admin kontrol fonksiyonu
+-- Admin kontrol fonksiyonu (Güvenlik: SECURITY DEFINER + search_path)
 CREATE OR REPLACE FUNCTION is_admin(user_uuid UUID)
 RETURNS BOOLEAN AS $$
 BEGIN
@@ -165,91 +165,132 @@ BEGIN
     SELECT 1 FROM admin_users WHERE user_id = user_uuid
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public;
 
 -- ═══════════════════════════════════════════
 -- RLS (Row Level Security) Politikaları
+-- OPTIMIZED: Tek SELECT policy + Ayrı write policy
+-- PERFORMANS: (select auth.uid()) kullanımı
 -- ═══════════════════════════════════════════
 
--- Duyurular
-ALTER TABLE announcements ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Public: read published announcements"
-  ON announcements FOR SELECT
-  USING (is_published = true);
-
-CREATE POLICY "Admin: full access to announcements"
-  ON announcements FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
-
--- Etkinlikler
-ALTER TABLE events ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Public: read published events"
-  ON events FOR SELECT
-  USING (is_published = true);
-
-CREATE POLICY "Admin: full access to events"
-  ON events FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
-
--- Albümler
+-- ----------------------------------------
+-- 1. ALBUMS (Herkese açık okuma)
+-- ----------------------------------------
 ALTER TABLE albums ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public: read albums"
-  ON albums FOR SELECT USING (true);
+CREATE POLICY "Albums: read access"
+  ON albums FOR SELECT
+  TO anon, authenticated
+  USING (true);
 
-CREATE POLICY "Admin: full access to albums"
+CREATE POLICY "Albums: admin write"
   ON albums FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
 
--- Fotoğraflar
+-- ----------------------------------------
+-- 2. ANNOUNCEMENTS (Sadece yayınlananlar public)
+-- ----------------------------------------
+ALTER TABLE announcements ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Announcements: read access"
+  ON announcements FOR SELECT
+  TO anon, authenticated
+  USING (
+    is_published = true
+    OR
+    is_admin((select auth.uid()))
+  );
+
+CREATE POLICY "Announcements: admin write"
+  ON announcements FOR ALL
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
+
+-- ----------------------------------------
+-- 3. EVENTS (Sadece yayınlananlar public)
+-- ----------------------------------------
+ALTER TABLE events ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Events: read access"
+  ON events FOR SELECT
+  TO anon, authenticated
+  USING (
+    is_published = true
+    OR
+    is_admin((select auth.uid()))
+  );
+
+CREATE POLICY "Events: admin write"
+  ON events FOR ALL
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
+
+-- ----------------------------------------
+-- 4. PHOTOS (Herkese açık okuma)
+-- ----------------------------------------
 ALTER TABLE photos ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public: read photos"
-  ON photos FOR SELECT USING (true);
+CREATE POLICY "Photos: read access"
+  ON photos FOR SELECT
+  TO anon, authenticated
+  USING (true);
 
-CREATE POLICY "Admin: full access to photos"
+CREATE POLICY "Photos: admin write"
   ON photos FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
 
--- Ekip Üyeleri
+-- ----------------------------------------
+-- 5. TEAM_MEMBERS (Herkese açık okuma)
+-- ----------------------------------------
 ALTER TABLE team_members ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public: read team members"
-  ON team_members FOR SELECT USING (true);
+CREATE POLICY "Team members: read access"
+  ON team_members FOR SELECT
+  TO anon, authenticated
+  USING (true);
 
-CREATE POLICY "Admin: full access to team members"
+CREATE POLICY "Team members: admin write"
   ON team_members FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
 
--- Hero Slides
+-- ----------------------------------------
+-- 6. HERO_SLIDES (Sadece aktifler public)
+-- ----------------------------------------
 ALTER TABLE hero_slides ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public: read active hero slides"
+CREATE POLICY "Hero slides: read access"
   ON hero_slides FOR SELECT
-  USING (is_active = true);
+  TO anon, authenticated
+  USING (
+    is_active = true
+    OR
+    is_admin((select auth.uid()))
+  );
 
-CREATE POLICY "Admin: full access to hero slides"
+CREATE POLICY "Hero slides: admin write"
   ON hero_slides FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
 
--- Site Ayarları
+-- ----------------------------------------
+-- 7. SITE_SETTINGS (Herkese açık okuma)
+-- ----------------------------------------
 ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public: read site settings"
-  ON site_settings FOR SELECT USING (true);
+CREATE POLICY "Site settings: read access"
+  ON site_settings FOR SELECT
+  TO anon, authenticated
+  USING (true);
 
-CREATE POLICY "Admin: full access to site settings"
+CREATE POLICY "Site settings: admin write"
   ON site_settings FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
 
 -- ═══════════════════════════════════════════
 -- Varsayılan Ayarlar
@@ -287,17 +328,24 @@ CREATE TRIGGER trg_page_contents_updated_at
   BEFORE UPDATE ON page_contents
   FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
--- RLS Politikaları - Page Contents
+-- ----------------------------------------
+-- 8. PAGE_CONTENTS (Sadece yayınlananlar public)
+-- ----------------------------------------
 ALTER TABLE page_contents ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public: read published page contents"
+CREATE POLICY "Page contents: read access"
   ON page_contents FOR SELECT
-  USING (is_published = true);
+  TO anon, authenticated
+  USING (
+    is_published = true
+    OR
+    is_admin((select auth.uid()))
+  );
 
-CREATE POLICY "Admin: full access to page contents"
+CREATE POLICY "Page contents: admin write"
   ON page_contents FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
 
 -- Sayfa içerikleri başlangıç verileri
 INSERT INTO page_contents (page_slug, title_tr, title_en, content_tr, content_en, meta_description_tr, meta_description_en, is_published)
@@ -331,17 +379,24 @@ CREATE TRIGGER trg_footer_settings_updated_at
   BEFORE UPDATE ON footer_settings
   FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
--- RLS Politikaları - Footer Settings
+-- ----------------------------------------
+-- 9. FOOTER_SETTINGS (Sadece aktifler public)
+-- ----------------------------------------
 ALTER TABLE footer_settings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public: read active footer settings"
+CREATE POLICY "Footer settings: read access"
   ON footer_settings FOR SELECT
-  USING (is_active = true);
+  TO anon, authenticated
+  USING (
+    is_active = true
+    OR
+    is_admin((select auth.uid()))
+  );
 
-CREATE POLICY "Admin: full access to footer settings"
+CREATE POLICY "Footer settings: admin write"
   ON footer_settings FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
 
 -- Footer settings başlangıç verisi
 INSERT INTO footer_settings (description_tr, description_en, copyright_text_tr, copyright_text_en)
@@ -371,17 +426,24 @@ CREATE TRIGGER trg_social_links_updated_at
   BEFORE UPDATE ON social_links
   FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
--- RLS Politikaları - Social Links
+-- ----------------------------------------
+-- 10. SOCIAL_LINKS (Sadece aktifler public)
+-- ----------------------------------------
 ALTER TABLE social_links ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public: read active social links"
+CREATE POLICY "Social links: read access"
   ON social_links FOR SELECT
-  USING (is_active = true);
+  TO anon, authenticated
+  USING (
+    is_active = true
+    OR
+    is_admin((select auth.uid()))
+  );
 
-CREATE POLICY "Admin: full access to social links"
+CREATE POLICY "Social links: admin write"
   ON social_links FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
 
 -- ═══════════════════════════════════════════
 -- 10. FOOTER LİNKLERİ (footer_links)
@@ -398,17 +460,24 @@ CREATE TABLE IF NOT EXISTS footer_links (
   created_at           TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- RLS Politikaları - Footer Links
+-- ----------------------------------------
+-- 11. FOOTER_LINKS (Sadece aktifler public)
+-- ----------------------------------------
 ALTER TABLE footer_links ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public: read active footer links"
+CREATE POLICY "Footer links: read access"
   ON footer_links FOR SELECT
-  USING (is_active = true);
+  TO anon, authenticated
+  USING (
+    is_active = true
+    OR
+    is_admin((select auth.uid()))
+  );
 
-CREATE POLICY "Admin: full access to footer links"
+CREATE POLICY "Footer links: admin write"
   ON footer_links FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
 
 -- Footer linkleri başlangıç verileri
 INSERT INTO footer_links (section, title_tr, title_en, url, order_index, is_active)
@@ -435,25 +504,35 @@ CREATE TRIGGER trg_sponsors_updated_at
   BEFORE UPDATE ON sponsors
   FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
--- RLS Politikaları - Sponsors
+-- ----------------------------------------
+-- 12. SPONSORS (Sadece aktifler public)
+-- ----------------------------------------
 ALTER TABLE sponsors ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public: read active sponsors"
+CREATE POLICY "Sponsors: read access"
   ON sponsors FOR SELECT
-  USING (is_active = true);
+  TO anon, authenticated
+  USING (
+    is_active = true
+    OR
+    is_admin((select auth.uid()))
+  );
 
-CREATE POLICY "Admin: full access to sponsors"
+CREATE POLICY "Sponsors: admin write"
   ON sponsors FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
 
--- Admin Users tablosu RLS
+-- ----------------------------------------
+-- 13. ADMIN_USERS (Sadece admin erişimi)
+-- ----------------------------------------
 ALTER TABLE admin_users ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Admin: manage admin users"
+CREATE POLICY "Admin users: admin access"
   ON admin_users FOR ALL
-  USING (is_admin(auth.uid()))
-  WITH CHECK (is_admin(auth.uid()));
+  TO authenticated
+  USING (is_admin((select auth.uid())))
+  WITH CHECK (is_admin((select auth.uid())));
 
 -- ═══════════════════════════════════════════
 -- Admin Kullanıcısı Ekleme Talimatı
@@ -475,13 +554,182 @@ CREATE TABLE IF NOT EXISTS public.easter_egg_config (
     value TEXT NOT NULL
 );
 
-ALTER TABLE public.easter_egg_config ENABLE ROW LEVEL SECURITY;
+-- ----------------------------------------
+-- 14. EASTER_EGG_CONFIG (Herkese açık okuma)
+-- ----------------------------------------
+ALTER TABLE easter_egg_config ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Allow public read access" ON public.easter_egg_config
-    FOR SELECT USING (true);
+CREATE POLICY "Easter egg: read access"
+  ON easter_egg_config FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+CREATE POLICY "Easter egg: admin write"
+  ON easter_egg_config FOR ALL
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
 
 -- İçi şifreli ASCII doldurulmalıdır, Base64 formatında:
 -- Key değeri, belirlenen şifrenin SHA-256 Hashlenmiş halidir.
 INSERT INTO public.easter_egg_config (key, value) 
 VALUES ('BURAYA_SİFRE_HASHİ_GELECEK', 'BURAYA_BASE64_YAZISI_GELECEK')
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- EKSİK TABLOLAR (Veritabanında var, schema'da ekleniyor)
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- ----------------------------------------
+-- 15. CONTACT_INFO (İletişim bilgileri)
+-- ----------------------------------------
+CREATE TABLE IF NOT EXISTS contact_info (
+  id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  type        TEXT        NOT NULL CHECK (type IN ('email', 'phone', 'address')),
+  value_tr    TEXT        NOT NULL,
+  value_en    TEXT,
+  is_active   BOOLEAN     NOT NULL DEFAULT true,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_contact_info_updated_at
+  BEFORE UPDATE ON contact_info
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+CREATE POLICY "Contact info: read access"
+  ON contact_info FOR SELECT
+  TO anon, authenticated
+  USING (
+    is_active = true
+    OR
+    is_admin((select auth.uid()))
+  );
+
+CREATE POLICY "Contact info: admin write"
+  ON contact_info FOR ALL
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
+
+-- ----------------------------------------
+-- 16. FAQS (Sıkça Sorulan Sorular)
+-- ----------------------------------------
+CREATE TABLE IF NOT EXISTS faqs (
+  id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  question_tr TEXT        NOT NULL,
+  question_en TEXT,
+  answer_tr   TEXT        NOT NULL,
+  answer_en   TEXT,
+  order_index INT         NOT NULL DEFAULT 0 CHECK (order_index >= 0),
+  is_active   BOOLEAN     NOT NULL DEFAULT true,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_faqs_updated_at
+  BEFORE UPDATE ON faqs
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+CREATE POLICY "FAQs: read access"
+  ON faqs FOR SELECT
+  TO anon, authenticated
+  USING (
+    is_active = true
+    OR
+    is_admin((select auth.uid()))
+  );
+
+CREATE POLICY "FAQs: admin write"
+  ON faqs FOR ALL
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
+
+-- ----------------------------------------
+-- 17. GLOBAL_SETTINGS (Global ayarlar)
+-- ----------------------------------------
+CREATE TABLE IF NOT EXISTS global_settings (
+  key         TEXT        PRIMARY KEY CHECK (char_length(key) BETWEEN 1 AND 100),
+  value       JSONB       NOT NULL,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_global_settings_updated_at
+  BEFORE UPDATE ON global_settings
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+CREATE POLICY "Global settings: read access"
+  ON global_settings FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+CREATE POLICY "Global settings: admin write"
+  ON global_settings FOR ALL
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
+
+-- ----------------------------------------
+-- 18. PAGE_ACCESS_CONTROL (Sayfa erişim kontrolü)
+-- ----------------------------------------
+CREATE TABLE IF NOT EXISTS page_access_control (
+  id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  page_slug   TEXT        NOT NULL UNIQUE CHECK (page_slug ~ '^[a-z0-9\-]+$'),
+  is_public   BOOLEAN     NOT NULL DEFAULT true,
+  allowed_roles TEXT[]    DEFAULT '{}',
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_page_access_control_updated_at
+  BEFORE UPDATE ON page_access_control
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+CREATE POLICY "Page access: read access"
+  ON page_access_control FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+CREATE POLICY "Page access: admin write"
+  ON page_access_control FOR ALL
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
+
+-- ----------------------------------------
+-- 19. QUICK_LINKS (Hızlı bağlantılar)
+-- ----------------------------------------
+CREATE TABLE IF NOT EXISTS quick_links (
+  id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  title_tr    TEXT        NOT NULL CHECK (char_length(title_tr) BETWEEN 1 AND 100),
+  title_en    TEXT,
+  url         TEXT        NOT NULL,
+  icon        TEXT,
+  order_index INT         NOT NULL DEFAULT 0 CHECK (order_index >= 0),
+  is_active   BOOLEAN     NOT NULL DEFAULT true,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_quick_links_updated_at
+  BEFORE UPDATE ON quick_links
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+CREATE POLICY "Quick links: read access"
+  ON quick_links FOR SELECT
+  TO anon, authenticated
+  USING (
+    is_active = true
+    OR
+    is_admin((select auth.uid()))
+  );
+
+CREATE POLICY "Quick links: admin write"
+  ON quick_links FOR ALL
+  TO authenticated
+  WITH CHECK (is_admin((select auth.uid())));
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- PERFORMANS INDEX'LERİ
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- Foreign Key Index'leri
+CREATE INDEX IF NOT EXISTS idx_announcements_author_id ON announcements(author_id);
+CREATE INDEX IF NOT EXISTS idx_events_author_id ON events(author_id);
+CREATE INDEX IF NOT EXISTS idx_photos_album_id ON photos(album_id);
