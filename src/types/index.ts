@@ -84,7 +84,9 @@ export interface HeroSlide {
   title_en: string | null;
   subtitle_tr: string | null;
   subtitle_en: string | null;
-  image_url: string;
+  image_url: string | null;
+  media_type: 'image' | 'video';
+  video_url: string | null;
   cta_text_tr: string | null;
   cta_text_en: string | null;
   cta_link: string | null;

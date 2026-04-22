@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 
@@ -12,6 +13,8 @@ interface HeroSlide {
   subtitle_tr: string;
   subtitle_en: string;
   image_url: string;
+  media_type?: 'image' | 'video';
+  video_url?: string | null;
   cta_text_tr: string;
   cta_text_en: string;
   cta_link: string;
@@ -27,6 +30,7 @@ export function HeroSlider({ slides, autoPlayInterval = 5000 }: HeroSliderProps)
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const { lang } = useLanguage();
+  const videoRefs = useRef<Map<number, HTMLVideoElement>>(new Map());
 
   const goToSlide = useCallback((index: number) => {
     setCurrentIndex(index);
@@ -51,6 +55,18 @@ export function HeroSlider({ slides, autoPlayInterval = 5000 }: HeroSliderProps)
     return () => clearInterval(interval);
   }, [isAutoPlaying, autoPlayInterval, goToNext, slides.length]);
 
+  // Handle video playback when slide changes
+  useEffect(() => {
+    videoRefs.current.forEach((video, index) => {
+      if (index === currentIndex) {
+        video.currentTime = 0;
+        video.play().catch(() => {/* autoplay may be blocked */});
+      } else {
+        video.pause();
+      }
+    });
+  }, [currentIndex]);
+
   // Pause auto-play on hover
   const handleMouseEnter = () => setIsAutoPlaying(false);
   const handleMouseLeave = () => setIsAutoPlaying(true);
@@ -71,19 +87,41 @@ export function HeroSlider({ slides, autoPlayInterval = 5000 }: HeroSliderProps)
       onMouseLeave={handleMouseLeave}
     >
       {/* Slides */}
-      {slides.map((slide, index) => (
+      {slides.map((slide, index) => {
+        const isVideo = slide.media_type === 'video' && slide.video_url;
+        const isImage = slide.image_url;
+        return (
         <div
           key={slide.id}
           className={`hero-slide ${index === currentIndex ? 'active' : ''}`}
         >
-          {/* Background Image */}
-          <div 
-            className="hero-slide-bg"
-            style={{ 
-              backgroundImage: `url(${slide.image_url})`,
-              animation: index === currentIndex ? 'hero-zoom 10s ease-out forwards' : 'none'
-            }}
-          />
+          {/* Background Media */}
+          {isVideo ? (
+            <video
+              ref={(el) => {
+                if (el) videoRefs.current.set(index, el);
+                else videoRefs.current.delete(index);
+              }}
+              className="hero-slide-video"
+              src={slide.video_url!}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+            />
+          ) : isImage ? (
+            <Image
+              src={slide.image_url}
+              alt={lang === 'tr' ? slide.title_tr : (slide.title_en || slide.title_tr)}
+              fill
+              sizes="100vw"
+              priority={index === 0}
+              quality={80}
+              className={`object-cover ${index === currentIndex ? 'animate-hero-zoom' : ''}`}
+            />
+          ) : (
+            <div className="absolute inset-0 gradient-hero" />
+          )}
           
           {/* Gradient Overlay */}
           <div className="absolute inset-0 gradient-overlay" />
@@ -120,7 +158,8 @@ export function HeroSlider({ slides, autoPlayInterval = 5000 }: HeroSliderProps)
             </div>
           </div>
         </div>
-      ))}
+        );
+      })}
 
       {/* Navigation Arrows (only show if more than 1 slide) */}
       {slides.length > 1 && (

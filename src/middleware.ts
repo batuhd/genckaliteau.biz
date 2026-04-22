@@ -3,10 +3,54 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // ═══════════════════════════════════════
+  // 1. BAKIM MODU KONTROLÜ (Public sayfalar)
+  // ═══════════════════════════════════════
+  if (
+    !pathname.startsWith("/admin") &&
+    !pathname.startsWith("/erisim-engellendi") &&
+    !pathname.startsWith("/_next") &&
+    !pathname.startsWith("/api") &&
+    !pathname.includes(".")
+  ) {
+    try {
+      const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+          cookies: {
+            get(name: string) {
+              return request.cookies.get(name)?.value;
+            },
+          },
+        },
+      );
+
+      const { data } = await supabase
+        .from("global_settings")
+        .select("setting_value")
+        .eq("setting_key", "maintenance_mode")
+        .single();
+
+      if (data?.setting_value === true) {
+        return NextResponse.redirect(
+          new URL("/erisim-engellendi", request.url),
+        );
+      }
+    } catch {
+      // Hata durumunda siteyi açık tut
+    }
+  }
+
+  // ═══════════════════════════════════════
+  // 2. ADMIN ROUTE KORUMASI
+  // ═══════════════════════════════════════
   // Admin route'ları kontrol et (giris hariç)
   if (
-    request.nextUrl.pathname.startsWith("/admin/") &&
-    !request.nextUrl.pathname.startsWith("/admin/giris")
+    pathname.startsWith("/admin/") &&
+    !pathname.startsWith("/admin/giris")
   ) {
     // Supabase server client oluştur
     const supabase = createServerClient(
@@ -31,7 +75,7 @@ export async function middleware(request: NextRequest) {
     if (error || !user) {
       const loginUrl = new URL("/admin/giris", request.url);
       // Orijinal URL'i redirect parametresi olarak ekle
-      loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
+      loginUrl.searchParams.set("redirect", pathname);
       return NextResponse.redirect(loginUrl);
     }
 
@@ -51,7 +95,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Login sayfasına giriş yapmış kullanıcıyı admin'e yönlendir
-  if (request.nextUrl.pathname === "/admin/giris") {
+  if (pathname === "/admin/giris") {
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -96,5 +140,9 @@ export async function middleware(request: NextRequest) {
 
 // Middleware'in çalışacağı route'lar
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: [
+    "/admin/:path*",
+    // Public sayfalar için bakım modu kontrolü
+    "/((?!_next/static|_next/image|favicon.ico|images|fonts|robots.txt|sitemap.xml).*)",
+  ],
 };

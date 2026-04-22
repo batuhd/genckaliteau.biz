@@ -15,6 +15,7 @@ import {
   ChevronUp,
   ChevronDown,
   Image as ImageIcon,
+  Video,
   X,
   Save,
   Globe,
@@ -29,6 +30,8 @@ interface HeroSlide {
   subtitle_tr: string;
   subtitle_en: string;
   image_url: string;
+  media_type: 'image' | 'video';
+  video_url: string;
   cta_text_tr: string;
   cta_text_en: string;
   cta_link: string;
@@ -56,7 +59,7 @@ export default function HeroSliderAdminPage() {
       const { data, error } = await supabase
         .from("hero_slides")
         .select(
-          "id, title_tr, title_en, subtitle_tr, subtitle_en, image_url, cta_text_tr, cta_text_en, cta_link, order_index, is_active",
+          "id, title_tr, title_en, subtitle_tr, subtitle_en, image_url, media_type, video_url, cta_text_tr, cta_text_en, cta_link, order_index, is_active",
         )
         .order("order_index", { ascending: true });
 
@@ -81,7 +84,9 @@ export default function HeroSliderAdminPage() {
         title_en: editingSlide.title_en,
         subtitle_tr: editingSlide.subtitle_tr,
         subtitle_en: editingSlide.subtitle_en,
-        image_url: editingSlide.image_url,
+        image_url: editingSlide.media_type === 'image' ? (editingSlide.image_url || null) : null,
+        media_type: editingSlide.media_type,
+        video_url: editingSlide.media_type === 'video' ? (editingSlide.video_url || null) : null,
         cta_text_tr: editingSlide.cta_text_tr,
         cta_text_en: editingSlide.cta_text_en,
         cta_link: editingSlide.cta_link,
@@ -196,6 +201,8 @@ export default function HeroSliderAdminPage() {
       subtitle_tr: "",
       subtitle_en: "",
       image_url: "",
+      media_type: "image",
+      video_url: "",
       cta_text_tr: "Keşfet",
       cta_text_en: "Explore",
       cta_link: "/hakkimizda",
@@ -207,7 +214,18 @@ export default function HeroSliderAdminPage() {
   };
 
   const openEditModal = (slide: HeroSlide) => {
-    setEditingSlide({ ...slide });
+    setEditingSlide({
+      ...slide,
+      image_url: slide.image_url || "",
+      video_url: slide.video_url || "",
+      media_type: slide.media_type || "image",
+      title_en: slide.title_en || "",
+      subtitle_tr: slide.subtitle_tr || "",
+      subtitle_en: slide.subtitle_en || "",
+      cta_text_tr: slide.cta_text_tr || "",
+      cta_text_en: slide.cta_text_en || "",
+      cta_link: slide.cta_link || "",
+    });
     setModalLang("tr");
     setIsModalOpen(true);
   };
@@ -248,9 +266,9 @@ export default function HeroSliderAdminPage() {
           <div>
             <h3 className="font-semibold text-blue-900">Bilgi</h3>
             <p className="text-sm text-blue-700 mt-1">
-              Resim URL&apos;si olarak imgbb.co veya benzeri bir servisten
-              aldığınız doğrudan linki kullanabilirsiniz. Örnek:
-              https://i.ibb.co/xxxxx/image.jpg
+              Resim veya video URL&apos;si ekleyebilirsiniz. Video için
+              Cloudinary, Google Drive veya benzeri bir servisten
+              aldığınız doğrudan .mp4 linkini kullanabilirsiniz.
             </p>
           </div>
         </div>
@@ -285,9 +303,20 @@ export default function HeroSliderAdminPage() {
                 </button>
               </div>
 
-              {/* Image Preview */}
-              <div className="w-32 h-20 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                {slide.image_url ? (
+              {/* Image/Video Preview */}
+              <div className="w-32 h-20 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 relative">
+                {slide.media_type === 'video' && slide.video_url ? (
+                  <>
+                    <video
+                      src={slide.video_url}
+                      className="w-full h-full object-cover"
+                      muted
+                    />
+                    <div className="absolute top-1 right-1 bg-black/60 rounded px-1.5 py-0.5">
+                      <Video className="w-3 h-3 text-white" />
+                    </div>
+                  </>
+                ) : slide.image_url ? (
                   <img
                     src={slide.image_url}
                     alt={slide.title_tr}
@@ -309,6 +338,11 @@ export default function HeroSliderAdminPage() {
                   {slide.subtitle_tr}
                 </p>
                 <div className="flex items-center gap-2 mt-2">
+                  {slide.media_type === 'video' && (
+                    <span className="text-xs bg-purple-100 px-2 py-0.5 rounded text-purple-700 flex items-center gap-1">
+                      <Video className="w-3 h-3" /> Video
+                    </span>
+                  )}
                   {slide.title_en && (
                     <span className="text-xs bg-gray-100 px-2 py-0.5 rounded text-gray-600">
                       🇬🇧 EN mevcut
@@ -437,31 +471,119 @@ export default function HeroSliderAdminPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Sol Kolon - Görsel */}
+                {/* Sol Kolon - Medya */}
                 <div className="space-y-4">
+                  {/* Media Type Toggle */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      <ImageIcon className="w-4 h-4 inline mr-1" />
-                      Görsel URL <span className="text-red-500">*</span>
+                      Medya Türü
                     </label>
-                    <Input
-                      type="url"
-                      value={editingSlide.image_url}
-                      onChange={(e) =>
-                        setEditingSlide({
-                          ...editingSlide,
-                          image_url: e.target.value,
-                        })
-                      }
-                      placeholder="https://i.ibb.co/xxxxx/image.jpg"
-                      required
-                    />
-                    <p className="text-xs text-gray-500 mt-1.5">
-                      💡 imgbb.co&apos;ya yükleyebilirsiniz
-                    </p>
+                    <div className="flex items-center gap-2 bg-gray-100 p-1 rounded-lg">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingSlide({
+                            ...editingSlide,
+                            media_type: "image",
+                          })
+                        }
+                        className={cn(
+                          "flex-1 px-3 py-2 rounded-md text-sm font-medium transition-all flex items-center justify-center gap-2",
+                          editingSlide.media_type === "image"
+                            ? "bg-white text-[#E31837] shadow-sm"
+                            : "text-gray-600 hover:text-gray-900",
+                        )}
+                      >
+                        <ImageIcon className="w-4 h-4" />
+                        Resim
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingSlide({
+                            ...editingSlide,
+                            media_type: "video",
+                          })
+                        }
+                        className={cn(
+                          "flex-1 px-3 py-2 rounded-md text-sm font-medium transition-all flex items-center justify-center gap-2",
+                          editingSlide.media_type === "video"
+                            ? "bg-white text-[#E31837] shadow-sm"
+                            : "text-gray-600 hover:text-gray-900",
+                        )}
+                      >
+                        <Video className="w-4 h-4" />
+                        Video
+                      </button>
+                    </div>
                   </div>
 
-                  {editingSlide.image_url ? (
+                  {/* Video URL - sadece video modunda */}
+                  {editingSlide.media_type === "video" && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <Video className="w-4 h-4 inline mr-1" />
+                        Video URL{" "}
+                        <span className="text-gray-400 font-normal">(opsiyonel)</span>
+                      </label>
+                      <Input
+                        type="url"
+                        value={editingSlide.video_url || ""}
+                        onChange={(e) =>
+                          setEditingSlide({
+                            ...editingSlide,
+                            video_url: e.target.value,
+                          })
+                        }
+                        placeholder="https://res.cloudinary.com/.../video.mp4"
+                      />
+                      <p className="text-xs text-gray-500 mt-1.5">
+                        💡 Cloudinary veya benzeri servisten .mp4 linki
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Image URL - sadece resim modunda */}
+                  {editingSlide.media_type === "image" && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <ImageIcon className="w-4 h-4 inline mr-1" />
+                        Görsel URL{" "}
+                        <span className="text-gray-400 font-normal">(opsiyonel)</span>
+                      </label>
+                      <Input
+                        type="url"
+                        value={editingSlide.image_url || ""}
+                        onChange={(e) =>
+                          setEditingSlide({
+                            ...editingSlide,
+                            image_url: e.target.value,
+                          })
+                        }
+                        placeholder="https://i.ibb.co/xxxxx/image.jpg"
+                      />
+                      <p className="text-xs text-gray-500 mt-1.5">
+                        💡 imgbb.co&apos;ya yükleyebilirsiniz
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Preview */}
+                  {editingSlide.media_type === "video" && editingSlide.video_url ? (
+                    <div className="aspect-[16/9] bg-gray-100 rounded-lg overflow-hidden border">
+                      <video
+                        src={editingSlide.video_url}
+                        className="w-full h-full object-cover"
+                        muted
+                        loop
+                        playsInline
+                        autoPlay
+                        onError={(e) => {
+                          (e.target as HTMLVideoElement).style.display = "none";
+                        }}
+                      />
+                    </div>
+                  ) : editingSlide.media_type === "image" && editingSlide.image_url ? (
                     <div className="aspect-[16/9] bg-gray-100 rounded-lg overflow-hidden border">
                       <img
                         src={editingSlide.image_url}
@@ -474,8 +596,17 @@ export default function HeroSliderAdminPage() {
                     </div>
                   ) : (
                     <div className="aspect-[16/9] bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400">
-                      <ImageIcon className="w-12 h-12 mb-2" />
-                      <span className="text-sm">Görsel önizlemesi</span>
+                      {editingSlide.media_type === "video" ? (
+                        <>
+                          <Video className="w-12 h-12 mb-2" />
+                          <span className="text-sm">Video önizlemesi</span>
+                        </>
+                      ) : (
+                        <>
+                          <ImageIcon className="w-12 h-12 mb-2" />
+                          <span className="text-sm">Görsel önizlemesi</span>
+                        </>
+                      )}
                     </div>
                   )}
 

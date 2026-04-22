@@ -110,6 +110,8 @@ interface HeroSlide {
   subtitle_tr: string;
   subtitle_en: string;
   image_url: string;
+  media_type?: 'image' | 'video';
+  video_url?: string | null;
   cta_text_tr: string;
   cta_text_en: string;
   cta_link: string;
@@ -133,7 +135,7 @@ async function getHomePageData() {
       supabase
         .from("hero_slides")
         .select(
-          "id, title_tr, title_en, subtitle_tr, subtitle_en, image_url, cta_text_tr, cta_text_en, cta_link, order_index",
+          "id, title_tr, title_en, subtitle_tr, subtitle_en, image_url, media_type, video_url, cta_text_tr, cta_text_en, cta_link, order_index",
         )
         .eq("is_active", true)
         .order("order_index", { ascending: true }),
