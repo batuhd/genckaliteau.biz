@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { ArrowLeft, Users, Target, Eye, BookOpen, Linkedin, Instagram, Github, Globe } from 'lucide-react';
+import { ArrowLeft, Users, Target, Eye, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
+import { TeamMemberModal } from '@/components/shared/TeamMemberModal';
 import type { PageContent, TeamMember } from '@/types';
 import type { Metadata } from 'next';
 
@@ -179,73 +179,7 @@ export default async function AboutPage({
                   <h2 className="text-2xl font-bold text-[#1B2A4A] mb-8">
                     {lang === 'tr' ? 'Yönetim Kurulumuz' : 'Our Team'}
                   </h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {team.map((member) => (
-                      <div key={member.id} className="bg-gray-50 rounded-xl p-6 text-center">
-                        <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-gray-200 overflow-hidden">
-                          {member.image_url ? (
-                            <Image
-                              src={member.image_url}
-                              alt={member.name}
-                              width={96}
-                              height={96}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1B2A4A] to-[#003366]">
-                              <Users className="w-8 h-8 text-white/50" />
-                            </div>
-                          )}
-                        </div>
-                        <h3 className="font-semibold text-[#1B2A4A] mb-1">{member.name}</h3>
-                        <p className="text-sm text-gray-500 mb-4">
-                          {lang === 'tr' ? member.role_tr : (member.role_en || member.role_tr)}
-                        </p>
-                        <div className="flex items-center justify-center gap-2">
-                          {member.social_linkedin && (
-                            <a
-                              href={member.social_linkedin}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-8 h-8 rounded-full bg-[#0077B5]/10 flex items-center justify-center text-[#0077B5] hover:bg-[#0077B5] hover:text-white transition-colors"
-                            >
-                              <Linkedin className="w-4 h-4" />
-                            </a>
-                          )}
-                          {member.social_instagram && (
-                            <a
-                              href={member.social_instagram}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-8 h-8 rounded-full bg-[#E4405F]/10 flex items-center justify-center text-[#E4405F] hover:bg-[#E4405F] hover:text-white transition-colors"
-                            >
-                              <Instagram className="w-4 h-4" />
-                            </a>
-                          )}
-                          {member.social_github && (
-                            <a
-                              href={member.social_github}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-8 h-8 rounded-full bg-gray-800/10 flex items-center justify-center text-gray-800 hover:bg-gray-800 hover:text-white transition-colors"
-                            >
-                              <Github className="w-4 h-4" />
-                            </a>
-                          )}
-                          {member.social_website && (
-                            <a
-                              href={member.social_website}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-8 h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 hover:bg-blue-500 hover:text-white transition-colors"
-                            >
-                              <Globe className="w-4 h-4" />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  <TeamMemberModal team={team} lang={lang} />
                 </section>
               )}
             </div>
