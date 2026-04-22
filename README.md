@@ -35,7 +35,17 @@
 - [Özellikler](#özellikler)
 - [Teknoloji Stack'i](#teknoloji-stacki)
 - [Proje Yapısı](#proje-yapısı)
-- [Veritabanı Şeması](#veritabanı-şeması)
+- [Veritabanı Mimarisi](#veritabanı-mimarisi)
+  - [Şema Diyagramları](#şema-diyagramları)
+  - [public Şeması](#public-şeması)
+  - [auth Şeması](#auth-şeması)
+  - [storage Şeması](#storage-şeması)
+  - [realtime Şeması](#realtime-şeması)
+  - [extensions Şeması](#extensions-şeması)
+  - [net Şeması](#net-şeması)
+  - [supabase_functions Şeması](#supabase_functions-şeması)
+  - [vault Şeması](#vault-şeması)
+- [Veritabanı Şeması (Detaylı)](#veritabanı-şeması-detaylı)
 - [Ortam Değişkenleri](#ortam-değişkenleri)
 - [Kurulum](#kurulum)
 - [Kullanılabilir Komutlar](#kullanılabilir-komutlar)
@@ -271,9 +281,948 @@ gkau/
 
 ---
 
-## 🗄️ Veritabanı Şeması
+## 🗄️ Veritabanı Mimarisi
 
-### Tablolar
+Bu bölümde Supabase PostgreSQL veritabanının tüm şemaları, tabloları ve ilişkileri detaylı olarak açıklanmaktadır.
+
+### Şema Diyagramları
+
+Supabase veritabanı 8 farklı şema altında organize edilmiştir:
+
+| Şema | Açıklama | Tablo Sayısı |
+|------|----------|--------------|
+| **[public](#public-şeması)** | Ana uygulama tabloları | 18+ |
+| **[auth](#auth-şeması)** | Kimlik doğrulama ve yetkilendirme | 25+ |
+| **[storage](#storage-şeması)** | Dosya depolama ve yönetimi | 8+ |
+| **[realtime](#realtime-şeması)** | Gerçek zamanlı mesajlaşma | 2+ |
+| **[extensions](#extensions-şeması)** | PostgreSQL uzantıları | 2+ |
+| **[net](#net-şeması)** | HTTP istek yönetimi | 2 |
+| **[supabase_functions](#supabase_functions-şeması)** | Edge fonksiyonları | 2 |
+| **[vault](#vault-şeması)** | Gizli anahtar yönetimi | 2 |
+
+---
+
+### public Şeması
+
+<a name="public-şeması"></a>
+
+Ana uygulama tablolarını içeren şema. Tüm içerik, ayarlar ve yapılandırmalar burada saklanır.
+
+**Tablolar:** `announcements`, `events`, `albums`, `photos`, `team_members`, `sponsors`, `hero_slides`, `quick_links`, `page_contents`, `faqs`, `page_access_control`, `global_settings`, `admin_users`, `site_settings`, `contact_info`, `footer_links`, `footer_settings`, `social_links`, `easter_egg_config`
+
+```mermaid
+erDiagram
+    announcements {
+        uuid id PK
+        varchar title_tr
+        varchar title_en
+        varchar slug UK
+        text content_tr
+        text content_en
+        text excerpt_tr
+        text excerpt_en
+        varchar category
+        text image_url
+        boolean is_published
+        timestamptz published_at
+        timestamptz created_at
+        timestamptz updated_at
+        uuid author_id FK
+    }
+    
+    events {
+        uuid id PK
+        varchar title_tr
+        varchar title_en
+        varchar slug UK
+        text description_tr
+        text description_en
+        varchar location
+        timestamptz event_date
+        timestamptz event_end_date
+        text image_url
+        text registration_link
+        boolean is_published
+        boolean is_popup
+        timestamptz created_at
+        timestamptz updated_at
+        uuid author_id FK
+    }
+    
+    albums {
+        uuid id PK
+        varchar title_tr
+        varchar title_en
+        varchar slug UK
+        text description_tr
+        text description_en
+        text cover_image_url
+        timestamptz created_at
+    }
+    
+    photos {
+        uuid id PK
+        uuid album_id FK
+        text url
+        text caption_tr
+        text caption_en
+        int4 sort_order
+        timestamptz created_at
+    }
+    
+    team_members {
+        uuid id PK
+        varchar name
+        varchar role_tr
+        varchar role_en
+        text image_url
+        text social_linkedin
+        text social_instagram
+        int4 sort_order
+        timestamptz created_at
+    }
+    
+    sponsors {
+        uuid id PK
+        varchar name
+        text logo_url
+        text website_url
+        int4 order_index
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    hero_slides {
+        uuid id PK
+        varchar title_tr
+        varchar title_en
+        varchar subtitle_tr
+        varchar subtitle_en
+        text image_url
+        varchar cta_text_tr
+        varchar cta_text_en
+        text cta_link
+        int4 order_index
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    faqs {
+        uuid id PK
+        text question_tr
+        text question_en
+        text answer_tr
+        text answer_en
+        int4 sort_order
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    page_contents {
+        uuid id PK
+        varchar page_slug UK
+        varchar title_tr
+        varchar title_en
+        text content_tr
+        text content_en
+        boolean is_published
+        varchar meta_description_en
+        varchar meta_description_tr
+        varchar page_slug
+        boolean show_on_contact_page
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    quick_links {
+        uuid id PK
+        varchar title_tr
+        varchar title_en
+        varchar icon
+        text link
+        int4 order_index
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    page_access_control {
+        uuid id PK
+        varchar page_path UK
+        varchar page_name_tr
+        varchar page_name_en
+        boolean is_accessible
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    global_settings {
+        uuid id PK
+        varchar setting_key UK
+        boolean setting_value
+        timestamptz updated_at
+    }
+    
+    admin_users {
+        uuid user_id PK,FK
+        timestamptz created_at
+    }
+    
+    site_settings {
+        varchar key PK
+        jsonb value
+        timestamptz updated_at
+    }
+    
+    contact_info {
+        uuid id PK
+        varchar type
+        text value_tr
+        text value_en
+        varchar icon
+        boolean is_primary
+        boolean is_active
+        int4 order_index
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    social_links {
+        uuid id PK
+        varchar platform
+        text url
+        varchar icon
+        int4 order_index
+        boolean is_active
+        boolean show_on_contact_page
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    footer_links {
+        uuid id PK
+        varchar section
+        varchar title_tr
+        varchar title_en
+        text url
+        int4 order_index
+        boolean is_active
+        boolean show_on_contact_page
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    footer_settings {
+        uuid id PK
+        text logo_url
+        text description_tr
+        text description_en
+        varchar copyright_text_tr
+        varchar copyright_text_en
+        boolean show_social_links
+        boolean show_contact_info
+        boolean show_recent_news
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    easter_egg_config {
+        int4 id PK
+        varchar key UK
+        text value
+        timestamptz created_at
+    }
+
+    albums ||--o{ photos : "contains"
+    admin_users }o--|| auth_users : "references"
+```
+
+#### public Şeması İlişkileri
+
+| Tablo | İlişki | Hedef Tablo | Açıklama |
+|-------|--------|-------------|----------|
+| `photos` | N:1 | `albums` | Her fotoğraf bir albüme aittir |
+| `announcements` | N:1 | `auth.users` | Duyuruların yazarı (author_id) |
+| `events` | N:1 | `auth.users` | Etkinliklerin yazarı (author_id) |
+| `admin_users` | 1:1 | `auth.users` | Admin yetkilendirme |
+
+---
+
+### auth Şeması
+
+<a name="auth-şeması"></a>
+
+Supabase Auth sistemi tarafından kullanılan kimlik doğrulama ve yetkilendirme tabloları.
+
+**Tablolar:** `users`, `sessions`, `refresh_tokens`, `instances`, `audit_log_entries`, `schema_migrations`, `flow_state`, `sso_providers`, `sso_domains`, `saml_providers`, `saml_relay_states`, `identities`, `mfa_factors`, `mfa_challenges`, `mfa_amr_claims`, `one_time_tokens`, `webauthn_credentials`, `webauthn_challenges`, `oauth_clients`, `oauth_authorizations`, `oauth_consents`, `oauth_client_states`
+
+```mermaid
+erDiagram
+    users {
+        uuid id PK
+        varchar aud
+        varchar role
+        varchar email UK
+        varchar encrypted_password
+        timestamptz email_confirmed_at
+        timestamptz invited_at
+        varchar confirmation_token
+        timestamptz confirmation_sent_at
+        varchar recovery_token
+        timestamptz recovery_sent_at
+        varchar email_change_token_new
+        varchar email_change
+        timestamptz email_change_sent_at
+        timestamptz new_email
+        varchar phone
+        timestamptz phone_confirmed_at
+        varchar phone_change
+        varchar phone_change_token
+        timestamptz phone_change_sent_at
+        timestamptz confirmed_at
+        timestamptz email_change_confirm_status
+        timestamptz banned_until
+        varchar reauthentication_token
+        timestamptz reauthentication_sent_at
+        boolean is_sso_user
+        timestamptz deleted_at
+        boolean is_anonymous
+        timestamptz created_at
+        timestamptz updated_at
+        varchar instance_id FK
+    }
+    
+    sessions {
+        uuid id PK
+        uuid user_id FK
+        timestamp created_at
+        timestamp updated_at
+        varchar factor_id
+        varchar aal
+        timestamptz not_after
+        uuid refreshed_at
+        uuid user_agent
+        inet ip
+        varchar tag
+    }
+    
+    refresh_tokens {
+        bigint id PK
+        varchar token UK
+        uuid user_id FK
+        uuid session_id FK
+        boolean revoked
+        timestamptz created_at
+        timestamptz updated_at
+        varchar parent
+        uuid instance_id
+    }
+    
+    instances {
+        uuid id PK
+        uuid uuid UK
+        varchar raw_base_config
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    audit_log_entries {
+        uuid id PK
+        timestamptz created_at
+        uuid instance_id
+        varchar ip_address
+        jsonb payload
+    }
+    
+    schema_migrations {
+        varchar version PK
+    }
+    
+    flow_state {
+        uuid id PK
+        varchar user_id
+        varchar auth_code
+        timestamptz auth_code_issued_at
+        varchar code_challenge
+        varchar code_challenge_method
+        varchar provider_type
+        varchar provider_access_token
+        varchar provider_refresh_token
+        timestamptz created_at
+        timestamptz updated_at
+        varchar authentication_method
+    }
+    
+    sso_providers {
+        uuid id PK
+        timestamptz created_at
+        timestamptz updated_at
+        varchar resource_id
+        uuid sso_provider_id FK
+    }
+    
+    sso_domains {
+        uuid id PK
+        timestamptz created_at
+        timestamptz updated_at
+        varchar domain
+        uuid sso_provider_id FK
+    }
+    
+    saml_providers {
+        uuid id PK
+        uuid sso_provider_id FK
+        timestamptz created_at
+        timestamptz updated_at
+        varchar entity_id
+        varchar metadata_url
+        varchar metadata_xml
+        varchar name_id_format
+    }
+    
+    saml_relay_states {
+        uuid id PK
+        timestamptz created_at
+        timestamptz updated_at
+        uuid flow_state_id FK
+        uuid sso_provider_id FK
+        varchar request_id
+        varchar for_email
+        varchar redirect_to
+    }
+    
+    auth_identities {
+        uuid id PK
+        uuid user_id FK
+        timestamptz created_at
+        timestamptz updated_at
+        varchar provider
+        varchar id
+        jsonb identity_data
+        timestamptz last_sign_in_at
+        varchar provider_id
+    }
+    
+    mfa_factors {
+        uuid id PK
+        timestamptz created_at
+        timestamptz updated_at
+        varchar status
+        varchar friendly_name
+        varchar factor_type
+        uuid user_id FK
+        varchar secret
+        varchar phone
+        jsonb web_authn_credential
+        varchar web_authn_aaguid
+        varchar web_authn_credential_id
+    }
+    
+    mfa_challenges {
+        uuid id PK
+        timestamptz created_at
+        timestamptz verified_at
+        uuid factor_id FK
+        varchar ip_address
+        text otp_code
+        varchar web_authn_session_data
+    }
+    
+    mfa_amr_claims {
+        uuid id PK
+        timestamptz created_at
+        timestamptz updated_at
+        varchar session_id
+        varchar authentication_method
+        varchar provider_id
+    }
+    
+    one_time_tokens {
+        uuid id PK
+        timestamptz created_at
+        timestamptz updated_at
+        uuid user_id FK
+        varchar relates_to
+        varchar token_hash UK
+        varchar token_type
+    }
+    
+    webauthn_credentials {
+        uuid id PK
+        uuid user_id FK
+        timestamptz created_at
+        timestamptz updated_at
+        varchar friendly_name
+        varchar credential_id
+        varchar public_key
+        bigint sign_count
+        boolean is_discoverable_credential
+    }
+    
+    webauthn_challenges {
+        uuid id PK
+        uuid user_id FK
+        varchar challenge_type
+        timestamptz created_at
+        timestamptz expires_at
+        jsonb session_data
+    }
+    
+    oauth_clients {
+        uuid id PK
+        varchar client_id UK
+        timestamptz created_at
+        timestamptz updated_at
+        boolean deleted
+        varchar client_name
+        varchar client_secret_hash
+        varchar client_type
+        varchar allowed_redirect_uris
+        varchar redirect_uris
+        varchar grant_types
+        varchar response_types
+        varchar scope
+        varchar logo_uri
+        varchar client_uri
+        varchar policy_uri
+        varchar tos_uri
+        varchar registration_access_token
+        varchar registration_client_uri
+        varchar token_endpoint_auth_method
+        varchar jwks_uri
+        jsonb jwks
+        jsonb software_statement
+        varchar software_id
+        varchar software_version
+        varchar request_object_encryption_alg
+        varchar request_object_encryption_enc
+        varchar request_object_signing_alg
+        varchar userinfo_signed_response_alg
+        varchar userinfo_encrypted_response_alg
+        varchar userinfo_encrypted_response_enc
+        varchar id_token_signed_response_alg
+        varchar id_token_encrypted_response_alg
+        varchar id_token_encrypted_response_enc
+        varchar token_endpoint_auth_signing_alg
+        boolean require_auth_time
+        int4 default_max_age
+        varchar default_acr_values
+        varchar initiate_login_uri
+        boolean require_pushed_authorization_requests
+    }
+    
+    oauth_authorizations {
+        uuid id PK
+        varchar authorization_code UK
+        uuid user_id FK
+        varchar client_id FK
+        timestamptz created_at
+        timestamptz expires_at
+        varchar code_challenge
+        varchar code_challenge_method
+        varchar redirect_uri
+        varchar response_type
+        varchar state
+        varchar scope
+        varchar approved_at
+        timestamptz revoked_at
+    }
+    
+    oauth_consents {
+        uuid id PK
+        uuid user_id FK
+        uuid client_id FK
+        varchar scopes
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    oauth_client_states {
+        uuid id PK
+        uuid user_id FK
+        varchar provider_type
+        timestamptz created_at
+    }
+
+    users ||--o{ sessions : "has"
+    users ||--o{ refresh_tokens : "has"
+    users ||--o{ auth_identities : "has"
+    users ||--o{ mfa_factors : "has"
+    users ||--o{ webauthn_credentials : "has"
+    users ||--o{ one_time_tokens : "has"
+    sessions ||--o{ refresh_tokens : "contains"
+    sso_providers ||--o{ sso_domains : "has"
+    sso_providers ||--o{ saml_providers : "has"
+    oauth_clients ||--o{ oauth_authorizations : "receives"
+    users ||--o{ oauth_authorizations : "grants"
+    users ||--o{ oauth_consents : "gives"
+    mfa_factors ||--o{ mfa_challenges : "receives"
+```
+
+#### auth Şeması Ana Tabloları
+
+| Tablo | Açıklama |
+|-------|----------|
+| `users` | Kullanıcı hesapları ve kimlik bilgileri |
+| `sessions` | Aktif oturumlar |
+| `refresh_tokens` | Token yenileme |
+| `mfa_factors` | Çok faktörlü kimlik doğrulama ayarları |
+| `identities` | Sosyal kimlikler (OAuth) |
+| `sso_providers` | SSO sağlayıcıları |
+
+---
+
+### storage Şeması
+
+<a name="storage-şeması"></a>
+
+Dosya depolama ve bucket yönetimi için kullanılan tablolar.
+
+**Tablolar:** `buckets`, `objects`, `s3_multipart_uploads`, `s3_multipart_uploads_parts`, `buckets_vectors`, `vector_indexes`, `buckets_analytics`, `migrations`
+
+```mermaid
+erDiagram
+    buckets {
+        text id PK
+        text name UK
+        uuid owner
+        timestamptz created_at
+        timestamptz updated_at
+        boolean public
+        text file_size_limit
+        _text allowed_mime_types
+        text owner_id
+        boolean avif_autodetection
+    }
+    
+    objects {
+        uuid id PK
+        text bucket_id FK
+        text name
+        uuid owner
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz last_accessed_at
+        jsonb metadata
+        text path_tokens
+        jsonb user_metadata
+        text version
+        text owner_id
+    }
+    
+    s3_multipart_uploads {
+        text id PK
+        text in_progress_size
+        text upload_signature
+        text bucket_id FK
+        text key
+        timestamptz created_at
+        jsonb metadata
+        jsonb user_metadata
+        text version
+        text owner_id
+    }
+    
+    s3_multipart_uploads_parts {
+        uuid id PK
+        text bucket_id FK
+        text upload_id FK
+        int4 size
+        int4 part_number
+        text key
+        timestamptz created_at
+        text etag
+        text owner_id
+        text version
+    }
+    
+    buckets_vectors {
+        text id PK
+        timestamptz created_at
+        timestamptz updated_at
+        storage.buckettype type
+    }
+    
+    vector_indexes {
+        text id PK
+        text bucket_id FK
+        timestamptz created_at
+        timestamptz updated_at
+        text data_type
+        int4 dimension
+        text distance_metric
+        jsonb metadata_configuration
+        text name
+    }
+    
+    buckets_analytics {
+        uuid id PK
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at
+        text format
+        text name
+        storage.buckettype type
+    }
+    
+    migrations {
+        int4 id PK
+        timestamp executed_at
+        varchar hash
+        varchar name
+    }
+
+    buckets ||--o{ objects : "contains"
+    buckets ||--o{ s3_multipart_uploads : "has"
+    s3_multipart_uploads ||--o{ s3_multipart_uploads_parts : "contains"
+    buckets ||--o{ buckets_vectors : "extends"
+    buckets ||--o{ vector_indexes : "indexed"
+    buckets ||--o{ buckets_analytics : "tracked"
+```
+
+---
+
+### realtime Şeması
+
+<a name="realtime-şeması"></a>
+
+Gerçek zamanlı mesajlaşma ve abonelikler için kullanılan tablolar.
+
+**Tablolar:** `messages`, `subscription`, `schema_migrations`
+
+```mermaid
+erDiagram
+    messages {
+        uuid id PK
+        timestamptz inserted_at
+        timestamptz updated_at
+        text topic
+        text event
+        jsonb payload
+        boolean private
+        text extension
+    }
+    
+    subscription {
+        bigint id PK
+        uuid subscription_id
+        timestamptz created_at
+        text entity
+        regrole claims_role
+        jsonb claims
+        _text filters
+        realtime.user_defined_filter filters
+        text action_filter
+    }
+    
+    schema_migrations {
+        int8 version PK
+        timestamp inserted_at
+    }
+```
+
+---
+
+### extensions Şeması
+
+<a name="extensions-şeması"></a>
+
+PostgreSQL performans uzantıları.
+
+**Tablolar:** `pg_stat_statements`, `pg_stat_statements_info`
+
+```mermaid
+erDiagram
+    pg_stat_statements_info {
+        int8 dealloc
+        timestamptz stats_reset
+    }
+    
+    pg_stat_statements {
+        int8 userid
+        oid dbid
+        int8 toplevel
+        int8 queryid
+        text query
+        int8 plans
+        float8 total_plan_time
+        float8 min_plan_time
+        float8 max_plan_time
+        float8 mean_plan_time
+        float8 stddev_plan_time
+        int8 calls
+        float8 total_exec_time
+        float8 min_exec_time
+        float8 max_exec_time
+        float8 mean_exec_time
+        float8 stddev_exec_time
+        int8 rows
+        int8 shared_blks_hit
+        int8 shared_blks_read
+        int8 shared_blks_dirtied
+        int8 shared_blks_written
+        int8 local_blks_hit
+        int8 local_blks_read
+        int8 local_blks_dirtied
+        int8 local_blks_written
+        int8 temp_blks_read
+        int8 temp_blks_written
+        float8 shared_blk_read_time
+        float8 shared_blk_write_time
+        float8 local_blk_read_time
+        float8 local_blk_write_time
+        float8 temp_blk_read_time
+        float8 temp_blk_write_time
+        int8 wal_records
+        int8 wal_fpi
+        numeric wal_bytes
+        int8 jit_functions
+        float8 jit_generation_time
+        int8 jit_inlining_count
+        float8 jit_inlining_time
+        int8 jit_optimization_count
+        float8 jit_optimization_time
+        int8 jit_emission_count
+        float8 jit_emission_time
+        int8 jit_deform_count
+        float8 jit_deform_time
+        timestamptz stats_since
+        timestamptz minmax_stats_since
+    }
+```
+
+---
+
+### net Şeması
+
+<a name="net-şeması"></a>
+
+HTTP istek yönetimi için kullanılan tablolar.
+
+**Tablolar:** `http_request_queue`, `http_response`
+
+```mermaid
+erDiagram
+    http_request_queue {
+        bigint id PK
+        text method
+        text url
+        jsonb headers
+        bytea body
+        int4 timeout_milliseconds
+    }
+    
+    http_response {
+        int8 id PK
+        int4 status_code
+        text content_type
+        jsonb headers
+        text content
+        boolean timed_out
+        text error_msg
+        timestamptz created
+    }
+```
+
+---
+
+### supabase_functions Şeması
+
+<a name="supabase_functions-şeması"></a>
+
+Edge fonksiyonları için hooks ve migrasyonlar.
+
+**Tablolar:** `migrations`, `hooks`
+
+```mermaid
+erDiagram
+    hooks {
+        bigint id PK
+        timestamptz created_at
+        varchar hook_name
+        int4 hook_table_id
+        int8 request_id
+    }
+    
+    migrations {
+        text version PK
+        timestamptz inserted_at
+    }
+```
+
+---
+
+### vault Şeması
+
+<a name="vault-şeması"></a>
+
+Gizli anahtar yönetimi için kullanılan tablolar.
+
+**Tablolar:** `secrets`, `decrypted_secrets`
+
+```mermaid
+erDiagram
+    secrets {
+        uuid id PK
+        uuid key_id
+        text name
+        text description
+        bytea nonce
+        text secret
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    
+    decrypted_secrets {
+        uuid id
+        uuid key_id
+        text name
+        text description
+        bytea nonce
+        text secret
+        text decrypted_secret
+        timestamptz created_at
+        timestamptz updated_at
+    }
+```
+
+---
+
+## 📊 Veritabanı Şeması (Detaylı)
+
+Bu bölümde public şeması altındaki tüm tabloların detaylı yapısı, kolon tipleri ve kısıtlamaları açıklanmaktadır.
+
+### 📑 Tablo İndeksi
+
+Hızlı erişim için tablolar:
+
+| # | Tablo | Açıklama |
+|---|-------|----------|
+| 1 | [announcements](#1-announcements-duyurular) | Duyurular ve haberler |
+| 2 | [events](#2-events-etkinlikler) | Etkinlik takvimi |
+| 3 | [albums](#3-albums-galeri-albümleri) | Fotoğraf albümleri |
+| 4 | [photos](#4-photos-fotoğraflar) | Albüm fotoğrafları |
+| 5 | [team_members](#5-team_members-yönetim-kurulu) | Yönetim kurulu üyeleri |
+| 6 | [sponsors](#6-sponsors-sponsorlar) | Sponsor ve iş birlikleri |
+| 7 | [hero_slides](#7-hero_slides-anasayfa-slider) | Anasayfa slider görselleri |
+| 8 | [quick_links](#8-quick_links-hızlı-erişim) | Hızlı erişim linkleri |
+| 9 | [page_contents](#9-page_contents-sayfa-içerikleri) | Dinamik sayfa içerikleri |
+| 10 | [faqs](#10-faqs-sıkça-sorulan-sorular) | SSS (FAQ) |
+| 11 | [page_access_control](#11-page_access_control-sayfa-erişim-kontrolü) | Sayfa erişim kontrolü |
+| 12 | [global_settings](#12-global_settings-genel-ayarlar) | Boolean tip genel ayarlar |
+| 13 | [admin_users](#13-admin_users-admin-kullanıcıları) | Admin kullanıcıları |
+| 14 | [contact_info](#14-contact_info-i̇letişim-bilgileri) | İletişim bilgileri |
+| 15 | [footer_links](#15-footer_links-footer-linkleri) | Footer linkleri |
+| 16 | [footer_settings](#16-footer_settings-footer-ayarları) | Footer ayarları |
+| 17 | [social_links](#17-social_links-sosyal-medya) | Sosyal medya linkleri |
+| 18 | [site_settings](#18-site_settings-site-ayarları) | JSONB site ayarları |
+| 19 | [easter_egg_config](#19-easter_egg_config-gizli-ayarlar) | Gizli Easter Egg ayarları |
+
+---
 
 #### 1. announcements (Duyurular)
 ```typescript
@@ -453,7 +1402,7 @@ gkau/
 ```
 > **Not:** Ana sayfa (`/`) bakım modunda bile her zaman erişilebilir.
 
-#### 13. global_settings (Genel Ayarlar - Boolean)
+#### 12. global_settings (Genel Ayarlar - Boolean)
 ```typescript
 {
   id: UUID (PK)
@@ -464,7 +1413,7 @@ gkau/
 ```
 > **Not:** Bu tablo boolean tipindeki genel ayarları içerir. Örneğin `maintenance_mode` (bakım modu) gibi açık/kapalı ayarlar burada saklanır.
 
-#### 14. admin_users (Admin Kullanıcıları)
+#### 13. admin_users (Admin Kullanıcıları)
 ```typescript
 {
   user_id: UUID (PK, FK)       // auth.users.id'ye referans
@@ -473,7 +1422,7 @@ gkau/
 ```
 > **Not:** Admin yetkilendirme `auth.users` tablosu üzerinden yönetilir. `admin_users` tablosuna bir kullanıcı ID'si eklenerek admin yetkisi verilir.
 
-#### 15. contact_info (İletişim Bilgileri)
+#### 14. contact_info (İletişim Bilgileri)
 ```typescript
 {
   id: UUID (PK)
@@ -489,7 +1438,7 @@ gkau/
 }
 ```
 
-#### 16. footer_links (Footer Linkleri)
+#### 15. footer_links (Footer Linkleri)
 ```typescript
 {
   id: UUID (PK)
@@ -505,7 +1454,7 @@ gkau/
 }
 ```
 
-#### 17. footer_settings (Footer Ayarları)
+#### 16. footer_settings (Footer Ayarları)
 ```typescript
 {
   id: UUID (PK)
@@ -537,6 +1486,27 @@ gkau/
   updated_at: timestamp
 }
 ```
+
+#### 18. site_settings (Site Ayarları - JSONB)
+```typescript
+{
+  key: string (PK)            // 'stats', 'social_links', 'contact_info', etc.
+  value: jsonb                // JSON veri
+  updated_at: timestamp
+}
+```
+> **Not:** Bu tablo JSONB formatında karmaşık site ayarlarını saklar. İstatistikler, sosyal medya linkleri grupları gibi yapılandırılmış veriler burada tutulur.
+
+#### 19. easter_egg_config (Gizli Easter Egg Ayarları)
+```typescript
+{
+  id: serial4 (PK)            // Otomatik artan ID
+  key: string (unique)        // Anahtar adı
+  value: text                 // Base64 encoded değer
+  created_at: timestamp
+}
+```
+> **Not:** Bu tablo uygulamanın gizli Easter Egg özelliği için yapılandırma saklar. Şifrelenmiş içerikler ve tetikleyici ayarları burada tutulur.
 
 ### RLS (Row Level Security) Politikaları
 
