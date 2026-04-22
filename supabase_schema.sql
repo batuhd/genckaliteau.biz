@@ -124,6 +124,32 @@ CREATE TRIGGER trg_site_settings_updated_at
   FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
 -- ═══════════════════════════════════════════
+-- 7. HERO SLIDER (hero_slides)
+-- ═══════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS hero_slides (
+  id           UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  title_tr     TEXT                 CHECK (title_tr IS NULL OR char_length(title_tr) BETWEEN 1 AND 200),
+  title_en     TEXT                 CHECK (title_en IS NULL OR char_length(title_en) BETWEEN 1 AND 200),
+  subtitle_tr  TEXT                 CHECK (subtitle_tr IS NULL OR char_length(subtitle_tr) BETWEEN 1 AND 500),
+  subtitle_en  TEXT                 CHECK (subtitle_en IS NULL OR char_length(subtitle_en) BETWEEN 1 AND 500),
+  image_url    TEXT                 CHECK (image_url IS NULL OR image_url ~ '^https?://'),
+  media_type   TEXT        NOT NULL DEFAULT 'image' CHECK (media_type IN ('image', 'video')),
+  video_url    TEXT                 CHECK (video_url IS NULL OR video_url ~ '^https?://'),
+  show_logo    BOOLEAN     NOT NULL DEFAULT false,
+  cta_text_tr  TEXT                 CHECK (cta_text_tr IS NULL OR char_length(cta_text_tr) BETWEEN 1 AND 100),
+  cta_text_en  TEXT                 CHECK (cta_text_en IS NULL OR char_length(cta_text_en) BETWEEN 1 AND 100),
+  cta_link     TEXT,
+  order_index  INT         NOT NULL DEFAULT 0 CHECK (order_index >= 0),
+  is_active    BOOLEAN     NOT NULL DEFAULT true,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER trg_hero_slides_updated_at
+  BEFORE UPDATE ON hero_slides
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- ═══════════════════════════════════════════
 -- 8. YÖNETİCİLER (admin_users)
 -- ═══════════════════════════════════════════
 CREATE TABLE IF NOT EXISTS admin_users (
@@ -199,6 +225,18 @@ CREATE POLICY "Public: read team members"
 
 CREATE POLICY "Admin: full access to team members"
   ON team_members FOR ALL
+  USING (is_admin(auth.uid()))
+  WITH CHECK (is_admin(auth.uid()));
+
+-- Hero Slides
+ALTER TABLE hero_slides ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public: read active hero slides"
+  ON hero_slides FOR SELECT
+  USING (is_active = true);
+
+CREATE POLICY "Admin: full access to hero slides"
+  ON hero_slides FOR ALL
   USING (is_admin(auth.uid()))
   WITH CHECK (is_admin(auth.uid()));
 

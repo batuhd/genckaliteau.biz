@@ -32,6 +32,7 @@ interface HeroSlide {
   image_url: string;
   media_type: 'image' | 'video';
   video_url: string;
+  show_logo: boolean;
   cta_text_tr: string;
   cta_text_en: string;
   cta_link: string;
@@ -59,7 +60,7 @@ export default function HeroSliderAdminPage() {
       const { data, error } = await supabase
         .from("hero_slides")
         .select(
-          "id, title_tr, title_en, subtitle_tr, subtitle_en, image_url, media_type, video_url, cta_text_tr, cta_text_en, cta_link, order_index, is_active",
+          "id, title_tr, title_en, subtitle_tr, subtitle_en, image_url, media_type, video_url, show_logo, cta_text_tr, cta_text_en, cta_link, order_index, is_active",
         )
         .order("order_index", { ascending: true });
 
@@ -80,16 +81,17 @@ export default function HeroSliderAdminPage() {
 
     try {
       const slideData = {
-        title_tr: editingSlide.title_tr,
-        title_en: editingSlide.title_en,
-        subtitle_tr: editingSlide.subtitle_tr,
-        subtitle_en: editingSlide.subtitle_en,
+        title_tr: editingSlide.title_tr || null,
+        title_en: editingSlide.title_en || null,
+        subtitle_tr: editingSlide.subtitle_tr || null,
+        subtitle_en: editingSlide.subtitle_en || null,
         image_url: editingSlide.media_type === 'image' ? (editingSlide.image_url || null) : null,
         media_type: editingSlide.media_type,
         video_url: editingSlide.media_type === 'video' ? (editingSlide.video_url || null) : null,
-        cta_text_tr: editingSlide.cta_text_tr,
-        cta_text_en: editingSlide.cta_text_en,
-        cta_link: editingSlide.cta_link,
+        show_logo: editingSlide.show_logo,
+        cta_text_tr: editingSlide.cta_text_tr || null,
+        cta_text_en: editingSlide.cta_text_en || null,
+        cta_link: editingSlide.cta_link || null,
         is_active: editingSlide.is_active,
       };
 
@@ -203,6 +205,7 @@ export default function HeroSliderAdminPage() {
       image_url: "",
       media_type: "image",
       video_url: "",
+      show_logo: false,
       cta_text_tr: "Keşfet",
       cta_text_en: "Explore",
       cta_link: "/hakkimizda",
@@ -219,6 +222,7 @@ export default function HeroSliderAdminPage() {
       image_url: slide.image_url || "",
       video_url: slide.video_url || "",
       media_type: slide.media_type || "image",
+      show_logo: slide.show_logo ?? false,
       title_en: slide.title_en || "",
       subtitle_tr: slide.subtitle_tr || "",
       subtitle_en: slide.subtitle_en || "",
@@ -341,6 +345,11 @@ export default function HeroSliderAdminPage() {
                   {slide.media_type === 'video' && (
                     <span className="text-xs bg-purple-100 px-2 py-0.5 rounded text-purple-700 flex items-center gap-1">
                       <Video className="w-3 h-3" /> Video
+                    </span>
+                  )}
+                  {slide.show_logo && (
+                    <span className="text-xs bg-amber-100 px-2 py-0.5 rounded text-amber-700">
+                      🏷️ Logo
                     </span>
                   )}
                   {slide.title_en && (
@@ -610,6 +619,28 @@ export default function HeroSliderAdminPage() {
                     </div>
                   )}
 
+                  {/* Logo Overlay Toggle */}
+                  <div className="flex items-center gap-3 p-3 bg-amber-50 rounded-lg border border-amber-200">
+                    <input
+                      type="checkbox"
+                      id="show_logo"
+                      checked={editingSlide.show_logo}
+                      onChange={(e) =>
+                        setEditingSlide({
+                          ...editingSlide,
+                          show_logo: e.target.checked,
+                        })
+                      }
+                      className="w-4 h-4 text-amber-600 rounded focus:ring-amber-500"
+                    />
+                    <label
+                      htmlFor="show_logo"
+                      className="text-sm font-medium text-gray-700"
+                    >
+                      🏷️ Yazının üstünde logo göster
+                    </label>
+                  </div>
+
                   {/* Aktif Toggle */}
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
                     <input
@@ -637,7 +668,10 @@ export default function HeroSliderAdminPage() {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Başlık <span className="text-red-500">*</span>
+                      Başlık{" "}
+                      <span className="text-gray-400 font-normal">
+                        (opsiyonel)
+                      </span>
                     </label>
                     <Input
                       type="text"
@@ -658,7 +692,6 @@ export default function HeroSliderAdminPage() {
                           ? "Kaliteyi Birlikte İnşa Ediyoruz"
                           : "Building Quality Together"
                       }
-                      required
                     />
                   </div>
 

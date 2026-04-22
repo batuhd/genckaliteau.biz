@@ -8,16 +8,17 @@ import { useLanguage } from '@/context/language-context';
 
 interface HeroSlide {
   id: string;
-  title_tr: string;
-  title_en: string;
-  subtitle_tr: string;
-  subtitle_en: string;
-  image_url: string;
+  title_tr: string | null;
+  title_en: string | null;
+  subtitle_tr: string | null;
+  subtitle_en: string | null;
+  image_url: string | null;
   media_type?: 'image' | 'video';
   video_url?: string | null;
-  cta_text_tr: string;
-  cta_text_en: string;
-  cta_link: string;
+  show_logo?: boolean;
+  cta_text_tr: string | null;
+  cta_text_en: string | null;
+  cta_link: string | null;
   order_index: number;
 }
 
@@ -111,8 +112,8 @@ export function HeroSlider({ slides, autoPlayInterval = 5000 }: HeroSliderProps)
             />
           ) : isImage ? (
             <Image
-              src={slide.image_url}
-              alt={lang === 'tr' ? slide.title_tr : (slide.title_en || slide.title_tr)}
+              src={slide.image_url!}
+              alt={lang === 'tr' ? (slide.title_tr || '') : (slide.title_en || slide.title_tr || '')}
               fill
               sizes="100vw"
               priority={index === 0}
@@ -132,10 +133,26 @@ export function HeroSlider({ slides, autoPlayInterval = 5000 }: HeroSliderProps)
               <div className={`max-w-4xl mx-auto transition-all duration-700 ${
                 index === currentIndex ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
               }`}>
+              {/* Logo Overlay */}
+                {slide.show_logo && (
+                  <div className="mb-6">
+                    <Image
+                      src="/images/logo.png"
+                      alt="Genç Kalite Kulübü"
+                      width={120}
+                      height={120}
+                      className="mx-auto drop-shadow-2xl brightness-0 invert"
+                      priority={index === 0}
+                    />
+                  </div>
+                )}
+
                 {/* Title */}
-                <h1 className="font-heading font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white leading-tight mb-4 drop-shadow-lg">
-                  {lang === 'tr' ? slide.title_tr : (slide.title_en || slide.title_tr)}
-                </h1>
+                {((lang === 'tr' && slide.title_tr) || (lang === 'en' && (slide.title_en || slide.title_tr))) && (
+                  <h1 className="font-heading font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white leading-tight mb-4 drop-shadow-lg">
+                    {lang === 'tr' ? slide.title_tr : (slide.title_en || slide.title_tr)}
+                  </h1>
+                )}
                 
                 {/* Subtitle */}
                 {((lang === 'tr' && slide.subtitle_tr) || (lang === 'en' && slide.subtitle_en)) && (
@@ -145,12 +162,12 @@ export function HeroSlider({ slides, autoPlayInterval = 5000 }: HeroSliderProps)
                 )}
                 
                 {/* CTA Button */}
-                {slide.cta_link && (
+                {slide.cta_link && ((lang === 'tr' && slide.cta_text_tr) || (lang === 'en' && (slide.cta_text_en || slide.cta_text_tr))) && (
                   <Link
                     href={getHref(slide.cta_link)}
                     className="inline-flex items-center gap-2 px-8 py-4 bg-[#E31837] text-white font-semibold rounded-lg hover:bg-[#C41230] transition-all duration-300 hover:transform hover:scale-105 shadow-lg hover:shadow-xl"
                   >
-                    {lang === 'tr' ? (slide.cta_text_tr || 'Keşfet') : (slide.cta_text_en || slide.cta_text_tr || 'Explore')}
+                    {lang === 'tr' ? slide.cta_text_tr : (slide.cta_text_en || slide.cta_text_tr)}
                     <ChevronRight className="w-5 h-5" />
                   </Link>
                 )}

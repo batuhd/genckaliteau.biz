@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { ArrowLeft, Users, Target, Eye, BookOpen, Linkedin, Instagram, Github, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
 import type { PageContent, TeamMember } from '@/types';
 import type { Metadata } from 'next';
 
@@ -169,15 +170,7 @@ export default async function AboutPage({
             <div className="lg:col-span-3 space-y-12">
               {/* Page Content */}
               <article className="prose prose-lg max-w-none">
-                <div 
-                  className="markdown-content text-gray-700 leading-relaxed"
-                  dangerouslySetInnerHTML={{ 
-                    __html: content
-                      .replace(/## (.*)/g, '<h2 id="$1" class="text-2xl font-bold text-[#1B2A4A] mt-8 mb-4">$1</h2>')
-                      .replace(/\*\*(.*?)\*\*/g, '<strong class="text-[#1B2A4A]">$1</strong>')
-                      .replace(/\n/g, '<br/>') 
-                  }}
-                />
+                <MarkdownRenderer content={content} />
               </article>
 
               {/* Team Section */}

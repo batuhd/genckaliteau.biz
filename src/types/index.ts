@@ -80,13 +80,14 @@ export interface SiteStats {
 // ── Hero Slider ──
 export interface HeroSlide {
   id: string;
-  title_tr: string;
+  title_tr: string | null;
   title_en: string | null;
   subtitle_tr: string | null;
   subtitle_en: string | null;
   image_url: string | null;
   media_type: 'image' | 'video';
   video_url: string | null;
+  show_logo: boolean;
   cta_text_tr: string | null;
   cta_text_en: string | null;
   cta_link: string | null;

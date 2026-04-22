@@ -73,14 +73,18 @@ export default function RootLayout({
           href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
         />
-        <link
-          rel="preconnect"
-          href="https://gvunfckclpknkcpaoekx.supabase.co"
-        />
-        <link
-          rel="dns-prefetch"
-          href="https://gvunfckclpknkcpaoekx.supabase.co"
-        />
+        {process.env.NEXT_PUBLIC_SUPABASE_URL && (
+          <>
+            <link
+              rel="preconnect"
+              href={process.env.NEXT_PUBLIC_SUPABASE_URL}
+            />
+            <link
+              rel="dns-prefetch"
+              href={process.env.NEXT_PUBLIC_SUPABASE_URL}
+            />
+          </>
+        )}
       </head>
       <body
         className="min-h-screen bg-bg text-text-primary font-body antialiased"
