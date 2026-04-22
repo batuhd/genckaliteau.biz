@@ -110,7 +110,7 @@ interface HeroSlide {
   subtitle_tr: string | null;
   subtitle_en: string | null;
   image_url: string | null;
-  media_type?: 'image' | 'video';
+  media_type?: "image" | "video";
   video_url?: string | null;
   show_logo?: boolean;
   cta_text_tr: string | null;
@@ -277,7 +277,7 @@ export default async function HomePage({
       <EventPopupWrapper lang={lang} />
 
       {/* ═══ HERO SLIDER ═══ */}
-      <HeroSlider slides={displayHeroSlides} autoPlayInterval={5000} />
+      <HeroSlider slides={displayHeroSlides} autoPlayInterval={8000} />
 
       {/* ═══ HAKKIMIZDA ÖZET + İSTATİSTİKLER ═══ */}
       <section className="py-16 lg:py-20 bg-[#F7F9FC]" id="about-summary">

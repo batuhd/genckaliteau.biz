@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import Image from 'next/image';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect, useCallback } from "react";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface Sponsor {
   id: string;
@@ -33,8 +33,8 @@ export function SponsorsCarousel({ sponsors, title }: SponsorsCarouselProps) {
     };
 
     updateVisibleCount();
-    window.addEventListener('resize', updateVisibleCount);
-    return () => window.removeEventListener('resize', updateVisibleCount);
+    window.addEventListener("resize", updateVisibleCount);
+    return () => window.removeEventListener("resize", updateVisibleCount);
   }, []);
 
   const maxIndex = Math.max(0, sponsors.length - visibleCount);
@@ -61,11 +61,35 @@ export function SponsorsCarousel({ sponsors, title }: SponsorsCarouselProps) {
 
   const handleSponsorClick = (websiteUrl: string | null) => {
     if (websiteUrl) {
-      window.open(websiteUrl, '_blank', 'noopener,noreferrer');
+      window.open(websiteUrl, "_blank", "noopener,noreferrer");
     }
   };
 
-  const visibleSponsors = sponsors.slice(currentIndex, currentIndex + visibleCount);
+  // Her bir sponsor kartının genişliği (gap dahil hesaplanmış)
+  const getSlideWidth = () => {
+    if (typeof window === "undefined") return 25; // Default: 4 sponsor = 25%
+    if (window.innerWidth < 640) return 50; // 2 sponsor = 50%
+    if (window.innerWidth < 1024) return 33.333; // 3 sponsor = 33.33%
+    return 25; // 4 sponsor = 25%
+  };
+
+  const [slideWidth, setSlideWidth] = useState(getSlideWidth());
+
+  useEffect(() => {
+    const updateSlideWidth = () => {
+      if (window.innerWidth < 640) {
+        setSlideWidth(50);
+      } else if (window.innerWidth < 1024) {
+        setSlideWidth(33.333);
+      } else {
+        setSlideWidth(25);
+      }
+    };
+
+    updateSlideWidth();
+    window.addEventListener("resize", updateSlideWidth);
+    return () => window.removeEventListener("resize", updateSlideWidth);
+  }, []);
 
   return (
     <section className="py-12 lg:py-16 border-t border-gray-100">
@@ -81,42 +105,52 @@ export function SponsorsCarousel({ sponsors, title }: SponsorsCarouselProps) {
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {/* Carousel Container */}
+          {/* Carousel Container - Smooth Scrolling */}
           <div className="overflow-hidden">
-            <div className="flex items-center justify-center gap-8 md:gap-12 lg:gap-16">
-              {visibleSponsors.map((sponsor) => (
+            <div
+              className="flex items-center transition-transform duration-500 ease-out"
+              style={{
+                transform: `translateX(-${currentIndex * slideWidth}%)`,
+              }}
+            >
+              {sponsors.map((sponsor) => (
                 <div
                   key={sponsor.id}
                   onClick={() => handleSponsorClick(sponsor.website_url)}
                   className={`
-                    relative h-16 md:h-20 w-32 md:w-40 
+                    relative h-16 md:h-20
                     flex items-center justify-center
                     cursor-pointer
-                    transition-all duration-500 ease-out
-                    ${sponsor.website_url ? 'hover:scale-105' : ''}
+                    flex-shrink-0
+                    ${sponsor.website_url ? "hover:scale-105" : ""}
                   `}
+                  style={{
+                    width: `${slideWidth}%`,
+                    minWidth: `${slideWidth}%`,
+                  }}
                   title={sponsor.name}
                 >
-                  {sponsor.logo_url ? (
-                    <div className="relative w-full h-full">
-                      <Image
-                        src={sponsor.logo_url}
-                        alt={sponsor.name}
-                        fill
-                        className="object-contain
-                          grayscale opacity-50
-                          transition-all duration-500 ease-out
-                          hover:grayscale-0 hover:opacity-100
-                          group-hover/sponsor:grayscale-0 group-hover/sponsor:opacity-100
-                        "
-                        sizes="(max-width: 640px) 128px, (max-width: 1024px) 160px, 160px"
-                      />
-                    </div>
-                  ) : (
-                    <span className="text-sm text-gray-400 font-medium text-center">
-                      {sponsor.name}
-                    </span>
-                  )}
+                  <div className="w-full h-full px-4 md:px-6 lg:px-8 flex items-center justify-center">
+                    {sponsor.logo_url ? (
+                      <div className="relative w-full h-full max-w-[160px]">
+                        <Image
+                          src={sponsor.logo_url}
+                          alt={sponsor.name}
+                          fill
+                          className="object-contain
+                            grayscale opacity-50
+                            transition-all duration-500 ease-out
+                            hover:grayscale-0 hover:opacity-100
+                          "
+                          sizes="(max-width: 640px) 128px, (max-width: 1024px) 160px, 160px"
+                        />
+                      </div>
+                    ) : (
+                      <span className="text-sm text-gray-400 font-medium text-center">
+                        {sponsor.name}
+                      </span>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -166,8 +200,8 @@ export function SponsorsCarousel({ sponsors, title }: SponsorsCarouselProps) {
                   onClick={() => setCurrentIndex(index)}
                   className={`w-2 h-2 rounded-full transition-all duration-300 ${
                     index === currentIndex
-                      ? 'bg-[#1B2A4A] w-4'
-                      : 'bg-gray-300 hover:bg-gray-400'
+                      ? "bg-[#1B2A4A] w-4"
+                      : "bg-gray-300 hover:bg-gray-400"
                   }`}
                   aria-label={`Sponsor grubu ${index + 1}`}
                 />
