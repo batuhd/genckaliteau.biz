@@ -107,6 +107,27 @@ export default function RootLayout({
           <Analytics />
           <SpeedInsights />
         </LanguageProvider>
+        <div
+          dangerouslySetInnerHTML={{
+            __html: `
+<!--
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║   🚀 GENÇ KALİTE KULÜBÜ // 2026                              ║
+║                                                              ║
+║   Selam! Burayı keşfettiğine göre detaylara hakim birisin.   ║
+║                                                              ║
+║   Sistemdeki bir hata, açık veya her türlü önerin için:      ║
+║   📧 batuhdede@gmail.com | genckalitekulubu@altinbas.edu.tr  ║
+║                                                              ║
+║   Geri bildirimlerin kulübümüzce ödüllendirilecektir.        ║
+║                                                              ║
+║   "Kalite asla tesadüf değildir."                            ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+-->`,
+          }}
+        />
       </body>
     </html>
   );

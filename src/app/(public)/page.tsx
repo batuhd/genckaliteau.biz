@@ -277,7 +277,7 @@ export default async function HomePage({
       <EventPopupWrapper lang={lang} />
 
       {/* ═══ HERO SLIDER ═══ */}
-      <HeroSlider slides={displayHeroSlides} autoPlayInterval={8000} />
+      <HeroSlider slides={displayHeroSlides} imageInterval={6000} />
 
       {/* ═══ HAKKIMIZDA ÖZET + İSTATİSTİKLER ═══ */}
       <section className="py-16 lg:py-20 bg-[#F7F9FC]" id="about-summary">
