@@ -27,6 +27,7 @@ import {
   HelpCircle,
   Scale,
   Instagram,
+  BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -366,6 +367,20 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
 
         {/* Footer */}
         <div className="border-t border-white/10 p-4 space-y-2">
+          {/* Kullanım Kılavuzu */}
+          <a
+            href="/gkau-manual.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "flex items-center gap-3 text-white/70 hover:text-white transition-colors",
+              collapsed && "justify-center",
+            )}
+          >
+            <BookOpen className="w-5 h-5" />
+            {!collapsed && <span className="text-sm">Kullanım Kılavuzu</span>}
+          </a>
+
           {/* Siteye Dön */}
           <Link
             href="/"
